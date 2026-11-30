@@ -1,0 +1,17 @@
+// The Worker config of pull request previews: .github/workflows/preview.yml deploys
+// frontend/dist with --name six-second-scribbles-pr-<number>. Production is Docker
+// behind Caddy, not a Worker. Keep the name short: a Worker name has at most 63 characters.
+{
+  "name": "six-second-scribbles",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./frontend/dist",
+    // The app routes in the browser, so an unknown path gets index.html.
+    "not_found_handling": "single-page-application"
+  },
+  // Off, so the workers.dev address is a Worker's only one, and the retire job can
+  // check that one address after the delete.
+  "preview_urls": false,
+  "workers_dev": true,
+  "observability": { "enabled": false }
+}

@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Each pull request from this repository gets a static frontend preview on a workers.dev address, posted as a pull request comment and deleted when the pull request closes. See `docs/previews.md`.
+
 ## [0.4.0] - 2026-11-11
 
 ### Upgrade notes
