@@ -89,14 +89,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup Node + pnpm
+      - id: node-cache
+        name: Setup Node + pnpm
         uses: ./.github/actions/setup-node-pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache cspell results
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.node-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.node-cache.outputs.cache-path }}
+          key: ${{ steps.node-cache.outputs.cache-key }}
+
+      - id: cspell-cache
+        name: Restore cspell results
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cspellcache
           key: ${{ runner.os }}-cspell-${{ hashFiles('.cspell.yml', 'package.json', 'pnpm-lock.yaml') }}
@@ -112,6 +120,12 @@ jobs:
 
       - name: Run root checks
         run: pnpm run check
+
+      - if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cspell-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cspellcache
+          key: ${{ steps.cspell-cache.outputs.cache-primary-key }}
 
   frontend:
     name: Frontend checks
@@ -222,6 +236,11 @@ jobs:
 
       - name: Setup uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          cache-suffix: backend
+          cache-dependency-glob: backend/uv.lock
+          enable-cache: true
+          save-cache: false
 
       - name: Install frontend deps
         run: pnpm --dir frontend install --frozen-lockfile
@@ -304,6 +323,11 @@ jobs:
 
       - name: Setup uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          cache-suffix: backend
+          cache-dependency-glob: backend/uv.lock
+          enable-cache: true
+          save-cache: false
 
       - name: Setup just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -398,6 +422,11 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          cache-suffix: backend
+          cache-dependency-glob: backend/uv.lock
+          enable-cache: true
+          save-cache: false
 
       # The seed gives the game its cards. The generator goes through Caddy, as a
       # browser does, and exits non-zero on any server error, rejected message or

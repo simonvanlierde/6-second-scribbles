@@ -1,5 +1,15 @@
 name: 'Setup Node and pnpm'
 description: 'Installs pnpm and Node.js in a single step.'
+outputs:
+  cache-path:
+    description: pnpm store path
+    value: ${{ steps.pnpm-store.outputs.path }}
+  cache-key:
+    description: pnpm store cache key
+    value: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
+  cache-hit:
+    description: Whether the store key matched
+    value: ${{ steps.pnpm-cache.outputs.cache-hit }}
 runs:
   using: 'composite'
   steps:
@@ -13,9 +23,18 @@ runs:
       uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
       with:
         runtime: node@${{ inputs.node-version }}
-        cache: true
-        cache-dependency-path: pnpm-lock.yaml
+        cache: false
         install: false
+
+    - id: pnpm-store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+    - id: pnpm-cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-node${{ inputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
 
 inputs:
   node-version:
