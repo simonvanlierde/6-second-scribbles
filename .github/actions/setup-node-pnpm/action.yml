@@ -28,7 +28,9 @@ runs:
 
     - id: pnpm-store
       shell: bash
-      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      run: |
+        store=$(pnpm store path --silent)
+        echo "path=$store" >> "$GITHUB_OUTPUT"
 
     - id: pnpm-cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
