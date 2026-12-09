@@ -9,7 +9,8 @@ runs:
         enable-cache: true
         cache-dependency-glob: backend/uv.lock
         cache-suffix: backend
-        save-cache: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.run-tests-mode == 'unit' }}
+        # The full test job also runs on root-only changes, including changes to this setup.
+        save-cache: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.run-tests-mode == 'all' }}
 
     - name: Install backend deps
       shell: bash
