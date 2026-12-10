@@ -1,14 +1,12 @@
 # Contributing
 
 This is a personal project, but issues and pull requests are welcome. To set up,
-follow [Running locally](README.md#running-locally).
+follow [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Before you open a PR
 
-Install the git hooks once per clone with [prek](https://prek.j178.dev):
-`uv tool install prek`, then `prek install`. They format and lint what you commit,
-check the commit message, and spell-check what you push. CI runs them too. In a
-clone that still has the old lefthook hooks, `prek install -f` replaces them.
+Install the git hooks once per clone with [prek](https://prek.j178.dev), as
+[DEVELOPMENT.md](DEVELOPMENT.md#set-up) shows.
 
 Run these first. `just check` and `just test` cover most of what CI runs. The
 accessibility and e2e jobs are below.
@@ -38,9 +36,11 @@ the frontend stays in sync ([ADR 0001](docs/adr/0001-committed-generated-contrac
 
 - **Static linting:** Biome's a11y rules, run by `pnpm --dir frontend run lint`.
 - **axe scans:** Playwright with [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm)
-  scans Home, the Settings panel, and the `/__ds` page against the WCAG 2.1 A/AA
-  rule tags, in the light and the dark theme. They need only the frontend. CI runs
-  them as the `a11y` job. Locally: `just frontend/test-a11y`.
+  scans pages against the WCAG 2.1 A/AA rule tags, in the light and the dark theme.
+  `a11y.spec.ts` covers Home, the Settings panel, and the `/__ds` page, which need
+  only the frontend: CI runs it as the `a11y` job, and locally `just frontend/test-a11y`.
+  `a11y-game.spec.ts` covers the lobby, drawing, guessing and round results, which
+  need the backend: it runs in the `e2e` job and in `just test-e2e`.
 - **Accessibility-tree assertions:** the e2e suite finds elements by ARIA role and
   accessible name, so those flows pass only when the roles and labels are there.
   CI runs them as the `e2e` job. Locally: `just test-e2e`. It starts the database,

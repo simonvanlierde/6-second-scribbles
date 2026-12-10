@@ -58,10 +58,10 @@ migrate:
 migrate-new name:
     uv run alembic revision --autogenerate -m "{{ name }}"
 
-# Seed the database with card deck data.
+# Seed the database with card deck data; pass --append or --overwrite to a seeded one.
 [group('db')]
-seed:
-    uv run python -m scripts.seed_data
+seed *args:
+    uv run python -m scripts.seed_data {{ args }}
 
 # ── Install ───────────────────────────────────────────────────────────────────
 

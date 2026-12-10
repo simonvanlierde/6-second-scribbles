@@ -7,9 +7,15 @@ draw, guess, and see the round results in real time.
 
 - `src/views/`: route-level screens
 - `src/components/`: reusable UI building blocks
-- `src/composables/`: connection, canvas, timer, and room lifecycle logic
+- `src/composables/`: canvas, timer, sound, and room lifecycle logic; `connection/` holds
+  the WebSocket client and its message handlers
 - `src/stores/`: reactive auth, game, and drawing state
-- `src/shared/`: shared types and small domain helpers
+- `src/router/`: the two routes below
+- `src/lib/`: the HTTP API client, drawing image encoding, and Zod setup
+- `src/config/`: backend host, game settings bounds and timings, pens and brush sizes
+- `src/locales/`: one translation catalog per language
+- `src/shared/`: shared types and small domain helpers, including the supported locales
+- `src/styles/`: design tokens, fonts, and the paper texture; `src/assets/main.css` holds the global CSS
 - `src/generated/`: API and protocol types generated from [`contracts/`](../contracts/README.md);
   regenerate with `pnpm run contracts:generate`
 
