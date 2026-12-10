@@ -6,10 +6,37 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- Deploy the frontend and backend together. Refresh any open game tabs. The WebSocket contract changed: a join must carry a rejoin key, and the room state carries the server's clock. The word decks and the database have no changes, so no reseed or migration is needed.
+
+### Added
+
+- When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
+- The About dialog now starts with links to the maker's site, the source code and the MIT licence.
+
+### Changed
+
+- Shared game links show a new preview card: a cat scribbled on the game's own canvas, with the timer at 6. Chat apps pick up the new card instead of a cached old one.
+- Guessing fits short phones. Submit and the field you type in stay on screen, the drawing keeps a usable height, and each field shows its number. Placeholder text has more contrast.
+- Joining a room is easier on a phone. The room code field types capitals and no longer autocorrects, and its placeholder fits on a 320 px screen. An empty name shows "Enter your name to join" under the field instead of a silently disabled Join button.
+- Disabled buttons look flat and dashed instead of faded, so their labels stay readable. The host's Kick player button is now a quieter red outline.
+
 ### Fixed
 
+- On a small phone the drawing canvas could shrink to nothing: on a 320 × 568 screen it was 0 px tall. It now keeps at least 260 px, and the list of prompts scrolls in its own box.
+- If your device's clock ran ahead of the server's, a round could end the moment it started.
+- After a deploy, a tab that was still open on the old release could ask for one of its files and get the start page back, which the browser then cached in place of the file. The server now answers "not found" for a missing file.
+- A dialog no longer closes when you click inside it, and messages that pop up stay visible above an open dialog.
+- A short guess no longer earns a point for a longer word that starts with it: "pine" no longer matches "pineapple", and one long guess no longer matches every word.
+- In Japanese, guesses that differ only in voicing marks, such as ガラス (glass) and カラス (crow), no longer count as the same answer.
 - Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
 - A drawing or guesses submitted while the connection drops are no longer lost. They are sent once the game reconnects. A player who reloads after finishing a drawing now sees it as submitted instead of a blank canvas with Finish.
+
+### Security
+
+- Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
+- A player can no longer join a seat without a rejoin key.
 
 ## [0.4.0] - 2026-11-11
 
