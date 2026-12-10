@@ -48,4 +48,6 @@ START_GUESSING = "start_guessing"
 START_ROUND = "start_round"
 PROTOCOL_ERROR = "protocol_error"
 TEST_ROOM_ID = "TEST01"
+# A round drawing in the shape the client sends (lib/drawingImage.ts).
+DRAWING_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
 VOTE_KICK_PUBLIC_ONLY_ERROR = "Vote-kick is only available in public rooms."

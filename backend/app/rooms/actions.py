@@ -249,7 +249,7 @@ async def handle_privacy_changed(session: RoomWebSocketSession, event: PrivacyCh
 
 async def handle_initiate_kick(session: RoomWebSocketSession, event: InitiateKickEvent) -> None:
     """Handle initiating a kick vote."""
-    if not session.player_id:
+    if session.player_id is None:
         return
     if error := await kick_vote.initiate_kick_vote(session.room, session.player_id, event.target_player_id):
         await session.send_error("kick_error", error, "")
@@ -257,7 +257,7 @@ async def handle_initiate_kick(session: RoomWebSocketSession, event: InitiateKic
 
 async def handle_cast_kick_vote(session: RoomWebSocketSession, event: CastKickVoteEvent) -> None:
     """Handle casting a kick vote."""
-    if not session.player_id:
+    if session.player_id is None:
         return
     if error := await kick_vote.cast_kick_vote(session.room, session.player_id, event.target_player_id):
         await session.send_error("kick_error", error, "")
@@ -274,7 +274,7 @@ async def handle_request_game_state(session: RoomWebSocketSession, event: Reques
 async def handle_watch(session: RoomWebSocketSession, event: WatchEvent) -> None:
     """Register the connection as a spectator, then send it a fresh snapshot."""
     del event
-    if session.player_id or session.is_observer:
+    if session.player_id is not None or session.is_observer:
         return
     if not session.room.add_observer(session.websocket):
         message = "This room has as many spectators as it allows."
@@ -289,13 +289,14 @@ async def handle_watch(session: RoomWebSocketSession, event: WatchEvent) -> None
 async def handle_draw_stroke(session: RoomWebSocketSession, event: DrawStrokeEvent | DrawStrokePartialEvent) -> None:
     """Handle a draw-stroke event.
 
-    The in-game path carries a full `drawing` PNG, broadcast as-is; retain the latest
-    one per player so reconnecting clients recover it via room_state. The lobby shared
+    The in-game path carries the finished drawing as an image data URL, accepted only
+    while the sender is still drawing and relayed with the sender's id; retain the
+    latest one per player so reconnecting clients recover it via room_state. The lobby shared
     drawpad sends vector `stroke` fragments; fold those into the room's authoritative
     stroke list so late joiners hydrate the collective doodle via room_state, and
     relay them in the room's next `draw_stroke_batch`.
     """
-    if not session.player_id:
+    if session.player_id is None:
         return
     # Clients pick the drawing to show from the relayed playerId, so it must be
     # the sender's own: a forged id would overwrite another player's drawing.
@@ -310,22 +311,21 @@ async def handle_draw_stroke(session: RoomWebSocketSession, event: DrawStrokeEve
                 StrokeFragment(player_id=session.player_id, stroke=event.stroke, stroke_start=event.stroke_start)
             )
         return
-    drawing = (event.model_extra or {}).get("drawing")
-    if isinstance(drawing, str):
-        metadata = session.room.metadata
-        if metadata.game_phase != GamePhase.DRAWING or session.player_id in metadata.ready_players:
-            return
-        if metadata.round_start_time is None or time.time() * 1000 >= metadata.round_start_time + 1000 * (
-            (metadata.drawing_time_limit or 30) + settings.drawing_to_guessing_buffer_seconds
-        ):
-            return
-        session.room.round_drawings[session.player_id] = drawing
+    metadata = session.room.metadata
+    if metadata.game_phase != GamePhase.DRAWING or session.player_id in metadata.ready_players:
+        return
+    if metadata.round_start_time is None or time.time() * 1000 >= metadata.round_start_time + 1000 * (
+        (metadata.drawing_time_limit or 30) + settings.drawing_to_guessing_buffer_seconds
+    ):
+        return
+    session.room.round_drawings[session.player_id] = event.drawing
     await session.room.broadcast(event)
 
 
 async def handle_reaction_send(session: RoomWebSocketSession, event: ReactionSendEvent) -> None:
     """Broadcast an ephemeral drawing reaction to everyone in the room (sender included)."""
-    if not session.player_id:
+    # Reactions go to a drawing, named by its player: drop ids that are not in the room.
+    if session.player_id is None or event.drawing_id not in session.room.players:
         return
     await session.room.broadcast(
         ReactionReceivedServerEvent(
@@ -345,7 +345,7 @@ async def handle_disconnect(session: RoomWebSocketSession) -> None:
     if session.is_observer:
         session.room.remove_observer(session.websocket)
         return
-    if not session.player_id:
+    if session.player_id is None:
         return
     # On reconnect (e.g. a page refresh) a newer socket may already have re-added
     # this player. If the room's player is now bound to a different websocket,
@@ -359,7 +359,7 @@ async def handle_disconnect(session: RoomWebSocketSession) -> None:
 async def handle_leave(session: RoomWebSocketSession, event: LeaveEvent) -> None:
     """Handle an explicit, intentional leave — remove the player right away."""
     del event
-    if not session.player_id:
+    if session.player_id is None:
         return
     player_id, session.player_id = session.player_id, None
     await player_lifecycle.remove_player(session.room, player_id, forget_identity=True)

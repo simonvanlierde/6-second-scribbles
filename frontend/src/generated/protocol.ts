@@ -288,8 +288,15 @@ export const ServerEventSchema = z.union([
     guessingTimeLimit: z.union([z.number().int().gte(15).lte(180), z.null()]).default(null),
   }),
   z
-    .object({ type: z.literal("draw_stroke"), playerId: z.union([z.string(), z.null()]).default(null) })
-    .catchall(z.any()),
+    .object({
+      type: z.literal("draw_stroke"),
+      playerId: z.union([z.string().min(1).max(64), z.null()]).default(null),
+      drawing: z
+        .string()
+        .regex(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/)
+        .max(65536),
+    })
+    .describe("A player's finished round drawing; the server relays it with the sender's id."),
   z.object({ type: z.literal("drawpad_clear") }),
   z.object({ type: z.literal("pad_visibility"), visible: z.boolean().default(true) }),
 ]);
@@ -300,7 +307,7 @@ export type ServerEventOf<TType extends ServerEvent["type"]> = Extract<ServerEve
 export const ClientEventSchema = z.union([
   z.object({
     type: z.literal("join"),
-    playerId: z.string().max(64),
+    playerId: z.string().min(1).max(64),
     name: z.string().max(80),
     preferredLocale: z.union([z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/), z.null()]).default(null),
     preferredColor: z.union([z.string(), z.null()]).default(null),
@@ -313,11 +320,11 @@ export const ClientEventSchema = z.union([
     drawingTimeLimit: z.union([z.number().int().gte(15).lte(180), z.null()]).default(null),
     guessingTimeLimit: z.union([z.number().int().gte(15).lte(180), z.null()]).default(null),
   }),
-  z.object({ type: z.literal("player_ready"), playerId: z.string().max(64) }),
+  z.object({ type: z.literal("player_ready"), playerId: z.string().min(1).max(64) }),
   z.object({
     type: z.literal("submit_guess"),
-    targetPlayerId: z.string(),
-    playerId: z.string().max(64),
+    targetPlayerId: z.string().min(1).max(64),
+    playerId: z.string().min(1).max(64),
     guesses: z.array(z.string().max(100)).max(10).optional(),
   }),
   z.object({ type: z.literal("restart_game") }),
@@ -341,11 +348,18 @@ export const ClientEventSchema = z.union([
       .optional(),
   }),
   z
-    .object({ type: z.literal("draw_stroke"), playerId: z.union([z.string(), z.null()]).default(null) })
-    .catchall(z.any()),
+    .object({
+      type: z.literal("draw_stroke"),
+      playerId: z.union([z.string().min(1).max(64), z.null()]).default(null),
+      drawing: z
+        .string()
+        .regex(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/)
+        .max(65536),
+    })
+    .describe("A player's finished round drawing; the server relays it with the sender's id."),
   z.object({
     type: z.literal("draw_stroke_partial"),
-    playerId: z.union([z.string(), z.null()]).default(null),
+    playerId: z.union([z.string().min(1).max(64), z.null()]).default(null),
     stroke: z
       .union([
         z
@@ -365,12 +379,15 @@ export const ClientEventSchema = z.union([
   z.object({ type: z.literal("drawpad_clear") }),
   z.object({ type: z.literal("pad_visibility"), visible: z.boolean().default(true) }),
   z.object({ type: z.literal("privacy_changed"), isPrivate: z.boolean() }),
-  z.object({ type: z.literal("initiate_kick"), targetPlayerId: z.string() }),
-  z.object({ type: z.literal("cast_kick_vote"), targetPlayerId: z.string() }),
-  z.object({ type: z.literal("request_game_state"), playerId: z.union([z.string(), z.null()]).default(null) }),
+  z.object({ type: z.literal("initiate_kick"), targetPlayerId: z.string().min(1).max(64) }),
+  z.object({ type: z.literal("cast_kick_vote"), targetPlayerId: z.string().min(1).max(64) }),
+  z.object({
+    type: z.literal("request_game_state"),
+    playerId: z.union([z.string().min(1).max(64), z.null()]).default(null),
+  }),
   z.object({
     type: z.literal("reaction_send"),
-    drawingId: z.string(),
+    drawingId: z.string().min(1).max(64),
     reactionKey: z.enum(["laugh", "shock", "art", "mind-blown", "think"]),
   }),
 ]);

@@ -35,6 +35,24 @@ logger = logging.getLogger(__name__)
 # A spectator only watches: anything else it sends is refused.
 OBSERVER_EVENT_TYPES = frozenset({"heartbeat", "leave", "request_game_state", "watch"})
 CONNECTION_JOIN_TIMEOUT_SECONDS = 10
+DRAW_EVENT_TYPES = frozenset({"draw_stroke", "draw_stroke_partial"})
+
+
+class _RateWindow:
+    """Count events in fixed windows; settings are read per call so tests can patch them."""
+
+    def __init__(self) -> None:
+        self._start = 0.0
+        self._count = 0
+
+    def allow(self, limit: int, seconds: float) -> bool:
+        """Count one event and return whether it fits the current window."""
+        now = time.monotonic()
+        if now - self._start >= seconds:
+            self._start = now
+            self._count = 0
+        self._count += 1
+        return self._count <= limit
 
 
 class RoomWebSocketSession:
@@ -46,10 +64,9 @@ class RoomWebSocketSession:
         self.player_id: str | None = None
         self.is_observer = False
         self.current_user = current_user
-        self._draw_window_start: float = 0.0
-        self._draw_count: int = 0
-        self._state_window_start: float = 0.0
-        self._state_count: int = 0
+        self._draw_window = _RateWindow()
+        self._event_window = _RateWindow()
+        self._state_window = _RateWindow()
 
     def resolve_join_locale(self, preferred_locale: LanguageCode | None) -> LanguageCode:
         """Choose the effective locale for this websocket player."""
@@ -78,35 +95,28 @@ class RoomWebSocketSession:
         except TimeoutError:
             await self.websocket.close(code=1008, reason="Connection timed out before joining.")
 
-    def _draw_allowed(self) -> bool:
-        """Return whether another draw event fits the per-connection rate window."""
-        now = time.monotonic()
-        if now - self._draw_window_start >= settings.ws_draw_window_seconds:
-            self._draw_window_start = now
-            self._draw_count = 0
-        self._draw_count += 1
-        return self._draw_count <= settings.ws_draw_messages_per_window
-
     def state_request_allowed(self) -> bool:
         """Return whether another full room_state fits the per-connection rate window.
 
         Each reply carries every drawing of the game, so unthrottled requests are
         an easy way to keep the worker busy.
         """
-        now = time.monotonic()
-        if now - self._state_window_start >= settings.ws_state_window_seconds:
-            self._state_window_start = now
-            self._state_count = 0
-        self._state_count += 1
-        return self._state_count <= settings.ws_state_requests_per_window
+        return self._state_window.allow(settings.ws_state_requests_per_window, settings.ws_state_window_seconds)
 
     async def handle(self, payload: object) -> None:
         """Parse one inbound message and dispatch it."""
         try:
             event = parse_client_event(payload)
-            # Throttle only high-frequency draw events; silently drop the excess
-            # so a legitimate fast drawer is never disconnected.
-            if event.type in {"draw_stroke", "draw_stroke_partial"} and not self._draw_allowed():
+            # Every event a client sends may fan out to the whole room on this one worker,
+            # so each connection gets a budget. Draw events have their own, larger one.
+            # The excess is dropped silently: a legitimate fast client is never disconnected.
+            if event.type in DRAW_EVENT_TYPES:
+                allowed = self._draw_window.allow(settings.ws_draw_messages_per_window, settings.ws_draw_window_seconds)
+            else:
+                allowed = self._event_window.allow(
+                    settings.ws_event_messages_per_window, settings.ws_event_window_seconds
+                )
+            if not allowed:
                 return
             if self.is_observer and event.type not in OBSERVER_EVENT_TYPES:
                 await self.send_error("permission_error", "spectator", "Spectators cannot take part in the game.")
@@ -119,7 +129,7 @@ class RoomWebSocketSession:
                 if player is None or not player.connected or player.websocket is not self.websocket:
                     await self.websocket.close(code=1008, reason="Player connection was replaced or removed.")
                     return
-            if event.type != JOIN_EVENT_TYPE and self.player_id:
+            if event.type != JOIN_EVENT_TYPE and self.player_id is not None:
                 player_lifecycle.update_player_activity(self.room, self.player_id)
             await dispatch_event(self, event)
         except (ValidationError, TypeError, ValueError) as exc:

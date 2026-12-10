@@ -44,6 +44,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
+### Fixed
+
+- One player could slow down every game on the site by flooding their room with reactions or with drawing messages full of extra data. The server now checks every game message, accepts a round drawing only as an image while that player is still drawing, and drops messages a player sends faster than the game ever needs.
 
 ## [0.4.0] - 2026-11-11
 

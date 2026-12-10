@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
@@ -10,24 +11,19 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.core.types import GamePhase
 from app.rooms import player_lifecycle
 from app.rooms.manager import MAX_LOBBY_POINTS
 from app.rooms.protocol import PAD_SCALE, StrokeDelta, encode_ws_message, parse_client_event
 from app.rooms.session import RoomWebSocketSession
-from tests.constants import PLAYER_ONE_ID, PLAYER_TWO_ID
+from tests.constants import DRAWING_DATA_URL, PLAYER_ONE_ID, PLAYER_TWO_ID
 from tests.support import as_websocket
 
 if TYPE_CHECKING:
     from app.rooms.manager import GameRoom
     from tests.support import TestWebSocket
 
-DRAW_PAYLOAD = json.dumps(
-    {
-        "type": "draw_stroke",
-        "playerId": PLAYER_ONE_ID,
-        "stroke": {"color": "#000000", "width": 2, "points": [{"x": 1, "y": 2}]},
-    },
-)
+DRAW_PAYLOAD = json.dumps({"type": "draw_stroke", "playerId": PLAYER_ONE_ID, "drawing": DRAWING_DATA_URL})
 CONTROL_PAYLOAD = json.dumps({"type": "request_game_state"})
 
 
@@ -44,6 +40,8 @@ async def test_draw_strokes_dropped_past_window_limit(
     session = RoomWebSocketSession(game_room, as_websocket(mock_websocket))
     await player_lifecycle.add_player(game_room, PLAYER_ONE_ID, "Player", as_websocket(mock_websocket))
     session.player_id = PLAYER_ONE_ID
+    game_room.metadata.game_phase = GamePhase.DRAWING
+    game_room.metadata.round_start_time = int(time.time() * 1000)
 
     for _ in range(3):
         await session.handle(DRAW_PAYLOAD)

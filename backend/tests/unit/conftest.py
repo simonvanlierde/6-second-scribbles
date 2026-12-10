@@ -19,6 +19,7 @@ from app.rooms.manager import GameRoom, RoomManager
 from app.rooms.scheduler import create_logged_task
 from app.rooms.state import PlayerPromptAssignmentState
 from tests.constants import (
+    DRAWING_DATA_URL,
     MEDIUM,
     PLAYER_1,
     PLAYER_2,
@@ -168,11 +169,7 @@ def sample_messages() -> dict[str, object]:
     return {
         "join": {"type": "join", "playerId": "player-123", "name": "Test Player", "rejoinKey": "key"},
         START_GAME: {"type": START_GAME, "difficulty": MEDIUM, "rounds": 5, "drawingTimeLimit": 60},
-        "draw_stroke": {
-            "type": "draw_stroke",
-            "playerId": PLAYER_ONE_ID,
-            "stroke": {"color": "#000000", "width": 2, "points": [{"x": 10, "y": 20}, {"x": 30, "y": 40}]},
-        },
+        "draw_stroke": {"type": "draw_stroke", "playerId": PLAYER_ONE_ID, "drawing": DRAWING_DATA_URL},
         "heartbeat": {"type": "heartbeat", "playerId": PLAYER_ONE_ID},
         "settings_update": {"type": "settings_update", "difficulty": "hard", "rounds": 7, "drawingTimeLimit": 45},
         "player_ready": {"type": "player_ready", "playerId": PLAYER_ONE_ID},

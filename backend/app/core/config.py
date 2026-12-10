@@ -99,6 +99,10 @@ class Settings(BaseSettings):
     ws_max_message_bytes: int = 64 * 1024
     ws_draw_messages_per_window: int = 60
     ws_draw_window_seconds: int = 1
+    # Every other client event: at most 20 per 2-second window per connection. A player's
+    # busiest moment (one guess per other player, max_players - 1, plus ready) fits in one.
+    ws_event_messages_per_window: int = 20
+    ws_event_window_seconds: int = 2
     ws_state_requests_per_window: int = 5
     ws_send_timeout_seconds: float = 5.0
     ws_state_window_seconds: int = 5

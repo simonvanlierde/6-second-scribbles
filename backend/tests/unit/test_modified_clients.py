@@ -19,8 +19,9 @@ from tests.support import TestWebSocket as SocketDouble
 from tests.support import as_websocket
 
 HOST = "host"
-ORIGINAL = "original"
-NEW = "new"
+ORIGINAL = "data:image/png;base64,T1JJR0lOQUw="
+NEW = "data:image/png;base64,TkVX"
+FORGED = "data:image/png;base64,Rk9SR0VE"
 
 if TYPE_CHECKING:
     from app.rooms.manager import GameRoom
@@ -79,9 +80,9 @@ async def test_png_cannot_change_after_drawing(game_room: GameRoom, phase: GameP
     """Guessers and gallery viewers cannot replace a completed drawing."""
     session = await joined_session(game_room)
     game_room.metadata.game_phase = phase
-    game_room.round_drawings["host"] = "original"
+    game_room.round_drawings["host"] = ORIGINAL
 
-    await session.handle(json.dumps({"type": "draw_stroke", "drawing": "forged"}))
+    await session.handle(json.dumps({"type": "draw_stroke", "drawing": FORGED}))
 
     assert game_room.round_drawings["host"] == ORIGINAL
 
@@ -99,7 +100,7 @@ async def test_drawing_deadline_has_bounded_delivery_grace(
     game_room.metadata.drawing_time_limit = 30
     game_room.metadata.round_start_time = int((time.time() - elapsed) * 1000)
 
-    await session.handle(json.dumps({"type": "draw_stroke", "drawing": "new"}))
+    await session.handle(json.dumps({"type": "draw_stroke", "drawing": NEW}))
 
     assert (game_room.round_drawings.get("host") == NEW) is accepted
 

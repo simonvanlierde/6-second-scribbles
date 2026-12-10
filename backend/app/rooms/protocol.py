@@ -25,6 +25,15 @@ type Payload = dict[str, object]
 type WebSocketMessage = BaseModel | Payload
 JOIN_EVENT_TYPE = "join"
 
+# Client-chosen ids are echoed into every roster and relay, so bound them; "" would
+# pass for "not joined" in truthiness checks.
+PlayerId = Annotated[str, Field(min_length=1, max_length=64)]
+# A finished round drawing as the client encodes it (lib/drawingImage.ts). Anything
+# else would be stored and replayed to every viewer as an <img> source.
+DRAWING_DATA_URL_PATTERN = r"^data:image/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$"
+# Same bound as ws_max_message_bytes: a longer drawing cannot arrive in one frame anyway.
+MAX_DRAWING_CHARS = 64 * 1024
+
 
 class ClientEventModel(BaseModel):
     """Base model for client websocket events."""
@@ -46,13 +55,13 @@ class ClientEventModel(BaseModel):
 class ClientPlayerEventModel(ClientEventModel):
     """Client event with a required player id."""
 
-    player_id: str = Field(alias="playerId", max_length=64)
+    player_id: PlayerId = Field(alias="playerId")
 
 
 class ClientTargetPlayerEventModel(ClientEventModel):
     """Client event with a required target player id."""
 
-    target_player_id: str = Field(alias="targetPlayerId")
+    target_player_id: PlayerId = Field(alias="targetPlayerId")
 
 
 class JoinEvent(ClientPlayerEventModel):
@@ -142,14 +151,12 @@ class DefaultLocaleUpdateEvent(ClientEventModel):
     locale: LanguageCode = "en"
 
 
-class DrawEventModel(ClientEventModel):
-    model_config = ConfigDict(extra="allow", populate_by_name=True)
+class DrawStrokeEvent(ClientEventModel):
+    """A player's finished round drawing; the server relays it with the sender's id."""
 
-    player_id: str | None = Field(default=None, alias="playerId")
-
-
-class DrawStrokeEvent(DrawEventModel):
     type: Literal["draw_stroke"]
+    player_id: PlayerId | None = Field(default=None, alias="playerId")
+    drawing: str = Field(max_length=MAX_DRAWING_CHARS, pattern=DRAWING_DATA_URL_PATTERN)
 
 
 # Lobby doodle points are flat integer lists, x0, y0, x1, y1, ..., each a fraction of
@@ -182,7 +189,7 @@ class StrokeDelta(BaseModel):
 
 class DrawStrokePartialEvent(ClientEventModel):
     type: Literal["draw_stroke_partial"]
-    player_id: str | None = Field(default=None, alias="playerId")
+    player_id: PlayerId | None = Field(default=None, alias="playerId")
     stroke: StrokeDelta | None = None
     # True on the first fragment of a stroke so relayed clients begin a fresh
     # stroke instead of appending the points to the previous one.
@@ -229,7 +236,7 @@ class CastKickVoteEvent(ClientTargetPlayerEventModel):
 
 class RequestGameStateEvent(ClientEventModel):
     type: Literal["request_game_state"]
-    player_id: str | None = Field(default=None, alias="playerId")
+    player_id: PlayerId | None = Field(default=None, alias="playerId")
 
 
 type ReactionKey = Literal["laugh", "shock", "art", "mind-blown", "think"]
@@ -237,7 +244,7 @@ type ReactionKey = Literal["laugh", "shock", "art", "mind-blown", "think"]
 
 class ReactionSendEvent(ClientEventModel):
     type: Literal["reaction_send"]
-    drawing_id: str = Field(alias="drawingId")  # owner of the drawing being reacted to
+    drawing_id: PlayerId = Field(alias="drawingId")  # owner of the drawing being reacted to
     reaction_key: ReactionKey = Field(alias="reactionKey")
 
 
