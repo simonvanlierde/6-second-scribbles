@@ -90,9 +90,10 @@ Canonical: https://6ss.duinlab.nl/.well-known/security.txt
 	handle {
 		root * /usr/share/caddy
 
-		# App shell must revalidate so new deploys are picked up immediately.
-		@html path / /index.html
-		header @html Cache-Control "no-cache"
+		# Everything here revalidates so a deploy is picked up at once. No path
+		# matcher: try_files rewrites /rooms/<code> to /index.html after a path
+		# matcher has run, so the shell served on room links would miss the header.
+		header Cache-Control "no-cache"
 
 		try_files {path} /index.html
 		file_server
