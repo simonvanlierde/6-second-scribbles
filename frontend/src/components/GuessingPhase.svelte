@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onMount, tick } from "svelte";
+import { onMount, tick, untrack } from "svelte";
 import GameHeader from "@/components/game/GameHeader.svelte";
 import LeaveRoomDialog from "@/components/LeaveRoomDialog.svelte";
 import HdAvatar from "@/components/ui/HdAvatar.svelte";
@@ -18,12 +18,15 @@ import { t } from "@/i18n";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
-const { send } = useGameConnection();
+const connection = useGameConnection();
+const { send } = connection;
 const { play } = useSound();
 
 let playerGuesses = $state<Record<string, string[]>>({});
 let submittedPlayers = $state<string[]>([]);
 let allGuessesSubmitted = $state(false);
+// Submitted while the socket was reconnecting: the draft stays and the effect below resends.
+let unsentGuesses = $state<{ targetPlayerId: string; guesses: string[] } | null>(null);
 let leaveDialog = $state<ReturnType<typeof LeaveRoomDialog> | null>(null);
 let guessPanel = $state<HTMLElement | null>(null);
 let skipDialogOpen = $state(false);
@@ -49,7 +52,14 @@ const draft = useRoundDraft<Record<string, string[]>>(STORAGE_KEYS.GUESSING_STAT
   apply: (data) => {
     playerGuesses = data;
   },
-  active: () => !allGuessesSubmitted,
+  active: () => !allGuessesSubmitted || unsentGuesses !== null,
+});
+
+$effect(() => {
+  if (unsentGuesses && connection.connectionStatus === "connected" && store.hydrated) {
+    const { targetPlayerId, guesses } = unsentGuesses;
+    untrack(() => sendGuesses(targetPlayerId, guesses));
+  }
 });
 
 // Ensure the assigned target always has at least one (empty) guess field.
@@ -121,18 +131,24 @@ function cancelSkipGuesses() {
 }
 
 function doSubmitGuesses(targetPlayerId: string, guesses: string[]) {
-  send({ type: "submit_guess", playerId: store.localPlayerId, targetPlayerId, guesses });
   if (!submittedPlayers.includes(targetPlayerId)) {
     submittedPlayers = [...submittedPlayers, targetPlayerId];
   }
 
-  if (assignedTargetPlayerId && submittedPlayers.includes(assignedTargetPlayerId)) {
-    allGuessesSubmitted = true;
+  // Every caller submits for the assigned target, so this always completes the round.
+  allGuessesSubmitted = true;
+  sendGuesses(targetPlayerId, guesses);
+  // The submit button goes away with the form; keep focus in place instead of on <body>.
+  void tick().then(() => guessPanel?.focus());
+}
+
+// send() is false while the socket is not open; the guesses must not count as sent then.
+function sendGuesses(targetPlayerId: string, guesses: string[]) {
+  const sent =
+    send({ type: "submit_guess", playerId: store.localPlayerId, targetPlayerId, guesses }) &&
     send({ type: "player_ready", playerId: store.localPlayerId });
-    draft.clear();
-    // The submit button goes away with the form; keep focus in place instead of on <body>.
-    void tick().then(() => guessPanel?.focus());
-  }
+  unsentGuesses = sent ? null : { targetPlayerId, guesses };
+  if (sent) draft.clear();
 }
 
 function handleImageError(playerId: string) {
