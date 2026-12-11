@@ -66,6 +66,17 @@ let winners = $derived(
   flex-direction: column;
   gap: var(--space-2);
 }
+/* Phones: keep the standings close below; ties sit side by side. */
+@media (max-width: 768px) {
+  .crowd-favorite__list {
+    gap: var(--space-4);
+  }
+  .crowd-favorite__item {
+    width: auto;
+    flex: 0 1 10rem;
+    min-width: 0;
+  }
+}
 .crowd-favorite__count {
   margin: 0;
   text-align: center;
