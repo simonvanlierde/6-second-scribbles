@@ -198,7 +198,7 @@ class RoomMetadataState(BaseModel):
             self.player_user_ids.pop(player_id, None)
 
     def mark_ready(self, player_id: str) -> None:
-        """Record that a player is done drawing."""
+        """Record that a player is done drawing, or ready for a rematch."""
         self.ready_players.add(player_id)
 
     def start_guessing(self, guess_targets: dict[str, str], *, started_at: int) -> None:

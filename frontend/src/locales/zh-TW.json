@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "儲存{name}的畫作",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "再玩一次",
+  "finalResults.playAgainReady": "再玩一次（{ready}/{total} 已準備）",
+  "finalResults.backToLobby": "返回大廳",
   "finalResults.readyForNext": "準備好開始下一局",
   "finalResults.readyWaiting": "已準備 — 等待房主…",
   "finalResults.backHome": "返回首頁",

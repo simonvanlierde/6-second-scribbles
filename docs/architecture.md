@@ -69,7 +69,7 @@ stateDiagram-v2
     guessing --> round_results: round_complete
     round_results --> drawing: next round
     round_results --> final_results: last round
-    final_results --> lobby: restart_game
+    final_results --> lobby: restart_game, or start_game for a rematch
 ```
 
 [`GamePhase`](../backend/app/core/types.py) defines the phases. The client and

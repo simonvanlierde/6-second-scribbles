@@ -37,10 +37,13 @@ type StoreMock = {
   gameEndReason: "not_enough_players" | null;
   getFinalScores: ReturnType<typeof vi.fn>;
   onRestartGame: ReturnType<typeof vi.fn>;
+  startGameEvent: ReturnType<typeof vi.fn>;
   reset: ReturnType<typeof vi.fn>;
 };
 
 let storeMock: StoreMock;
+
+const START_GAME = { type: "start_game", difficulty: "hard", rounds: 3, drawingTimeLimit: 45, guessingTimeLimit: 30 };
 
 vi.mock("@/router", () => ({
   useRouter: () => ({ push: pushMock }),
@@ -86,6 +89,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     gameEndReason: null,
     getFinalScores: vi.fn(() => finalScores),
     onRestartGame: vi.fn(),
+    startGameEvent: vi.fn(() => START_GAME),
     reset: vi.fn(),
     ...overrides,
   };
@@ -218,11 +222,38 @@ describe("ResultsView", () => {
     expect(playMock).toHaveBeenCalledTimes(1);
   });
 
-  it("host play-again restarts the game", async () => {
+  it("host play-again starts the rematch with the same settings", async () => {
     const wrapper = render(ResultsView);
     await fireEvent.click(wrapper.getByRole("button", { name: "Play again" }));
+    expect(sendMock).toHaveBeenCalledWith(START_GAME);
+    expect(storeMock.onRestartGame).not.toHaveBeenCalled();
+  });
+
+  it("host back-to-lobby restarts the game", async () => {
+    const wrapper = render(ResultsView);
+    await fireEvent.click(wrapper.getByRole("button", { name: "Back to lobby" }));
     expect(sendMock).toHaveBeenCalledWith({ type: "restart_game" });
     expect(storeMock.onRestartGame).toHaveBeenCalled();
+  });
+
+  it("host play-again counts the other players who are ready", () => {
+    storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], {
+      readyCount: 2,
+      totalPlayers: 4,
+    });
+    const wrapper = render(ResultsView);
+    expect(wrapper.getByRole("button", { name: "Play again (2 of 3 ready)" })).toBeTruthy();
+  });
+
+  it("non-hosts get no back-to-lobby button or ready count", () => {
+    storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], {
+      isHost: false,
+      readyCount: 2,
+      totalPlayers: 4,
+    });
+    const wrapper = render(ResultsView);
+    expect(wrapper.queryByRole("button", { name: "Back to lobby" })).toBeNull();
+    expect(wrapper.getByRole("button", { name: "Ready for next game" })).toBeTruthy();
   });
 
   it("non-host play-again sends player_ready", async () => {

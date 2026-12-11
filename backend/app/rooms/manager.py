@@ -258,6 +258,8 @@ class GameRoom:
     async def end_game(self, *, reason: GameEndReason | None = None) -> None:
         """Show the final results now; the room returns to the lobby after a while."""
         self.scheduler.cancel_round_tasks()
+        # Readiness now counts players ready for a rematch, not players done drawing.
+        self.metadata.ready_players = set()
         event = rounds.game_complete_event(self, reason=reason)
         await self.broadcast(event)
         logger.info("[GameRoom %s] Game complete (%s). Winner: %s", self.room_id, reason or "all rounds", event.winner)

@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "Guardar el dibujo de {name}",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Jugar otra vez",
+  "finalResults.playAgainReady": "Jugar otra vez ({ready} de {total} listos)",
+  "finalResults.backToLobby": "Volver al vestíbulo",
   "finalResults.readyForNext": "Listo para la próxima partida",
   "finalResults.readyWaiting": "Listo — esperando al anfitrión…",
   "finalResults.backHome": "Volver al inicio",

@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "Zapisz rysunek gracza {name}",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Zagraj ponownie",
+  "finalResults.playAgainReady": "Zagraj ponownie (gotowi: {ready} z {total})",
+  "finalResults.backToLobby": "Wróć do lobby",
   "finalResults.readyForNext": "Gotowy na następną grę",
   "finalResults.readyWaiting": "Gotowy — czekam na hosta…",
   "finalResults.backHome": "Powrót do strony głównej",
