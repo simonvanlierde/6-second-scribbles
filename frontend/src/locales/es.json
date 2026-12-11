@@ -98,6 +98,7 @@
   "game.waitingForRound": "Esperando a que empiece la ronda...",
   "drawing.finish": "Terminar",
   "drawing.waiting": "Esperando…",
+  "drawingViewer.open": "Ampliar el dibujo de {name}",
   "drawing.color": "Color",
   "drawing.size": "Tamaño",
   "drawing.clear": "Borrar",

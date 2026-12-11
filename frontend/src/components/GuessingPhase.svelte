@@ -6,6 +6,7 @@ import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdDialog from "@/components/ui/HdDialog.svelte";
+import HdDrawingViewer from "@/components/ui/HdDrawingViewer.svelte";
 import HdInput from "@/components/ui/HdInput.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
@@ -34,6 +35,7 @@ let leaveDialog = $state<ReturnType<typeof LeaveRoomDialog> | null>(null);
 let guessPanel = $state<HTMLElement | null>(null);
 let skipDialogOpen = $state(false);
 let emptyGuessDialogTarget = $state<string | null>(null);
+let viewerOpen = $state(false);
 
 let assignedTargetPlayerId = $derived.by(() => store.guessTargets[store.localPlayerId] || null);
 let assignedTargetPlayer = $derived.by(() =>
@@ -191,15 +193,29 @@ function handleImageError(playerId: string) {
         </h2>
         <div class="drawing-frame__stage">
           {#if assignedTargetPlayer.drawing && !brokenImages.has(assignedTargetPlayer.id)}
-            <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: onerror handles image resource failures. -->
-            <img
-              class="drawing-frame__img"
-              src={assignedTargetPlayer.drawing}
-              alt={t("guessing.playerDrawingAlt")}
-              onerror={() => {
-                handleImageError(assignedTargetPlayer.id);
+            <button
+              type="button"
+              class="drawing-frame__open"
+              aria-label={t("drawingViewer.open", { name: assignedTargetPlayer.name })}
+              onclick={() => {
+                viewerOpen = true;
               }}
             >
+              <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: onerror handles image resource failures. -->
+              <img
+                class="drawing-frame__img"
+                src={assignedTargetPlayer.drawing}
+                alt={t("guessing.playerDrawingAlt")}
+                onerror={() => {
+                  handleImageError(assignedTargetPlayer.id);
+                }}
+              >
+            </button>
+            <HdDrawingViewer
+              bind:open={viewerOpen}
+              src={assignedTargetPlayer.drawing}
+              title={t("roundResults.drawingAlt", { name: assignedTargetPlayer.name })}
+            ></HdDrawingViewer>
           {:else if brokenImages.has(assignedTargetPlayer.id)}
             <p class="drawing-frame__placeholder">
               {t("guessing.drawingFailed")}
@@ -341,7 +357,20 @@ function handleImageError(playerId: string) {
   border-radius: var(--r-input);
   background: var(--color-paper);
 }
+.drawing-frame__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.drawing-frame__open:focus-visible {
+  outline-offset: -3px;
+}
 .drawing-frame__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;

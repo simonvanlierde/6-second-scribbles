@@ -98,6 +98,7 @@
   "game.waitingForRound": "ラウンド開始を待っています...",
   "drawing.finish": "完了",
   "drawing.waiting": "待機中…",
+  "drawingViewer.open": "{name}さんの絵を拡大",
   "drawing.color": "色",
   "drawing.size": "サイズ",
   "drawing.clear": "消去",

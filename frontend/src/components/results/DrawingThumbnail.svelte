@@ -1,7 +1,9 @@
 <script lang="ts">
 import { type Snippet, untrack } from "svelte";
 import HdAvatar from "@/components/ui/HdAvatar.svelte";
+import HdDrawingViewer from "@/components/ui/HdDrawingViewer.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
+import { t } from "@/i18n";
 
 let {
   drawing,
@@ -17,6 +19,7 @@ let {
 } & { children?: Snippet } = $props();
 
 let broken = $state(false);
+let viewerOpen = $state(false);
 
 // The instance is reused across rounds (keyed by player id), so clear a stale
 // error when a new drawing arrives — otherwise one failed load pins the
@@ -38,15 +41,25 @@ $effect(() => {
   <HdAvatar class="thumb__avatar" initial={getAvatarInitial(name)} {color} size="sm"></HdAvatar>
   <div class="thumb__stage">
     {#if drawing && !broken}
-      <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: onerror handles image resource failures. -->
-      <img
-        class="thumb__img"
-        src={drawing}
-        {alt}
-        onerror={() => {
-          broken = true;
+      <button
+        type="button"
+        class="thumb__open"
+        aria-label={t("drawingViewer.open", { name })}
+        onclick={() => {
+          viewerOpen = true;
         }}
       >
+        <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: onerror handles image resource failures. -->
+        <img
+          class="thumb__img"
+          src={drawing}
+          {alt}
+          onerror={() => {
+            broken = true;
+          }}
+        >
+      </button>
+      <HdDrawingViewer bind:open={viewerOpen} src={drawing} title={alt}></HdDrawingViewer>
     {:else}
       <span class="thumb__placeholder" aria-hidden="true">
         <svg
@@ -94,7 +107,21 @@ $effect(() => {
   align-items: center;
   justify-content: center;
 }
+.thumb__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+/* The stage clips overflow, so draw the focus ring inside. */
+.thumb__open:focus-visible {
+  outline-offset: -3px;
+}
 .thumb__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;

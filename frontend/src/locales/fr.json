@@ -98,6 +98,7 @@
   "game.waitingForRound": "En attente du début de la manche...",
   "drawing.finish": "Terminer",
   "drawing.waiting": "En attente…",
+  "drawingViewer.open": "Agrandir le dessin de {name}",
   "drawing.color": "Couleur",
   "drawing.size": "Taille",
   "drawing.clear": "Effacer",
