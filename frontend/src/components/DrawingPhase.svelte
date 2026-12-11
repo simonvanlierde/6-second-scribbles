@@ -95,14 +95,23 @@ onMount(() => {
 
 onDestroy(() => canvas.cleanup());
 
-export function endDrawingPhase() {
-  if (hasSubmittedDrawing && !unsent) return;
+// Set while the encode awaits, so a resend or the guessing switch in that gap does not send twice.
+let encoding = false;
+
+export async function endDrawingPhase() {
+  if ((hasSubmittedDrawing && !unsent) || encoding) return;
   hasSubmittedDrawing = true;
   // Keep the timer running: it shows the shared round countdown, which still
   // ticks for everyone else after this player submits early.
 
   const el = canvas.canvasRef;
-  const drawing = el && encodeDrawing(el, DRAWING_PAPER);
+  encoding = true;
+  let drawing: string | null = null;
+  try {
+    drawing = el && (await encodeDrawing(el, DRAWING_PAPER));
+  } finally {
+    encoding = false;
+  }
   // send() is false while the socket is not open; the drawing must not count as sent then.
   const failed =
     (drawing ? !send({ type: "draw_stroke", playerId: store.localPlayerId, drawing }) : false) ||
