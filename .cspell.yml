@@ -56,6 +56,7 @@ words:
   - ossf
   - sarif
   - taiki
+  - acmeserver
   - Caddyfile
   - caddypki
   - carryforward
@@ -77,6 +78,7 @@ words:
   - Isguest
   - justfile
   - kalam
+  - klauspost
   - KVCLEAN
   - nosniff
   - Perc
@@ -86,6 +88,7 @@ words:
   - Ryzen
   - selectinload
   - spoofable
+  - timberjack
   - trixie
   - unscoreable
   - unstub
