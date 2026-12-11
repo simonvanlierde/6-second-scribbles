@@ -50,10 +50,10 @@ describe("AllDrawingsGallery", () => {
     expect(wrapper.container.querySelector(".gallery__empty")! !== null).toBe(true);
   });
 
-  it("downloads the matching drawing when its button is clicked", async () => {
+  it("saves the matching drawing when its button is clicked", async () => {
     const wrapper = render(AllDrawingsGallery, { props: { drawings } });
 
-    const buttons = Array.from(wrapper.container.querySelectorAll(".gallery__download"));
+    const buttons = Array.from(wrapper.container.querySelectorAll(".gallery__save"));
     expect(buttons).toHaveLength(3);
     await fireEvent.click(buttons[1]!);
 
@@ -63,9 +63,9 @@ describe("AllDrawingsGallery", () => {
     expect(exportDrawingMock.mock.calls[0]?.[1]).toMatch(/alice.*2.*\.png$/i);
   });
 
-  it("gives each download button a descriptive aria-label", () => {
+  it("gives each save button a descriptive aria-label", () => {
     const wrapper = render(AllDrawingsGallery, { props: { drawings } });
-    const label = wrapper.container.querySelector(".gallery__download")?.getAttribute("aria-label");
+    const label = wrapper.container.querySelector(".gallery__save")?.getAttribute("aria-label");
     expect(label).toContain("Alice");
   });
 });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDrawingExport } from "@/composables/useDrawingExport";
 import { DRAWING_PAPER } from "@/config/drawing";
 
@@ -18,47 +18,88 @@ class FakeImage {
   }
 }
 
+const png = new Blob(["png"], { type: "image/png" });
+let ctx: { fillStyle: string; fillRect: ReturnType<typeof vi.fn>; drawImage: ReturnType<typeof vi.fn> };
+let canvas: { width: number; height: number; getContext: () => typeof ctx; toBlob: (cb: (b: Blob) => void) => void };
+let anchor: { href: string; download: string; click: ReturnType<typeof vi.fn> };
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", FakeImage);
+  ctx = { fillStyle: "", fillRect: vi.fn(), drawImage: vi.fn() };
+  canvas = { width: 0, height: 0, getContext: () => ctx, toBlob: (cb) => cb(png) };
+  anchor = { href: "", download: "", click: vi.fn() };
+  vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
+    if (tag === "canvas") return canvas as unknown as HTMLCanvasElement;
+    if (tag === "a") return anchor as unknown as HTMLAnchorElement;
+    throw new Error(`unexpected element: ${tag}`);
+  });
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:drawing");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+});
+
 afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
+function stubShare(canShare: boolean, share: () => Promise<void>, pointer: "coarse" | "fine" = "coarse") {
+  const shareMock = vi.fn(share);
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) => ({ matches: query === `(pointer: ${pointer})` }) as MediaQueryList,
+  );
+  vi.stubGlobal("navigator", { ...navigator, canShare: () => canShare, share: shareMock });
+  return shareMock;
+}
+
 describe("useDrawingExport", () => {
-  it("composites a cream background under the drawing and downloads it", async () => {
-    vi.stubGlobal("Image", FakeImage);
+  it("puts the paper colour under the drawing at the image's size", async () => {
+    await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
 
-    const ctx = {
-      fillStyle: "",
-      fillRect: vi.fn(),
-      drawImage: vi.fn(),
-    };
-    const canvas = {
-      width: 0,
-      height: 0,
-      getContext: vi.fn(() => ctx),
-      toDataURL: vi.fn(() => "data:image/png;base64,OUT"),
-    };
-    const anchor = { href: "", download: "", click: vi.fn() };
-
-    const createElement = vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
-      if (tag === "canvas") return canvas as unknown as HTMLCanvasElement;
-      if (tag === "a") return anchor as unknown as HTMLAnchorElement;
-      throw new Error(`unexpected element: ${tag}`);
-    });
-
-    await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-r2-alice.png");
-
-    // Canvas sized to the source image.
     expect(canvas.width).toBe(400);
     expect(canvas.height).toBe(300);
-    // Cream fill happens across the whole canvas, BEFORE the strokes are drawn.
     expect(ctx.fillStyle).toBe(DRAWING_PAPER);
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 400, 300);
-    expect(ctx.fillRect.mock.invocationCallOrder[0]).toBeLessThan(ctx.drawImage.mock.invocationCallOrder[0]);
-    // Downloads via an anchor with the requested filename.
-    expect(anchor.href).toBe("data:image/png;base64,OUT");
-    expect(anchor.download).toBe("scribble-r2-alice.png");
-    expect(anchor.click).toHaveBeenCalledOnce();
+    expect(ctx.fillRect.mock.invocationCallOrder[0]).toBeLessThan(ctx.drawImage.mock.invocationCallOrder[0]!);
+  });
 
-    createElement.mockRestore();
+  it("hands the PNG to the share sheet where files can be shared", async () => {
+    const share = stubShare(true, () => Promise.resolve());
+
+    await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
+
+    const file = (share.mock.calls[0] as unknown as [{ files: File[] }])[0].files[0]!;
+    expect(file.name).toBe("scribble-alice-r2.png");
+    expect(file.type).toBe("image/png");
+    expect(anchor.click).not.toHaveBeenCalled();
+  });
+
+  it("does nothing more when the player closes the share sheet", async () => {
+    stubShare(true, () => Promise.reject(new DOMException("closed", "AbortError")));
+
+    await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
+
+    expect(anchor.click).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no Web Share API", undefined],
+    ["files not shareable", () => stubShare(false, () => Promise.resolve())],
+    ["share refused", () => stubShare(true, () => Promise.reject(new DOMException("no", "NotAllowedError")))],
+    // Desktop share sheets (Windows, macOS) offer no plain "save to file".
+    ["a mouse as the main pointer", () => stubShare(true, () => Promise.resolve(), "fine")],
+  ])("downloads through a blob: URL with %s", async (_case, setup) => {
+    setup?.();
+
+    await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
+
+    expect(URL.createObjectURL).toHaveBeenCalledWith(png);
+    expect(anchor.href).toBe("blob:drawing");
+    expect(anchor.download).toBe("scribble-alice-r2.png");
+    expect(anchor.click).toHaveBeenCalledOnce();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:drawing");
   });
 });

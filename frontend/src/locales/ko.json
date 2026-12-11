@@ -221,7 +221,7 @@
   "finalResults.statDrawings": "그림",
   "finalResults.statGuesses": "정답 수",
   "finalResults.allDrawings": "모든 그림",
-  "finalResults.downloadDrawing": "{name}님의 그림 다운로드",
+  "finalResults.saveDrawing": "{name}님의 그림 저장",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "다시 하기",
   "finalResults.readyForNext": "다음 게임 준비 완료",

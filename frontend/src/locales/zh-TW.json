@@ -221,7 +221,7 @@
   "finalResults.statDrawings": "畫作",
   "finalResults.statGuesses": "猜對數",
   "finalResults.allDrawings": "所有畫作",
-  "finalResults.downloadDrawing": "下載{name}的畫作",
+  "finalResults.saveDrawing": "儲存{name}的畫作",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "再玩一次",
   "finalResults.readyForNext": "準備好開始下一局",

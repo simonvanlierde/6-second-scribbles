@@ -18,7 +18,7 @@ function slug(value: string): string {
   );
 }
 
-function download(d: GalleryDrawing): void {
+function save(d: GalleryDrawing): void {
   exportDrawing(d.drawing, `scribble-${slug(d.name)}-r${d.round}.png`);
 }
 </script>
@@ -34,12 +34,14 @@ function download(d: GalleryDrawing): void {
             name={d.name}
             color={d.color}
             alt={t("roundResults.drawingAlt", { name: d.name })}
-          >
+          />
+          <div class="gallery__meta">
+            <span class="gallery__tag">{t("finalResults.roundTag", { round: d.round })}</span>
             <HdIconButton
-              class="gallery__download"
-              label={t("finalResults.downloadDrawing", { name: d.name })}
+              class="gallery__save"
+              label={t("finalResults.saveDrawing", { name: d.name })}
               onclick={() => {
-                download(d);
+                save(d);
               }}
             >
               <svg
@@ -56,8 +58,7 @@ function download(d: GalleryDrawing): void {
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
             </HdIconButton>
-          </DrawingThumbnail>
-          <span class="gallery__tag">{t("finalResults.roundTag", { round: d.round })}</span>
+          </div>
         </div>
       {/each}
     </div>
@@ -91,23 +92,12 @@ function download(d: GalleryDrawing): void {
   font-size: var(--text-label-sm);
   color: var(--color-ink-muted);
 }
-/* Download affordance: hidden until hover/focus on pointer devices, always
- * visible on touch. Reveal uses opacity (no transform) so reduced-motion is fine. */
-:global(button.hd-icon-btn.gallery__download) {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-out);
-}
-.gallery__cell:hover :global(button.hd-icon-btn.gallery__download),
-.gallery__cell:focus-within :global(button.hd-icon-btn.gallery__download) {
-  opacity: 1;
-}
-@media (hover: none) {
-  :global(button.hd-icon-btn.gallery__download) {
-    opacity: 1;
-  }
+.gallery__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
 }
 .gallery__empty {
   margin: 0;

@@ -221,7 +221,7 @@
   "finalResults.statDrawings": "Desenhos",
   "finalResults.statGuesses": "Acertos",
   "finalResults.allDrawings": "Todos os desenhos",
-  "finalResults.downloadDrawing": "Baixar o desenho de {name}",
+  "finalResults.saveDrawing": "Salvar o desenho de {name}",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Jogar de novo",
   "finalResults.readyForNext": "Pronto para o próximo jogo",
