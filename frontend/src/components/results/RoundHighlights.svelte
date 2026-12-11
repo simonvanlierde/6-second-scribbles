@@ -16,13 +16,15 @@ let cards = $derived.by(() => {
   return ORDER.map((kind) => ({ kind, data: h[kind] }))
     .filter((entry): entry is { kind: HighlightKind; data: RoundHighlight } => entry.data !== null)
     .map(({ kind, data }) => {
+      // Empty for a player the server no longer knew at scoring time (e.g. left before a restart).
+      const name = data.name || t("common.unknown");
       return {
         kind,
         label: t(`roundResults.${kind}`),
         detail: t(`roundResults.${kind}Detail`, { detail: data.detail }),
         // The name and colour from scoring time, as in the gallery, also once the player left or rejoined.
-        name: data.name,
-        initial: getAvatarInitial(data.name),
+        name,
+        initial: getAvatarInitial(name),
         color: data.color,
       };
     });

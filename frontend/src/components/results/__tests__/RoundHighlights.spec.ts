@@ -2,6 +2,7 @@ import { render } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import RoundHighlights from "@/components/results/RoundHighlights.svelte";
+import { t } from "@/i18n";
 import type { RoundHighlights as RoundHighlightsData } from "@/shared/types";
 import { useGameStore } from "@/stores/game.svelte";
 
@@ -64,6 +65,18 @@ describe("RoundHighlights", () => {
     const avatar = wrapper.container.querySelector<HTMLElement>(".highlight .hd-avatar");
     expect(avatar?.style.background).toBe("var(--avatar-4)");
     expect(wrapper.container.textContent!).toContain("Dana");
+  });
+
+  it("says Unknown for a player the server sent no name for", () => {
+    const highlights: RoundHighlightsData = {
+      bestGuesser: { playerId: "gone", name: "", color: "var(--avatar-4)", detail: "2/2" },
+      speedDemon: null,
+      wildestMiss: null,
+    };
+
+    const wrapper = render(RoundHighlights, { props: { highlights } });
+
+    expect(wrapper.container.querySelector(".highlight")?.textContent).toContain(t("common.unknown"));
   });
 
   it("keeps the round's colour for a player who left and came back, as the gallery does", () => {
