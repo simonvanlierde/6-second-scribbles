@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "画作",
   "finalResults.statGuesses": "猜对数",
   "finalResults.allDrawings": "所有画作",
-  "finalResults.downloadDrawing": "下载{name}的画作",
+  "finalResults.saveDrawing": "保存{name}的画作",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "再玩一次",
   "finalResults.readyForNext": "准备好开始下一局",

@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "絵",
   "finalResults.statGuesses": "正解数",
   "finalResults.allDrawings": "すべての絵",
-  "finalResults.downloadDrawing": "{name}さんの絵をダウンロード",
+  "finalResults.saveDrawing": "{name}さんの絵を保存",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "もう一度遊ぶ",
   "finalResults.readyForNext": "次のゲームの準備完了",

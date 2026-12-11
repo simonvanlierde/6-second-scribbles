@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "Rysunki",
   "finalResults.statGuesses": "Poprawne odpowiedzi",
   "finalResults.allDrawings": "Wszystkie rysunki",
-  "finalResults.downloadDrawing": "Pobierz rysunek gracza {name}",
+  "finalResults.saveDrawing": "Zapisz rysunek gracza {name}",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Zagraj ponownie",
   "finalResults.readyForNext": "Gotowy na następną grę",

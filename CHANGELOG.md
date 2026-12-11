@@ -30,6 +30,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A dialog no longer closes when you click inside it, and messages that pop up stay visible above an open dialog.
 - A short guess no longer earns a point for a longer word that starts with it: "pine" no longer matches "pineapple", and one long guess no longer matches every word.
 - In Japanese, guesses that differ only in voicing marks, such as ガラス (glass) and カラス (crow), no longer count as the same answer.
+- Saving a drawing from the final results works on phones. It opens the share sheet, where you can save the image or send it on; other browsers download the PNG. The save button now sits below each drawing instead of on top of it.
 - Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
 - A drawing or guesses submitted while the connection drops are no longer lost. They are sent once the game reconnects. A player who reloads after finishing a drawing now sees it as submitted instead of a blank canvas with Finish.
 - Japanese guesses now score whether they are typed in hiragana or katakana, in half-width katakana, or in full-width letters: ねこ matches ネコ, ｶﾗｽ matches カラス, and ｃａｔ matches cat. Kana that differ only in voicing, such as ガラス and カラス, still count as different words.

@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "Zeichnungen",
   "finalResults.statGuesses": "Richtige Tipps",
   "finalResults.allDrawings": "Alle Zeichnungen",
-  "finalResults.downloadDrawing": "Zeichnung von {name} herunterladen",
+  "finalResults.saveDrawing": "Zeichnung von {name} speichern",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Nochmal spielen",
   "finalResults.readyForNext": "Bereit fürs nächste Spiel",

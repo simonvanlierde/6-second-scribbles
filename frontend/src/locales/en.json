@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "Drawings",
   "finalResults.statGuesses": "Correct guesses",
   "finalResults.allDrawings": "All drawings",
-  "finalResults.downloadDrawing": "Download {name}’s drawing",
+  "finalResults.saveDrawing": "Save {name}’s drawing",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Play again",
   "finalResults.readyForNext": "Ready for next game",

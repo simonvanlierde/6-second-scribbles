@@ -216,7 +216,7 @@
   "finalResults.statDrawings": "Tekeningen",
   "finalResults.statGuesses": "Juiste antwoorden",
   "finalResults.allDrawings": "Alle tekeningen",
-  "finalResults.downloadDrawing": "Tekening van {name} downloaden",
+  "finalResults.saveDrawing": "Tekening van {name} bewaren",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Opnieuw spelen",
   "finalResults.readyForNext": "Klaar voor het volgende spel",
