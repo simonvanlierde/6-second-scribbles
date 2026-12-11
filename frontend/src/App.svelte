@@ -28,8 +28,9 @@ const announcer = useAnnouncer();
 const updateReady = $derived(connection.updateAvailable && connection.connectionStatus === "connected");
 
 // The banner arrives with its text already in it, which some screen readers never read out.
+// Keyed on updateAvailable, which only turns on, so a reconnect does not read it out again.
 $effect(() => {
-  if (updateReady) untrack(() => announcer.announce(t("common.updateReady")));
+  if (connection.updateAvailable) untrack(() => announcer.announce(t("common.updateReady")));
 });
 
 $effect(() => {
