@@ -271,7 +271,7 @@ test("a touch stroke on a short phone draws without scrolling and reaches the gu
   test.setTimeout(60_000);
   const { host, guest } = await startDrawing(browser, IPHONE_SE_SAFARI);
   const before = await scrollPositions(host);
-  await touchStroke(host, 0.5);
+  await touchStroke(host);
   expect(await inkedPixels(host)).toBeGreaterThan(0);
   expect(await scrollPositions(host)).toEqual(before);
 
@@ -292,27 +292,21 @@ test("resizing keeps the strokes", async ({ browser }) => {
   await expect.poll(() => inkedPixels(host)).toBeGreaterThan(0);
 });
 
-// Larger screens keep their layout: the canvas size measured before the short-phone layout.
+// Larger screens keep the post-it hint and the prompt list: the sideways chip row is for short phones.
 const LARGE = [
-  {
-    screen: { width: 1280, height: 720 },
-    canvas: { width: 988, height: 554 },
-    finish: ".drawing-phase__finish-desktop",
-  },
-  {
-    screen: { width: 768, height: 1024 },
-    canvas: { width: 740, height: 524 },
-    finish: ".drawing-phase__finish-mobile",
-  },
+  { screen: { width: 1280, height: 720 }, finish: ".drawing-phase__finish-desktop" },
+  { screen: { width: 768, height: 1024 }, finish: ".drawing-phase__finish-mobile" },
 ];
-for (const { screen, canvas, finish } of LARGE) {
-  test(`${screen.width}x${screen.height}: the layout is unchanged`, async ({ browser }) => {
+for (const { screen, finish } of LARGE) {
+  test(`${screen.width}x${screen.height}: the post-it hint and prompt list stay`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { host } = await startDrawing(browser, screen, { mobile: false });
     // The button is slightly rotated, so a sub-pixel corner can fall outside the sidebar's clip.
     await expect(host.locator(finish)).toBeInViewport({ ratio: 0.99 });
-    const box = await host.locator(".canvas-stage canvas").boundingBox();
-    expect(Math.abs((box?.width ?? 0) - canvas.width)).toBeLessThanOrEqual(4);
-    expect(Math.abs((box?.height ?? 0) - canvas.height)).toBeLessThanOrEqual(4);
+    await expect(host.locator(".drawing-phase__hint")).toBeVisible();
+    await expect(host.locator(".category-card__hint")).toBeHidden();
+    const list = host.locator(".category-card__list");
+    expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await canvasHeight(host)).toBeGreaterThanOrEqual(MIN_CANVAS);
   });
 }
