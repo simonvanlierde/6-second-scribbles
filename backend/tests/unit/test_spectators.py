@@ -153,6 +153,25 @@ async def test_observer_reactions_are_rate_limited(
     assert _types(websocket)[1:] == ["reaction_received", "reaction_received"]
 
 
+async def test_spectators_share_one_reaction_budget(
+    room_with_players: GameRoom, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Many spectator tabs relay no more reactions than one connection could."""
+    monkeypatch.setattr(settings, "ws_event_messages_per_window", 2)
+    monkeypatch.setattr(settings, "ws_event_window_seconds", 60)
+    _show_wall(room_with_players)
+    reaction = json.dumps({"type": "reaction_send", "drawingId": PLAYER_ONE_ID, "reactionKey": "laugh"})
+    player_socket = cast("TestWebSocket", room_with_players.players[PLAYER_TWO_ID].websocket)
+    player_socket.sent_texts.clear()
+
+    for _ in range(3):
+        session, _websocket = await _watching(room_with_players)
+        for _ in range(2):
+            await session.handle(reaction)
+
+    assert _types(player_socket) == ["reaction_received", "reaction_received"]
+
+
 async def test_observer_removed_on_disconnect(room_with_players: GameRoom) -> None:
     """A dropped spectator socket is forgotten and nobody is told."""
     session, _websocket = await _watching(room_with_players)

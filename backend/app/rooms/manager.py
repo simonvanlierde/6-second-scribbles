@@ -89,6 +89,23 @@ MAX_LOBBY_POINTS = 20_000
 LOBBY_FRAGMENT_TICK_SECONDS = 0.05
 
 
+class RateWindow:
+    """Count events in fixed windows; settings are read per call so tests can patch them."""
+
+    def __init__(self) -> None:
+        self._start = 0.0
+        self._count = 0
+
+    def allow(self, limit: int, seconds: float) -> bool:
+        """Count one event and return whether it fits the current window."""
+        now = time.monotonic()
+        if now - self._start >= seconds:
+            self._start = now
+            self._count = 0
+        self._count += 1
+        return self._count <= limit
+
+
 class RoomCapacityError(Exception):
     """Raised when the global room cap is reached and a new room cannot be created."""
 
@@ -124,6 +141,7 @@ class GameRoom:
         # Spectator sockets: they get every broadcast but never a card, and do not
         # count as players. In-memory only; a spectator re-sends watch on reconnect.
         self.observers: list[PlayerInfo] = []
+        self.observer_reaction_window = RateWindow()
         self.host_id: str | None = None
         self.metadata = RoomMetadataState()
         self.scheduler = RoomTaskScheduler(self)
