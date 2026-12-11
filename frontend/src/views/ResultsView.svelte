@@ -48,15 +48,8 @@ const rankedScores = $derived.by(() => {
 });
 
 const winners = $derived(rankedScores.filter((player) => player.rank === 1));
-const winnerNames = $derived(formatNames(winners.map((player) => player.playerName)));
 const winnerScore = $derived(winners[0]?.score ?? 0);
 const winnerCards = $derived(winners.map((player) => ({ name: player.playerName, color: player.color })));
-
-function formatNames(names: string[]) {
-  if (names.length <= 1) return names[0] || t("common.unknown");
-  if (names.length === 2) return `${names[0]} ${t("common.and")} ${names[1]}`;
-  return names.join(", ");
-}
 
 function playAgain() {
   if (store.isHost) {
@@ -81,7 +74,7 @@ onMount(() => {
     />
 
     <div class="final-results__body">
-      <WinnerCard name={winnerNames} winners={winnerCards} score={winnerScore} />
+      <WinnerCard winners={winnerCards} score={winnerScore} />
 
       <div class="final-results__columns">
         <section class="final-results__col">

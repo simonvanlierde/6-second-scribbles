@@ -35,6 +35,13 @@ const store = vi.hoisted(() => ({
     },
     { id: "p2", name: "Bob", score: 9 },
   ],
+  readyCount: 1,
+  totalPlayers: 2,
+  drawingHistory: [] as { round: number; playerId: string; name: string; color: string; drawing: string }[],
+  getFinalScores: () => [
+    { playerId: "p1", playerName: "Alice", score: 12, color: "#ffb4a2" },
+    { playerId: "p2", playerName: "Bob", score: 9, color: "#b5e6b5" },
+  ],
   reset: vi.fn(),
   setSpectatorMode: vi.fn(),
   setLocalPlayer: vi.fn(),
@@ -46,6 +53,7 @@ beforeEach(() => {
   store.reset = resetMock;
   store.gamePhase = "drawing";
   store.hydrated = true;
+  store.drawingHistory = [];
 });
 
 describe("SpectatorRoomView", () => {
@@ -79,4 +87,46 @@ describe("SpectatorRoomView", () => {
     expect(store.hydrated).toBe(false);
     expect(connectMock).toHaveBeenCalledWith("ROOM1");
   });
+
+  it.each(["drawing", "guessing"])("shows how many have finished and the drawings so far while %s", (phase) => {
+    store.gamePhase = phase;
+    const wrapper = render(SpectatorRoomView);
+
+    expect(wrapper.getByRole("status").textContent).toContain("1 of 2 finished");
+    expect(wrapper.getByRole("img", { name: "Alice's drawing" })).toBeTruthy();
+    expect(wrapper.container.querySelectorAll("img")).toHaveLength(1);
+  });
+
+  it("reveals each submitted drawing at round results without reaction buttons", () => {
+    store.gamePhase = "round_results";
+    const wrapper = render(SpectatorRoomView);
+
+    expect(wrapper.container.querySelectorAll(".thumb__img")).toHaveLength(1);
+    expect(wrapper.queryAllByRole("group", { name: /reactions to/i })).toHaveLength(0);
+    expect(wrapper.queryAllByRole("button", { name: /for alice's drawing/i })).toHaveLength(0);
+  });
+
+  it("shows the winner, standings and the game's drawings at final results", () => {
+    store.gamePhase = "final_results";
+    store.drawingHistory = [
+      { round: 1, playerId: "p1", name: "Alice", color: "#ffb4a2", drawing: "data:image/png;base64,r1" },
+      { round: 2, playerId: "p2", name: "Bob", color: "#b5e6b5", drawing: "data:image/png;base64,r2" },
+    ];
+    const wrapper = render(SpectatorRoomView);
+
+    expect(wrapper.getByRole("heading", { level: 1 }).textContent).toBe("Game over");
+    expect(wrapper.getByRole("heading", { name: "Alice" })).toBeTruthy();
+    expect(wrapper.getByRole("heading", { name: "Final standings" })).toBeTruthy();
+    expect(wrapper.container.querySelectorAll(".gallery .thumb__img")).toHaveLength(2);
+  });
+
+  it.each(["drawing", "guessing", "round_results", "final_results"])(
+    "never says the room is between rounds in %s",
+    (phase) => {
+      store.gamePhase = phase;
+      const wrapper = render(SpectatorRoomView);
+
+      expect(wrapper.container.textContent).not.toMatch(/between rounds/i);
+    },
+  );
 });

@@ -1,4 +1,7 @@
 <script lang="ts">
+import AllDrawingsGallery from "@/components/results/AllDrawingsGallery.svelte";
+import DrawingRevealGrid from "@/components/results/DrawingRevealGrid.svelte";
+import WinnerCard from "@/components/results/WinnerCard.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
@@ -27,12 +30,18 @@ function joinGame() {
 }
 
 const drawings = $derived(store.playersList.filter((player) => player.drawing));
+const inRound = $derived(store.gamePhase === "drawing" || store.gamePhase === "guessing");
+const standings = $derived(store.getFinalScores());
+const topScore = $derived(standings[0]?.score ?? 0);
+const winners = $derived(
+  standings.filter((player) => player.score === topScore).map((player) => ({ name: player.playerName, color: player.color })),
+);
 // RoomView only renders this view outside the lobby, so no lobby label is needed.
 const phaseLabel = $derived.by(() => {
   if (store.gamePhase === "drawing") return t("spectator.drawingRound");
   if (store.gamePhase === "guessing") return t("spectator.guessingRound");
   if (store.gamePhase === "round_results") return t("spectator.roundResults");
-  if (store.gamePhase === "final_results") return t("spectator.finalResults");
+  if (store.gamePhase === "final_results") return t("finalResults.gameOver");
   return t("spectator.watchingRoom");
 });
 </script>
@@ -50,18 +59,11 @@ const phaseLabel = $derived.by(() => {
       </div>
     </header>
 
-    <HdCard class="spectator-section">
-      <h2 class="spectator-section__title">{t("spectator.players")}</h2>
-      <div class="spectator-players">
-        {#each store.playersList as player (player.id)}<HdPill>
-          {player.name}
-          <span class="spectator-players__score">{t("common.pointsShort", { count: player.score })}</span>
-        </HdPill>{/each}
-      </div>
-    </HdCard>
-
-    {#if store.gamePhase === 'drawing'}<HdCard class="spectator-section">
+    {#if inRound}<HdCard class="spectator-section">
       <h2 class="spectator-section__title">{t("spectator.drawings")}</h2>
+      <p class="spectator-body" role="status">
+        {t("spectator.finishedCount", { ready: store.readyCount, total: store.totalPlayers })}
+      </p>
       {#if drawings.length}<div class="spectator-drawings">
         {#each drawings as player (player.id)}<figure class="spectator-drawing">
           <img
@@ -74,13 +76,25 @@ const phaseLabel = $derived.by(() => {
       </div>
       {:else}<p class="spectator-body">{t("spectator.noDrawingsYet")}</p>
     {/if}</HdCard>
+    {:else if store.gamePhase === 'round_results'}<HdCard class="spectator-section">
+      <DrawingRevealGrid readonly />
+    </HdCard>
+    {:else if store.gamePhase === 'final_results'}<WinnerCard {winners} score={topScore} />
+      <HdCard class="spectator-section"><AllDrawingsGallery drawings={store.drawingHistory} /></HdCard>
+    {/if}
 
-    {:else}<HdCard class="spectator-section">
-      <h2 class="spectator-section__title">{t("spectator.roundStatus")}</h2>
-      {#if store.gamePhase === 'guessing'}<p class="spectator-body">{t("spectator.guessingInProgress")}</p>
-      {:else}<p class="spectator-body">{t("spectator.betweenRounds")}</p>
-    {/if}</HdCard>
-  {/if}</main>
+    <HdCard class="spectator-section">
+      <h2 class="spectator-section__title">
+        {store.gamePhase === 'final_results' ? t("finalResults.standings") : t("spectator.players")}
+      </h2>
+      <div class="spectator-players">
+        {#each standings as player (player.playerId)}<HdPill>
+          {player.playerName}
+          <span class="spectator-players__score">{t("common.pointsShort", { count: player.score })}</span>
+        </HdPill>{/each}
+      </div>
+    </HdCard>
+  </main>
 
 <style>
 :global(.spectator-page) {
