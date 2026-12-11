@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Mały pędzel",
   "drawing.brushMedium": "Średni pędzel",
   "drawing.brushLarge": "Duży pędzel",
+  "drawing.brushMarker": "Gruby marker",
   "guessing.guessPlayerDrawing": "Zgadnij rysunek gracza {name}",
   "guessing.playerDrawingAlt": "Rysunek gracza",
   "guessing.drawingFailed": "Nie udało się wczytać rysunku.",

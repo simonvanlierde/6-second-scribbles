@@ -107,6 +107,7 @@
   "drawing.brushSmall": "細いペン",
   "drawing.brushMedium": "普通のペン",
   "drawing.brushLarge": "太いペン",
+  "drawing.brushMarker": "極太マーカー",
   "guessing.guessPlayerDrawing": "{name}さんの絵を予想",
   "guessing.playerDrawingAlt": "プレイヤーの絵",
   "guessing.drawingFailed": "絵の読み込みに失敗しました。",

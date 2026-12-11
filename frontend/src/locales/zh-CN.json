@@ -107,6 +107,7 @@
   "drawing.brushSmall": "细笔刷",
   "drawing.brushMedium": "中笔刷",
   "drawing.brushLarge": "粗笔刷",
+  "drawing.brushMarker": "粗马克笔",
   "guessing.guessPlayerDrawing": "猜猜 {name} 画的是什么",
   "guessing.playerDrawingAlt": "玩家的图画",
   "guessing.drawingFailed": "图画加载失败。",

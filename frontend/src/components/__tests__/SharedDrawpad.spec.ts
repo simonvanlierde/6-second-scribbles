@@ -315,7 +315,7 @@ describe("SharedDrawpad", () => {
     await fireEvent.click(wrapper.getByRole("button", { name: "Large brush", exact: true }));
 
     expect(canvasMocks.clear).toHaveBeenCalledTimes(1);
-    expect(canvasMocks.setColor).toHaveBeenCalledWith("#ff4d4d");
+    expect(canvasMocks.setColor).toHaveBeenCalledWith("#d55e00");
     expect(canvasMocks.setWidth).toHaveBeenCalledWith(10);
   });
 });

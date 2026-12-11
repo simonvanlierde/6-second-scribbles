@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
 - The About dialog now starts with links to the maker's site, the source code and the MIT licence.
 - Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.
+- A fat marker, a fourth brush size that is easier to draw with on a phone.
 
 ### Changed
 
@@ -22,6 +23,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Guessing fits short phones. Submit and the field you type in stay on screen, the drawing keeps a usable height, and each field shows its number. Placeholder text has more contrast.
 - Joining a room is easier on a phone. The room code field types capitals and no longer autocorrects, and its placeholder fits on a 320 px screen. An empty name shows "Enter your name to join" under the field instead of a silently disabled Join button.
 - Disabled buttons look flat and dashed instead of faded, so their labels stay readable. The host's Kick player button is now a quieter red outline.
+- The red, green and orange pens use colour-blind-safe shades, so players with red-green or blue-yellow colour blindness can tell every pen apart. The white pen stays.
 
 ### Fixed
 

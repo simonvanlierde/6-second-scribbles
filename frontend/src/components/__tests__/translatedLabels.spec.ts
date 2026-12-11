@@ -44,6 +44,7 @@ describe("accessible names in German", () => {
       "Kleiner Pinsel",
       "Mittlerer Pinsel",
       "Großer Pinsel",
+      "Dicker Marker",
     ]);
   });
 

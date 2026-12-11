@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Kleine kwast",
   "drawing.brushMedium": "Middelgrote kwast",
   "drawing.brushLarge": "Grote kwast",
+  "drawing.brushMarker": "Dikke stift",
   "guessing.guessPlayerDrawing": "Raad de tekening van {name}",
   "guessing.playerDrawingAlt": "Tekening van speler",
   "guessing.drawingFailed": "Tekening kon niet worden geladen.",
