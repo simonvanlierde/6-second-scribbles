@@ -53,6 +53,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The game no longer freezes for a moment when the drawing time runs out. On a slower phone a busy drawing could stop the screen for half a second while it was saved; it is now saved in the background.
 - On a slow connection a room link showed a blank page while the room screen downloaded. It now shows the logo and "Loading…".
 - If the room screen could not download (offline, or a tab left open across an update), the page stayed blank. It now says so and offers Retry.
 - Clicking Create Room twice before the server answered opened two rooms. It now opens one.

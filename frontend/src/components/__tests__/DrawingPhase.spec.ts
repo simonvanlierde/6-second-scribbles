@@ -31,7 +31,7 @@ vi.mock("@/composables/useDrawingCanvas.svelte", () => ({
   useDrawingCanvas: () => canvasMocks,
 }));
 
-const encodeDrawingMock = vi.hoisted(() => vi.fn(() => "data:image/webp;base64,DRAWING"));
+const encodeDrawingMock = vi.hoisted(() => vi.fn(async () => "data:image/webp;base64,DRAWING"));
 
 vi.mock("@/lib/drawingImage", () => ({
   encodeDrawing: encodeDrawingMock,
@@ -189,6 +189,42 @@ describe("DrawingPhase", () => {
     expect(store.players.get("p1")?.drawing).toBe("data:image/webp;base64,DRAWING");
   });
 
+  it("sends a resent drawing once when another snapshot lands while it encodes", async () => {
+    const store = useGameStore();
+    const connection = useGameConnection();
+    connection.connectionStatus = "reconnecting";
+    sendMock.mockReturnValue(false);
+    const wrapper = mountPhase();
+    await fireEvent.click(wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLElement);
+
+    sendMock.mockReset();
+    sendMock.mockReturnValue(true);
+    let finishEncode = (_value: string) => {};
+    encodeDrawingMock.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishEncode = resolve;
+        }),
+    );
+    const snapshot = () =>
+      store.applyRoomState({
+        type: "room_state",
+        players: [{ id: "p1", name: "Alice" }],
+        gamePhase: "drawing",
+        currentRound: 1,
+      } as never);
+    connection.connectionStatus = "connected";
+    snapshot();
+    await nextTick();
+    snapshot();
+    await nextTick();
+    finishEncode("data:image/webp;base64,DRAWING");
+    await vi.waitFor(() => expect(sendMock).toHaveBeenCalled());
+    await nextTick();
+
+    expect(sendMock.mock.calls.map(([event]) => event.type)).toEqual(["draw_stroke", "player_ready"]);
+  });
+
   it("drops a drawing left unsent when the rejoin snapshot shows the next round", async () => {
     const store = useGameStore();
     const connection = useGameConnection();
@@ -327,6 +363,8 @@ describe("DrawingPhase", () => {
     expect(wrapper.container.querySelector(".guessing-phase")).not.toBeNull();
     expect(canvasMocks.cleanup).toHaveBeenCalledTimes(1);
     expect(encodeDrawingMock).toHaveBeenCalled();
+    // The encode finishes after the drawing view is gone; the send must still happen.
+    await vi.waitFor(() => expect(sendMock).toHaveBeenCalledWith({ type: "player_ready", playerId: "p1" }));
     expect(sendMock).toHaveBeenCalledWith({
       type: "draw_stroke",
       playerId: "p1",
