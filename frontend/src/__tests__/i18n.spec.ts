@@ -20,8 +20,77 @@ function flatKeys(messages: Record<string, unknown>, prefix = ""): string[] {
   );
 }
 
+function closingBrace(text: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === "{") depth++;
+    else if (text[i] === "}" && --depth === 0) return i;
+  }
+  throw new Error(`unbalanced braces in "${text}"`);
+}
+
+// What a translation must keep from the English message: every argument name at any depth, each
+// select's branch keys, and an `other` branch in each plural. A locale may add a plural where
+// English has none (Polish `phase.timeLow`), so the plural's own branch keys are not compared.
+// NOTE: ignores ICU apostrophe quoting, which no message uses yet.
+function icuShape(message: string, shape = new Set<string>()): Set<string> {
+  for (let i = message.indexOf("{"); i !== -1; i = message.indexOf("{", i + 1)) {
+    const end = closingBrace(message, i);
+    const [rawName, rawType, ...rest] = message.slice(i + 1, end).split(",");
+    const name = rawName.trim();
+    shape.add(name);
+    if (rawType !== undefined) {
+      const branches = rest.join(",");
+      const keys: string[] = [];
+      let from = 0;
+      for (let open = branches.indexOf("{"); open !== -1; open = branches.indexOf("{", from)) {
+        const close = closingBrace(branches, open);
+        keys.push(branches.slice(from, open).trim());
+        icuShape(branches.slice(open + 1, close), shape);
+        from = close + 1;
+      }
+      const type = rawType.trim();
+      if (type === "select") shape.add(`${name} select: ${keys.toSorted((a, b) => a.localeCompare(b)).join(" ")}`);
+      if (type === "plural" && !keys.includes("other")) shape.add(`${name} plural without other`);
+    }
+    i = end;
+  }
+  return shape;
+}
+
+const shapeOf = (message: string) => [...icuShape(message)].toSorted((a, b) => a.localeCompare(b));
+
 describe("locale files", () => {
   const enKeys = flatKeys(en);
+  const enMessages = en as Record<string, string>;
+
+  it("writes English UI copy in sentence case", () => {
+    // Proper nouns: the product name, the original game's publisher, the author.
+    const names = new Set(["home.title", "home.footerText", "about.madeBy"]);
+    const titleCase = Object.entries(enMessages).filter(([key, value]) => {
+      if (names.has(key)) return false;
+      const words = value.split(/\s+/);
+      // A capital after a full stop, colon or the footer's middle dot starts a new sentence.
+      return words.some((word, i) => i > 0 && /^\p{Lu}\p{Ll}/u.test(word) && !/[.!?:…·]$/.test(words[i - 1]));
+    });
+    expect(titleCase).toEqual([]);
+  });
+
+  it.each(SUPPORTED_LOCALES.filter((l) => l !== "en"))("%s keeps the placeholders of en.json", (locale) => {
+    const file = Object.entries(localeFiles).find(([path]) => path.endsWith(`/${locale}.json`));
+    const messages = (file?.[1].default ?? {}) as Record<string, string>;
+    const mismatched = enKeys
+      .filter((key) => key in messages)
+      .map((key) => ({ key, en: shapeOf(enMessages[key]), [locale]: shapeOf(messages[key]) }))
+      .filter((row) => JSON.stringify(row.en) !== JSON.stringify(row[locale]));
+    expect(mismatched).toEqual([]);
+  });
+
+  it("reads placeholders inside plural branches and flags a plural without other", () => {
+    expect(shapeOf("{count, plural, one {Została {count} sekunda} other {{name} {count}}}")).toEqual(["count", "name"]);
+    expect([...icuShape("{count, plural, one {# punkt}}")]).toContain("count plural without other");
+    expect([...icuShape("{who, select, host {{name} hosts} other {{name}}}")]).toContain("who select: host other");
+  });
 
   it.each(SUPPORTED_LOCALES.filter((l) => l !== "en"))("%s has exactly the keys in en.json", (locale) => {
     const file = Object.entries(localeFiles).find(([path]) => path.endsWith(`/${locale}.json`));

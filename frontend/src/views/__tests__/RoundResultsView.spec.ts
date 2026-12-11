@@ -72,7 +72,7 @@ describe("RoundResultsView", () => {
     const wrapper = render(RoundResultsView);
 
     expect(playMock).toHaveBeenCalledWith("reveal");
-    expect(wrapper.container.textContent).toContain("Round 2 Results");
+    expect(wrapper.container.textContent).toContain("Round 2 results");
     expect(wrapper.container.textContent).toContain("Alice's drawing");
     expect(wrapper.container.textContent).toContain("3/5");
     expect(wrapper.container.textContent).toContain("+6 pts");

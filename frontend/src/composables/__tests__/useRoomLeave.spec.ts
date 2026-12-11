@@ -18,7 +18,7 @@ describe("useRoomLeave", () => {
 
     expect(leave.shouldConfirm).toBe(true);
     expect(leave.dialog).toMatchObject({
-      title: "Leave Game?",
+      title: "Leave game?",
       message: "Your drawing progress will be lost and the round will continue without you.",
       confirmLabel: "Leave",
       cancelLabel: "Stay",
@@ -32,7 +32,7 @@ describe("useRoomLeave", () => {
     const leave = useRoomLeave();
 
     expect(leave.dialog).toMatchObject({
-      title: "Leave Round?",
+      title: "Leave round?",
       message: "Your guesses will be lost and the round will continue without you.",
       confirmLabel: "Leave",
       cancelLabel: "Stay",
@@ -53,7 +53,7 @@ describe("useRoomLeave", () => {
 
     expect(leave.shouldConfirm).toBe(true);
     expect(leave.dialog).toMatchObject({
-      title: "Leave Room?",
+      title: "Leave room?",
       message: "Host will pass to another player when you leave.",
       confirmLabel: "Leave room",
       cancelLabel: "Stay",
@@ -68,7 +68,7 @@ describe("useRoomLeave", () => {
 
     expect(leave.shouldConfirm).toBe(false);
     expect(leave.dialog).toMatchObject({
-      title: "Leave Room?",
+      title: "Leave room?",
       message: "",
       confirmLabel: "Leave",
       cancelLabel: "Cancel",

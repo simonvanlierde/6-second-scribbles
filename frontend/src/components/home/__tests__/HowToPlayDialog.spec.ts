@@ -9,7 +9,7 @@ describe("HowToPlayDialog", () => {
       props: { open: true },
     });
 
-    expect(wrapper.container.textContent!).toContain("How to Play");
+    expect(wrapper.container.textContent!).toContain("How to play");
     expect(Array.from(wrapper.container.querySelectorAll("li"))).toHaveLength(5);
   });
 
