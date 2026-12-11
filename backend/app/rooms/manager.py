@@ -162,9 +162,9 @@ class GameRoom:
         # memory only (deliberately not in the Redis-persisted RoomState) so
         # reconnecting players can recover drawings without bloating persistence.
         self.round_drawings: dict[str, str] = {}
-        # Names of players dealt into the current round who left it, for its reveal,
-        # gallery and highlights. In-memory only, cleared with round_drawings.
-        self.departed_names: dict[str, str] = {}
+        # Players dealt into the current round who left it, so its reveal, gallery and
+        # highlights keep their name and colour. In-memory only, cleared with round_drawings.
+        self.departed_players: dict[str, PlayerInfo] = {}
         # Completed drawings for every scored round, for the end-of-game gallery.
         # In-memory only (like round_drawings); rehydrated to clients via room_state.
         self.drawing_history: list[GalleryDrawingPayload] = []
@@ -190,14 +190,18 @@ class GameRoom:
         self.active_connections = 0
 
     def player_color(self, player_id: str) -> str:
-        """A player's avatar colour; one who left gets the per-id one, as if every token were taken."""
-        player = self.players.get(player_id)
+        """A player's avatar colour, also for one who left the current round.
+
+        A player the room no longer knows (left an earlier round, or before a restart)
+        gets the per-id one, as if every token were taken.
+        """
+        player = self.players.get(player_id) or self.departed_players.get(player_id)
         return player.color if player else pick_avatar_color(player_id, AVATAR_COLOR_TOKENS)
 
     def player_name(self, player_id: str) -> str:
         """A player's name, also for one who left the current round."""
-        player = self.players.get(player_id)
-        return player.name if player else self.departed_names.get(player_id, "")
+        player = self.players.get(player_id) or self.departed_players.get(player_id)
+        return player.name if player else ""
 
     async def score_and_broadcast_round(self) -> None:
         """Score submitted guesses with fuzzy matching and broadcast round_complete."""

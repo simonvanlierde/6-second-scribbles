@@ -291,8 +291,9 @@ async def test_a_player_who_left_keeps_name_and_colour_in_highlights_reveal_and_
     room: GameRoom,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A drawer who left before scoring shows one name and colour in the highlights, reveal and gallery."""
+    """A drawer who left before scoring keeps their name and colour in the highlights, reveal and gallery."""
     leaver = "a"
+    colour = room.players[leaver].color
     _patch_targets(monkeypatch)
     _start_drawing(room)
     room.round_drawings[leaver] = "data:image/png;base64,AA=="
@@ -310,7 +311,7 @@ async def test_a_player_who_left_keeps_name_and_colour_in_highlights_reveal_and_
     assert best.player_id == leaver
     gallery = next(entry for entry in room.drawing_history if entry.player_id == leaver)
     reveal = next(entry for entry in event.reveal if entry.player_id == leaver)
-    assert best.color == gallery.color == reveal.color
+    assert best.color == gallery.color == reveal.color == colour
     assert best.name == gallery.name == reveal.name == leaver.upper()
 
 

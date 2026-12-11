@@ -77,7 +77,7 @@ def start_round(
     room.metadata.game_phase = GamePhase.DRAWING
     room.metadata.current_round = round_number or (room.metadata.current_round + 1)
     room.round_drawings.clear()
-    room.departed_names.clear()
+    room.departed_players.clear()
     room.clear_lobby_strokes()
     return round_start_time
 
@@ -148,7 +148,7 @@ def reset_game(room: GameRoom) -> None:
     room.scheduler.cancel_round_tasks()
     room.metadata.reset_game(room.players)
     room.round_drawings.clear()
-    room.departed_names.clear()
+    room.departed_players.clear()
     room.drawing_history.clear()
     room.reaction_tally.clear()
     room.clear_lobby_strokes()

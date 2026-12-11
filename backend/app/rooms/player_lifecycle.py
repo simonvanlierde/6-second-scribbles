@@ -217,7 +217,7 @@ async def remove_player(room: GameRoom, player_id: str, *, forget_identity: bool
     """
     player = room.players.pop(player_id, None)
     if player is not None and player_id in room.metadata.player_assignments:
-        room.departed_names[player_id] = player.name
+        room.departed_players[player_id] = player
     # Also drops them from the round, so a removed player (left/kicked/pruned)
     # is no longer treated as a current participant.
     room.metadata.forget_player(player_id, forget_identity=forget_identity)
