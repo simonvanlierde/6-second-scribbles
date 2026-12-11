@@ -1,3 +1,5 @@
+import { showNotification } from "@/composables/notifications.svelte";
+import { t } from "@/i18n";
 import { normalizeRoomCode } from "@/shared/roomCode";
 
 type Destination = string | { name: string; params?: { roomCode?: string } };
@@ -19,9 +21,13 @@ function readLocation() {
     const path = `/rooms/${encodeURIComponent(roomCode)}`;
     if (window.location.pathname !== path) window.history.replaceState(null, "", path);
   } else {
-    route.name = window.location.pathname === "/__ds" ? "design-system" : "home";
+    // The design-system page is a development tool; built bundles treat its path as unknown.
+    route.name = import.meta.env.DEV && window.location.pathname === "/__ds" ? "design-system" : "home";
     route.params = {};
-    if (route.name === "home" && window.location.pathname !== "/") window.history.replaceState(null, "", "/");
+    if (route.name === "home" && window.location.pathname !== "/") {
+      window.history.replaceState(null, "", "/");
+      showNotification(() => t("notifications.pageNotFound"), "error");
+    }
   }
 }
 

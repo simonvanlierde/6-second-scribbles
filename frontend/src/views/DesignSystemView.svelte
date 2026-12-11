@@ -13,6 +13,7 @@ import { showNotification } from "@/composables/notifications.svelte";
 import { AVATAR_COLORS, getAvatarColor, getAvatarInitial } from "@/composables/useAvatar";
 import { type ReactionKey, useReactions } from "@/composables/useReactions.svelte";
 import { SOUND_KEYS, type SoundKey, useSound } from "@/composables/useSound.svelte";
+import { version } from "../../package.json";
 
 let inputValue = $state("");
 let codeValue = $state("A7KQ92");
@@ -53,7 +54,7 @@ function setTheme(t: "light" | "dark" | null): void {
 
   <div class="ds-page">
     <header class="ds-header">
-      <h1>Design system · v1</h1>
+      <h1>Design system · v{version}</h1>
       <div class="ds-header__actions">
         <span class="ds-header__label">Theme:</span>
         <HdButton variant="secondary" onclick={() => setTheme('light')}>Light</HdButton>
