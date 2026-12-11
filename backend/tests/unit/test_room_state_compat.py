@@ -128,11 +128,12 @@ SAVED_ROOM = """
 """
 
 
-def test_saved_room_round_trips_without_account_bindings() -> None:
-    """Saving again drops only the account bindings, so the release before can still read it."""
+def test_saved_room_round_trips_without_retired_fields() -> None:
+    """Saving again drops only retired fields, all optional in the release before, so it can still read it."""
     state = RoomState.model_validate_json(SAVED_ROOM)
     expected = json.loads(SAVED_ROOM)
     del expected["metadata"]["player_user_ids"]
+    del expected["metadata"]["custom_category_ids"]
     assert json.loads(state.model_dump_json()) == expected
 
 

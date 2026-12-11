@@ -14,7 +14,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         id: z.string(),
         name: z.string(),
         score: z.number().int().default(0),
-        color: z.union([z.string(), z.null()]).default(null),
+        color: z.string(),
         connected: z.boolean().default(true),
       }),
     ),
@@ -55,7 +55,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
               .optional(),
             round: z.number().int(),
             name: z.string(),
-            color: z.union([z.string(), z.null()]).default(null),
+            color: z.string(),
             drawing: z.string(),
           })
           .describe("One completed drawing retained for the end-of-game gallery, with its reveal."),
@@ -179,7 +179,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         id: z.string(),
         name: z.string(),
         score: z.number().int().default(0),
-        color: z.union([z.string(), z.null()]).default(null),
+        color: z.string(),
         connected: z.boolean().default(true),
       }),
     ),
@@ -401,7 +401,7 @@ export type ServerEvent = z.infer<typeof ServerEventSchema>;
 export type ServerEventOf<TType extends ServerEvent["type"]> = Extract<ServerEvent, { type: TType }>;
 
 // The server sends its own in room_state; a different one means this page predates a breaking deploy.
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const ClientEventSchema = z.discriminatedUnion("type", [
   z.object({

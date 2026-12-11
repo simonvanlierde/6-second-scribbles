@@ -204,7 +204,7 @@ describe("RoomView", () => {
     };
     const snapshot = {
       type: "room_state",
-      players: [{ id: "p2", name: "Bob", color: null, connected: true }],
+      players: [{ id: "p2", name: "Bob", color: "var(--avatar-1)", connected: true }],
       hostId: "p2",
       gamePhase: "drawing",
       difficulty: "medium",

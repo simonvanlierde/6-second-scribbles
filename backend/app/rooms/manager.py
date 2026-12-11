@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from app.categories import service as category_service
+from app.core.avatar import AVATAR_COLOR_TOKENS, pick_avatar_color
 from app.core.config import settings
 from app.core.database import get_session_maker
 from app.core.redis import delete_room_state, load_all_room_states, save_room_state
@@ -220,7 +221,8 @@ class GameRoom:
                     **(entry.model_dump() if entry else {"player_id": player_id}),
                     round=self.metadata.current_round,
                     name=player.name if player else "",
-                    color=player.color if player else None,
+                    # A drawer who left keeps a colour: with every token marked used, the per-id one.
+                    color=player.color if player else pick_avatar_color(player_id, AVATAR_COLOR_TOKENS),
                     drawing=drawing,
                 ),
             )
@@ -549,9 +551,6 @@ class GameRoom:
         players = [player for player_id, player in list(self.players.items()) if player_id != exclude]
         await self._deliver_all([*players, *self.observers], text)
 
-    async def _deliver_to_observers(self, text: str) -> None:
-        await self._deliver_all(list(self.observers), text)
-
     async def _deliver_all(self, recipients: list[PlayerInfo], text: str) -> None:
         """Send text to each still-connected recipient, dropping any whose send fails or stalls."""
         pending = iter(recipients)
@@ -575,15 +574,6 @@ class GameRoom:
                 if player is not None:
                     logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.name)
                     self._drop(player)
-
-    async def _deliver(self, player: PlayerInfo, text: str) -> None:
-        try:
-            # A client that stops reading would otherwise hold this await, and with
-            # it every broadcast and timer in the room.
-            await asyncio.wait_for(player.websocket.send_text(text), settings.ws_send_timeout_seconds)
-        except Exception:
-            logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.name)
-            self._drop(player)
 
     def _drop(self, player: PlayerInfo) -> None:
         # A failed send on a still-"connected" socket means we missed the
@@ -612,10 +602,10 @@ class GameRoom:
                 continue
             own = {player_id: cards[player_id]} if player_id in cards else {}
             event = StartRoundServerEvent(round=round_number, cards=own, roundStartTime=round_start_time)
-            await self._deliver(player, encode_ws_message(event))
+            await self._deliver_all([player], encode_ws_message(event))
         if self.observers:
             event = StartRoundServerEvent(round=round_number, cards={}, roundStartTime=round_start_time)
-            await self._deliver_to_observers(encode_ws_message(event))
+            await self._deliver_all(list(self.observers), encode_ws_message(event))
 
     def _ordered_players(self) -> list[PlayerInfo]:
         """Players in stable seat order (insertion order for any without a seat)."""

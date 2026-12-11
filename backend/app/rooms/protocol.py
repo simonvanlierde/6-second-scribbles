@@ -21,13 +21,12 @@ from app.core.types import (
 if TYPE_CHECKING:
     from fastapi import WebSocket
 
-type Payload = dict[str, object]
-type WebSocketMessage = BaseModel | Payload
+type WebSocketMessage = BaseModel
 JOIN_EVENT_TYPE = "join"
 # Sent in room_state and baked into the frontend bundle through the contracts. Bump it when a
 # server-event change breaks a page loaded before the deploy (contracts/README.md lists what does):
 # such a page then offers a reload. `just check-contracts` fails if the schema breaks without a bump.
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 
 # Client-chosen ids are echoed into every roster and relay, so bound them; "" would
 # pass for "not joined" in truthiness checks.
@@ -338,7 +337,7 @@ class PlayerSnapshot(BaseModel):
     id: str
     name: str
     score: int = 0
-    color: str | None = None
+    color: str
     connected: bool = True
 
 
@@ -373,7 +372,7 @@ class GalleryDrawingPayload(DrawingReveal):
 
     round: int
     name: str
-    color: str | None = None
+    color: str
     drawing: str
 
 
@@ -687,14 +686,8 @@ def make_error_event(event_type: ErrorEventType, *, error: str, message: str | N
 
 
 def encode_ws_message(message: WebSocketMessage) -> str:
-    """Serialize a websocket message to compact JSON text.
-
-    Models go through pydantic's Rust serializer in one step, without building the
-    intermediate dict; plain dicts still go through ``json.dumps``.
-    """
-    if isinstance(message, BaseModel):
-        return message.model_dump_json(by_alias=True, exclude_none=True)
-    return json.dumps(message, separators=(",", ":"), ensure_ascii=False)
+    """Serialize a websocket message to compact JSON text, in one step through pydantic's serializer."""
+    return message.model_dump_json(by_alias=True, exclude_none=True)
 
 
 async def send_ws_message(websocket: WebSocket, message: WebSocketMessage) -> None:

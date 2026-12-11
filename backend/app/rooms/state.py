@@ -76,7 +76,6 @@ class RoomMetadataState(BaseModel):
             "pad_visibility",
             "is_private",
             "default_locale",
-            "custom_category_ids",
         },
     )
 
@@ -95,8 +94,6 @@ class RoomMetadataState(BaseModel):
     player_locales: dict[str, LanguageCode] = Field(default_factory=dict)
     # sha256 of each player's rejoin key, set on first join and checked on every later one.
     player_rejoin_keys: dict[str, str] = Field(default_factory=dict)
-    # Unused; retained because extra="forbid" would reject Redis rooms saved with this field.
-    custom_category_ids: list[int] | None = None
     player_assignments: dict[str, PlayerPromptAssignmentState] = Field(default_factory=dict)
     guess_targets: dict[str, str] = Field(default_factory=dict)
     guess_submissions: list[GuessSubmissionState] = Field(default_factory=list)

@@ -22,9 +22,9 @@ from app.rooms.player_lifecycle import ABSENT_BINDING_GRACE_SECONDS, MAX_ABSENT_
 from app.rooms.protocol import (
     DrawpadClearEvent,
     DrawStrokeBatchServerEvent,
+    HostRestoredEvent,
     StrokeDelta,
     StrokeFragment,
-    WebSocketMessage,
 )
 from app.rooms.session import RoomWebSocketSession
 from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState
@@ -263,12 +263,12 @@ class TestGameRoom:
 
     async def test_broadcast_to_all_players(self, room_with_players: GameRoom) -> None:
         """Test broadcasting a message to all players."""
-        message = cast("WebSocketMessage", {"type": "test", "data": "hello"})
+        message = HostRestoredEvent(message="hello")
 
         await room_with_players.broadcast(message)
 
         for player in room_with_players.players.values():
-            assert cast("TestWebSocket", player.websocket).sent_texts == [json.dumps(message, separators=(",", ":"))]
+            assert cast("TestWebSocket", player.websocket).sent_texts == ['{"type":"host_restored","message":"hello"}']
 
     async def test_broadcast_serializes_once(
         self, room_with_players: GameRoom, monkeypatch: pytest.MonkeyPatch
@@ -276,18 +276,18 @@ class TestGameRoom:
         """A broadcast serializes its message once and sends the same text to every player."""
         encode = Mock(wraps=manager_module.encode_ws_message)
         monkeypatch.setattr(manager_module, "encode_ws_message", encode)
-        message = cast("WebSocketMessage", {"type": "test", "data": "naïve"})
+        message = HostRestoredEvent(message="naïve")
 
         await room_with_players.broadcast(message)
 
         encode.assert_called_once_with(message)
         texts = [cast("TestWebSocket", p.websocket).sent_texts for p in room_with_players.players.values()]
         assert len(texts) > 1
-        assert all(t == ['{"type":"test","data":"naïve"}'] for t in texts)
+        assert all(t == ['{"type":"host_restored","message":"naïve"}'] for t in texts)
 
     async def test_broadcast_exclude_player(self, room_with_players: GameRoom) -> None:
         """Test broadcasting with exclusion."""
-        message = cast("WebSocketMessage", {"type": "test", "data": "hello"})
+        message = HostRestoredEvent(message="hello")
 
         await room_with_players.broadcast(message, exclude=PLAYER_ONE_ID)
 
@@ -295,7 +295,7 @@ class TestGameRoom:
         player2 = room_with_players.players[PLAYER_TWO_ID]
 
         assert cast("TestWebSocket", player1.websocket).sent_texts == []
-        assert cast("TestWebSocket", player2.websocket).sent_texts == [json.dumps(message, separators=(",", ":"))]
+        assert cast("TestWebSocket", player2.websocket).sent_texts == ['{"type":"host_restored","message":"hello"}']
 
     async def test_get_player_list(self, room_with_players: GameRoom) -> None:
         """Test getting the list of players."""
@@ -307,7 +307,6 @@ class TestGameRoom:
         assert (PLAYER_TWO_ID, PLAYER_TWO_NAME) in ids_and_names
         # Each player should have been assigned a colour token.
         for p in player_list:
-            assert p.color is not None
             assert p.color.startswith("var(--avatar-")
 
     async def test_is_empty(self, game_room: GameRoom, mock_websocket: TestWebSocket) -> None:
@@ -536,7 +535,7 @@ class TestGameRoom:
         await player_lifecycle.add_player(game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws1))
         await player_lifecycle.add_player(game_room, PLAYER_TWO_ID, PLAYER_TWO_NAME, as_websocket(ws2))
 
-        message = cast("WebSocketMessage", {"type": "test"})
+        message = HostRestoredEvent(message="hi")
         await game_room.broadcast(message)
 
         # A failed send marks the player disconnected (kept as a reconnecting

@@ -2,7 +2,7 @@
 import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
-import { getAvatarColor, getAvatarInitial } from "@/composables/useAvatar";
+import { AVATAR_COLORS, getAvatarInitial } from "@/composables/useAvatar";
 import { t } from "@/i18n";
 import type { HighlightKind, RoundHighlight, RoundHighlights } from "@/shared/types";
 import { useGameStore } from "@/stores/game.svelte";
@@ -27,7 +27,7 @@ let cards = $derived.by(() => {
         detail: t(`roundResults.${kind}Detail`, { detail: data.detail }),
         name,
         initial: getAvatarInitial(name),
-        color: player?.color ?? getAvatarColor(data.playerId),
+        color: player?.color ?? AVATAR_COLORS[0],
       };
     });
 });

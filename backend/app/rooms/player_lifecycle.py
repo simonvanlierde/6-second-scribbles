@@ -52,7 +52,8 @@ class PlayerInfo:
     name: str
     websocket: WebSocket
     last_activity: float = field(default_factory=time.time)
-    color: str | None = None
+    # add_player always picks one; the default covers observers and test fixtures.
+    color: str = AVATAR_COLOR_TOKENS[0]
     connected: bool = True
 
 
@@ -86,8 +87,8 @@ async def add_player(
     # Colours are unique per room while there are enough: keep a reconnecting
     # player's colour, then the one the player picked if nobody has it, else the first free one.
     existing = room.players.get(player_id)
-    used = {p.color for p in room.players.values() if p.color and p.id != player_id}
-    if existing is not None and existing.color:
+    used = {p.color for p in room.players.values() if p.id != player_id}
+    if existing is not None:
         color = existing.color
     elif preferred_color in AVATAR_COLOR_TOKENS and preferred_color not in used:
         color = preferred_color

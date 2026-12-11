@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from app.categories import service as category_service
+from app.core.avatar import AVATAR_COLOR_TOKENS
 from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import player_lifecycle, rounds
@@ -168,3 +169,17 @@ async def test_round_results_end_at_a_server_deadline(room: GameRoom) -> None:
     assert sent.index("round_complete") < sent.index("results_timer")
     timer = _sent(room, ANNA, "results_timer")
     assert (timer["seconds"], timer["held"]) == (settings.game_complete_delay_seconds, False)
+
+
+async def test_gallery_keeps_a_colour_for_a_drawer_who_left(room: GameRoom) -> None:
+    """The gallery entry of a drawer gone before scoring still carries an avatar colour token."""
+    rounds.start_round(room, round_number=1, cards=_cards())
+    for pid in CARDS:
+        room.round_drawings[pid] = f"data:image/png;base64,{pid}"
+    rounds.start_guessing(room)
+    del room.players[CLEO]
+    with patch.object(category_service, "get_localized_scoring_targets", AsyncMock(side_effect=_targets)):
+        await room.score_and_broadcast_round()
+
+    colours = {entry.player_id: entry.color for entry in room.drawing_history}
+    assert colours[CLEO] in AVATAR_COLOR_TOKENS
