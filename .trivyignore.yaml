@@ -4,10 +4,11 @@
 # Remove an entry as soon as `caddy:2.11-alpine` ships a Caddy built with the fix.
 
 vulnerabilities:
-  # golang.org/x/net 0.60.0 in Caddy v2.11.9; fixed in x/net 0.62.0. Checked 2026-11-15:
-  # caddy:2.11-alpine is still v2.11.9, v2.11.9 is the latest release, and Caddy main
-  # has x/net 0.62.0 but is unreleased. `go mod why golang.org/x/net/html` on v2.11.9
-  # still ends at modules/caddypki, then smallstep cli-utils/usage.
+  # golang.org/x/net 0.60.0 in Caddy v2.11.9; fixed in x/net 0.62.0. Checked 2026-12-10:
+  # caddy:2.11-alpine is still v2.11.9 and v2.11.9 is still the latest release.
+  # `go mod why golang.org/x/net/html` on v2.11.9 still runs modules/caddypki ->
+  # smallstep certificates/authority -> certificates/templates -> cli-utils/fileutil ->
+  # cli-utils/command -> cli-utils/usage -> x/net/html.
   - id: CVE-2026-78661
     paths:
       - usr/bin/caddy
@@ -16,4 +17,4 @@ vulnerabilities:
       here: Caddy v2.11.9 imports it only through modules/caddypki (smallstep
       cli-utils/usage, which renders CLI help), and this Caddyfile runs no PKI, ACME
       server or TLS. reverse_proxy and file_server pass bodies through unparsed.
-    expired_at: 2026-12-31
+    expired_at: 2027-01-31
