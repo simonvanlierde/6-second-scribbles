@@ -24,8 +24,6 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Joining a room is easier on a phone. The room code field types capitals and no longer autocorrects, and its placeholder fits on a 320 px screen. An empty name shows "Enter your name to join" under the field instead of a silently disabled Join button.
 - Disabled buttons look flat and dashed instead of faded, so their labels stay readable. The host's Kick player button is now a quieter red outline.
 - The red, green and orange pens use colour-blind-safe shades, so players with red-green or blue-yellow colour blindness can tell every pen apart. The white pen stays.
-### Changed
-
 - For contributors: each checkout gets its own dev Compose project (`6ss-dev-<folder>`, was `6ss-dev`), and `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` and `FRONTEND_PORT` move the dev ports, so two worktrees can run `just dev` or `just test-e2e` at once. `just test-e2e` no longer tears down the dev stack and no longer reuses a server it finds on the port unless `PW_REUSE=1`. Remove the old stack with `docker compose -p 6ss-dev down -v`. See [DEVELOPMENT.md](DEVELOPMENT.md#parallel-checkouts).
 
 ### Fixed
