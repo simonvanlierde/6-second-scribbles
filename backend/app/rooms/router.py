@@ -40,7 +40,12 @@ def get_room_status(*, room_id: str) -> RoomStatusResponse:
     if not room:
         return RoomStatusResponse(exists=False)
 
-    return RoomStatusResponse(exists=True, players=len(room.players), game_phase=room.metadata.game_phase)
+    return RoomStatusResponse(
+        exists=True,
+        players=len(room.players),
+        game_phase=room.metadata.game_phase,
+        drawing_time_limit=room.metadata.drawing_time_limit,
+    )
 
 
 @router.post("/", response_model=CreateRoomResponse)

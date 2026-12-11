@@ -10,6 +10,15 @@ describe("HowToPlayDialog", () => {
     });
 
     expect(wrapper.container.textContent!).toContain("How to Play");
-    expect(Array.from(wrapper.container.querySelectorAll("li"))).toHaveLength(4);
+    expect(Array.from(wrapper.container.querySelectorAll("li"))).toHaveLength(5);
+  });
+
+  it("uses the time and item count it is given", () => {
+    const wrapper = render(HowToPlayDialog, {
+      props: { open: true, time: 30, count: 8 },
+    });
+
+    expect(wrapper.container.textContent!).toContain("8 items to draw");
+    expect(wrapper.container.textContent!).toContain("in 30 seconds");
   });
 });

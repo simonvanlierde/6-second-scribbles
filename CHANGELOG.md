@@ -50,6 +50,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
 - For contributors: Ctrl-C on `just dev` now stops the Vite server too.
+### Added
+
+- The lobby has an invite button. On a phone it opens the share sheet with the room link; elsewhere it copies the full link. A host who is still alone sees it as the main action.
+- How to play opens from the lobby and from the join page, with the room's drawing time and a line on who wins.
 
 ## [0.4.0] - 2026-11-11
 

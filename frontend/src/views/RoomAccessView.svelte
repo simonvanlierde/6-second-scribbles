@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onDestroy, untrack } from "svelte";
+import HowToPlayDialog from "@/components/home/HowToPlayDialog.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdInput from "@/components/ui/HdInput.svelte";
@@ -26,6 +27,8 @@ const isInvalidCode = $derived(!isValidRoomCode(roomCode));
 let roomExists = $state(false);
 let roomPlayerCount = $state(0);
 let roomPhase = $state<GamePhase | null>(null);
+let roomDrawingTime = $state<number | undefined>();
+let howOpen = $state(false);
 let isLoadingRoom = $state(false);
 let statusError = $state<string | null>(null);
 let playerNameDraft = $state(store.localPlayerName);
@@ -67,6 +70,7 @@ async function loadRoomStatus(nextRoomCode: string) {
   roomExists = false;
   roomPlayerCount = 0;
   roomPhase = null;
+  roomDrawingTime = undefined;
 
   if (!nextRoomCode || isInvalidCode) {
     isLoadingRoom = false;
@@ -83,6 +87,7 @@ async function loadRoomStatus(nextRoomCode: string) {
     roomExists = Boolean(data.exists);
     roomPlayerCount = typeof data.players === "number" ? data.players : 0;
     roomPhase = data.game_phase ?? "lobby";
+    roomDrawingTime = data.drawing_time_limit ?? undefined;
   } catch {
     if (version !== requestVersion) return;
     statusError = t("roomAccess.loadFailed");
@@ -176,6 +181,9 @@ onDestroy(() => {
           </HdButton>
         </div>
 
+        <HdButton variant="ghost" class="access-howto" onclick={() => { howOpen = true; }}>{t('home.howToPlay')}</HdButton>
+        <HowToPlayDialog bind:open={howOpen} time={roomDrawingTime} />
+
 
       {:else if !isLoadingRoom}
         <p class="access-body">{terminalBody}</p>
@@ -243,6 +251,9 @@ onDestroy(() => {
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+}
+:global(.access-howto) {
+  align-self: center;
 }
 :global(.access-actions) > :only-child {
   margin-left: auto;
