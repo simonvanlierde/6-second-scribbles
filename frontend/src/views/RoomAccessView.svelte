@@ -36,6 +36,8 @@ let isLoadingRoom = $state(false);
 let statusError = $state<string | null>(null);
 let playerNameDraft = $state(store.localPlayerName);
 let isSubmitting = $state(false);
+// Set by a Join attempt with an empty name; the hint stays hidden until then.
+let nameMissing = $state(false);
 let requestVersion = 0;
 
 const hasName = $derived(playerNameDraft.trim().length > 0);
@@ -153,6 +155,11 @@ function connectToRoom(observeOnly = false) {
 }
 
 function handlePrimaryAction() {
+  if (!hasName) {
+    nameMissing = true;
+    nameInput?.focus();
+    return;
+  }
   connectToRoom(isInProgress);
 }
 
@@ -188,18 +195,19 @@ onDestroy(() => {
             maxlength={20}
             autocorrect="off"
             spellcheck={false}
+            aria-invalid={nameMissing && !hasName ? true : undefined}
+            aria-describedby={nameMissing && !hasName ? "join-hint" : undefined}
             onkeyup={(event: KeyboardEvent) => { if (event.key === "Enter") handlePrimaryAction(); }}
           />
         </label>
 
-        {#if !hasName}<p id="join-hint" class="sr-only">{t("roomEntry.nameRequired")}</p>{/if}
+        {#if nameMissing && !hasName}<p id="join-hint" class="access-hint">{t("roomEntry.nameRequired")}</p>{/if}
 
         <div class="access-actions">
           <HdButton variant="secondary" onclick={leaveRoom}>{t("roomEntry.back")}</HdButton>
           <HdButton
             variant="primary"
-            aria-describedby={hasName ? undefined : "join-hint"}
-            disabled={!hasName || isSubmitting}
+            disabled={isSubmitting}
             onclick={handlePrimaryAction}
           >
             {primaryActionLabel}
@@ -288,6 +296,12 @@ onDestroy(() => {
   font-family: var(--font-body);
   font-size: var(--text-label-md);
   color: var(--color-ink-muted);
+}
+:global(.access-hint) {
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
+  color: var(--color-ink);
+  margin: 0;
 }
 :global(.access-body) {
   font-family: var(--font-body);

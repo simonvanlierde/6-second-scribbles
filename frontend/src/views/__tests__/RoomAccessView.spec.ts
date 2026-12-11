@@ -87,7 +87,7 @@ describe("RoomAccessView", () => {
     expect(wrapper.container.textContent).toContain(next);
   });
 
-  it("labels the name field once and keeps the join requirement for screen readers only", async () => {
+  it("labels the name field once and shows no hint before a Join attempt", async () => {
     useGameStore().localPlayerName = "";
     const wrapper = render(RoomAccessView);
     await flushPromises();
@@ -95,8 +95,8 @@ describe("RoomAccessView", () => {
 
     const input = wrapper.getByLabelText("Your name") as HTMLInputElement;
     expect(input.placeholder).toBe("");
-    expect(wrapper.container.querySelector("#join-hint")!.classList.contains("sr-only")).toBe(true);
-    expect(wrapper.container.textContent!.match(/your name/gi)).toHaveLength(2);
+    expect(wrapper.container.querySelector("#join-hint")).toBeNull();
+    expect(wrapper.container.textContent!.match(/your name/gi)).toHaveLength(1);
   });
 
   it("focuses the name field on load with a mouse or trackpad", async () => {
@@ -159,26 +159,37 @@ describe("RoomAccessView", () => {
     expect(Boolean(wrapper.container.querySelector("input.name-input"))).toBe(true);
   });
 
-  it("says why Join is disabled until a name is entered", async () => {
+  it.each([
+    ["clicking Join", (join: HTMLButtonElement) => fireEvent.click(join)],
+    ["pressing Enter", (_: HTMLButtonElement, input: HTMLInputElement) => fireEvent.keyUp(input, { key: "Enter" })],
+  ])("asks for a name on screen after %s with an empty name", async (_case, act) => {
+    pointer("coarse");
     useGameStore().localPlayerName = "";
     const wrapper = render(RoomAccessView);
     await flushPromises();
     await tick();
 
-    const join = Array.from(wrapper.container.querySelectorAll("button")).find((button) =>
-      button.textContent?.match(/join room/i),
-    )!;
-    const hint = wrapper.container.querySelector("#join-hint")!;
-    expect(join.disabled).toBe(true);
-    expect(hint.textContent).toContain("Enter your name to join");
-    expect(join.getAttribute("aria-describedby")).toBe("join-hint");
+    const join = buttonNamed(wrapper.container, /join room/i)!;
+    const input = wrapper.container.querySelector("input.name-input") as HTMLInputElement;
+    expect(join.disabled).toBe(false);
 
-    await fireEvent.input(wrapper.container.querySelector("input.name-input")!, { target: { value: "Ann" } });
+    await act(join, input);
     await tick();
 
-    expect(join.disabled).toBe(false);
+    const hint = wrapper.container.querySelector("#join-hint")!;
+    expect(hint.textContent).toContain("Enter your name to join");
+    expect(hint.classList.contains("sr-only")).toBe(false);
+    expect(input.getAttribute("aria-describedby")).toBe("join-hint");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(input);
+    expect(connectMock).not.toHaveBeenCalled();
+
+    await fireEvent.input(input, { target: { value: "Ann" } });
+    await tick();
+
     expect(wrapper.container.querySelector("#join-hint")).toBeNull();
-    expect(join.hasAttribute("aria-describedby")).toBe(false);
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
   });
 
   it("stops phones from autocorrecting the player name", async () => {
