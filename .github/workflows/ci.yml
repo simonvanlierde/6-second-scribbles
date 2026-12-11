@@ -1,4 +1,4 @@
-# spell-checker: ignore aquasec, Rootfs
+# spell-checker: ignore Rootfs
 name: CI
 
 # The push to main repeats the checks the PR already passed, but it uploads main's
@@ -51,8 +51,17 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'patches/**'
+              - 'biome.jsonc'
+              - '.github/actions/setup-node-pnpm/**'
+              - '.github/workflows/ci.yml'
             backend:
               - 'backend/**'
+              - '.github/actions/backend-check/**'
+              - '.github/workflows/ci.yml'
             contracts:
               - 'contracts/**'
               - 'backend/app/**'
@@ -72,9 +81,15 @@ jobs:
             docker:
               - 'backend/**'
               - 'frontend/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'patches/**'
+              - 'biome.jsonc'
               - 'compose*.yml'
               - '.dockerignore'
               - '.trivyignore.yaml'
+              - 'ci/images.Dockerfile'
               - '.github/workflows/ci.yml'
 
   root-checks:
@@ -107,7 +122,7 @@ jobs:
       - name: Run betterleaks
         run: >-
           docker run --rm --user "$(id -u):$(id -g)"
-          -v "$PWD":/repo -w /repo ghcr.io/betterleaks/betterleaks:v1.9.0@sha256:e3b95b0db6c2735db17165c009b0ad6d9cef34fb4578659232b98f69d7346cac
+          -v "$PWD":/repo -w /repo "$(awk '$NF == "betterleaks" {print $2}' ci/images.Dockerfile)"
           git --config .betterleaks.toml --redact --no-banner
 
       - name: Run root checks
@@ -176,6 +191,7 @@ jobs:
       # Frontend-only axe checks (Home, Settings, component library) — no
       # backend, so only the Chromium browser is needed.
       - name: Install Playwright Chromium
+        timeout-minutes: 5
         run: pnpm --dir frontend exec playwright install --with-deps chromium
 
       - name: Run accessibility checks
@@ -247,6 +263,7 @@ jobs:
       # Only tests tagged @cross-browser run in Firefox and WebKit, and none are
       # tagged today, so Chromium is the only browser the suite launches.
       - name: Install Playwright Chromium
+        timeout-minutes: 5
         run: pnpm --dir frontend exec playwright install --with-deps chromium
 
       # playwright.config.ts starts the backend and `vite preview` itself when CI is set.
@@ -308,8 +325,9 @@ jobs:
       - name: Setup just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
-          # A set version, not whatever is newest. Dependabot can't move this input: bump it by hand.
-          just-version: "1.58.0"
+          # A set version, not whatever is newest. Dependabot can't move this input: bump it by
+          # hand, together with cold-install.yml.
+          just-version: "1.59.0"
 
       - name: Install root/frontend deps
         run: pnpm install --frozen-lockfile
@@ -333,10 +351,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Backend full tests (composite)
+      # The unit job already lints and runs the unit tests.
+      - name: Backend integration tests (composite)
         uses: ./.github/actions/backend-check
         with:
-          run-tests-mode: 'all'
+          run-tests-mode: 'integration'
+          lint: 'false'
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
@@ -360,8 +380,6 @@ jobs:
     env:
       COMPOSE_PROJECT_NAME: 6ss-ci
       COMPOSE_FILE: compose.yml:compose.prod.yml
-      # Tag plus digest: a tag alone can move. No bot updates this line, bump it by hand.
-      TRIVY_IMAGE: aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c
       # New advisories fail only the weekly run, not an unrelated pull request.
       TRIVY_EXIT_CODE: ${{ github.event_name == 'schedule' && '1' || '0' }}
     steps:
@@ -369,6 +387,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      # Tag plus digest, bumped by Dependabot in ci/images.Dockerfile.
+      - name: Pick the Trivy image
+        run: echo "TRIVY_IMAGE=$(awk '$NF == "trivy" {print $2}' ci/images.Dockerfile)" >>"$GITHUB_ENV"
 
       # Throwaway values: the stack only lives for this job. The password is random so
       # no literal credential sits in the repo for the secret scan to flag.

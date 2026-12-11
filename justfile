@@ -184,7 +184,7 @@ check-security:
     docker run --rm --user "$(id -u):$(id -g)" \
         -v "$(pwd)":"$(pwd)" -w "$(pwd)" \
         -v "$(git rev-parse --path-format=absolute --git-common-dir)":"$(git rev-parse --path-format=absolute --git-common-dir)" \
-        ghcr.io/betterleaks/betterleaks:v1.9.0 \
+        "$(awk '$NF == "betterleaks" {print $2}' ci/images.Dockerfile)" \
         git --config .betterleaks.toml --redact --no-banner
 
 # Run every git hook over the whole repo, not just staged files (CI runs them too).

@@ -61,11 +61,10 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
 
-  # Base images in both Docker builds and the service images in compose. The images
-  # run in production, so they stay here. Majors stay manual: a new Postgres major
-  # needs a dump and restore.
+  # Base images in both Docker builds, plus the CI tool images (Trivy, betterleaks) in
+  # ci/images.Dockerfile. Majors stay manual: a new Postgres major needs a dump and restore.
   - package-ecosystem: docker
-    directories: ["/backend", "/frontend"]
+    directories: ["/backend", "/frontend", "/ci"]
     schedule: {interval: weekly}
     cooldown: {default-days: 7}
     groups:
