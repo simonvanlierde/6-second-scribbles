@@ -1,7 +1,7 @@
 <script lang="ts">
 import { setLinguiContext } from "lingui-for-svelte";
 import { t as translate } from "lingui-for-svelte/macro";
-import { onMount } from "svelte";
+import { onMount, untrack } from "svelte";
 import { fade } from "svelte/transition";
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
@@ -25,6 +25,13 @@ const authStore = useAuthStore();
 const connection = useGameConnection();
 const settings = useSettingsPanel();
 const announcer = useAnnouncer();
+const updateReady = $derived(connection.updateAvailable && connection.connectionStatus === "connected");
+
+// The banner arrives with its text already in it, which some screen readers never read out.
+// Keyed on updateAvailable, which only turns on, so a reconnect does not read it out again.
+$effect(() => {
+  if (connection.updateAvailable) untrack(() => announcer.announce(t("common.updateReady")));
+});
 
 $effect(() => {
   const locale = store.localPlayerLocale;
@@ -110,8 +117,8 @@ onMount(() => {
       </div>
     {/if}
     <!-- A deploy changed the protocol under this page. Reload only on tap: never mid-drawing. -->
-    {#if connection.updateAvailable && connection.connectionStatus === "connected"}
-      <div class="reconnect-banner" role="status">
+    {#if updateReady}
+      <div class="reconnect-banner">
         {t("common.updateReady")}
         <button type="button" class="reconnect-banner__retry" onclick={() => location.reload()}>{t("common.reload")}</button>
       </div>

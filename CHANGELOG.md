@@ -13,7 +13,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- After an update that changes how the game talks to the server, an open page shows "A new version is ready" with a Reload button, instead of quietly missing updates. It never reloads by itself, so a drawing in progress is safe.
+- After an update that changes how the game talks to the server, an open page shows "A new version is ready" with a Reload button, instead of quietly missing updates. It never reloads by itself, so a drawing in progress is safe. Screen readers read the message out once when the banner appears.
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
 - The About dialog now starts with links to the maker's site, the source code and the MIT licence.
 - Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.
@@ -42,6 +42,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - For contributors: CI now fails on unformatted backend code (`ruff format --check`), runs the frontend jobs when the root lockfile, `pnpm-workspace.yaml`, `patches/`, `package.json` or `biome.jsonc` change, and runs CodSpeed only on pull requests that touch the backend. The integration job runs only `tests/integration`. Trivy (now 0.77.0) and betterleaks (now v1.10.1, as in the hook) come from `ci/images.Dockerfile`, which Dependabot bumps.
 - For contributors: backend unit tests no longer reach a database. A running dev Postgres is left alone: the startup cleanup of old guest accounts used to send its `DELETE` there. New tests cover the client IP that rate limits count, through Caddy in the CI image check too, and every room action a non-host, spectator or unjoined connection must not take.
 - For contributors: the generated `ServerEventSchema` and `ClientEventSchema` are now `z.discriminatedUnion("type", …)`, so the browser checks an incoming message against its own variant only, not all 30. A variant whose `type` is not a literal or repeats another variant's type makes the schema throw on first use. Benchmark: `pnpm exec vitest bench --run --reporter=verbose src/generated/__bench__` in `frontend/`.
+- For contributors: `just check-contracts` now also checks client events against `origin/main`. A change the new server would reject from a page still open on the old bundle (a newly required field, a removed event type, a tightened bound, a narrowed type or a changed pattern) fails the check until `PROTOCOL_VERSION` is bumped. See [contracts/README.md](contracts/README.md).
 
 ### Fixed
 

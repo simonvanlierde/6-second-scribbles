@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import App from "@/App.svelte";
 import { useAnnouncer } from "@/composables/useAnnouncer.svelte";
+import { useGameConnection } from "@/composables/useGameConnection.svelte";
+import { PROTOCOL_VERSION } from "@/generated/protocol";
 
 const route = vi.hoisted(() => ({ name: "home", params: {} as Record<string, string> }));
 vi.mock("@/router", () => ({ useRoute: () => route, useRouter: () => ({ push: vi.fn() }) }));
@@ -13,6 +15,22 @@ vi.mock("@/views/RoomView.svelte", () => new Promise(() => {}));
 vi.mock("@/views/DesignSystemView.svelte", () => {
   throw new Error("Failed to fetch dynamically imported module");
 });
+
+// Just enough socket for useGameConnection: the test opens it and pushes messages.
+class MockWebSocket {
+  static OPEN = 1;
+  static last: MockWebSocket;
+  readyState = MockWebSocket.OPEN;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  onerror: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  constructor() {
+    MockWebSocket.last = this;
+  }
+  send() {}
+  close() {}
+}
 
 vi.mock("@/stores/auth.svelte", () => ({
   useAuthStore: () => ({ bootstrap: vi.fn(), currentUser: null }),
@@ -30,6 +48,39 @@ describe("App", () => {
     await tick();
 
     expect(region.textContent).toBe("Round 2: guessing");
+  });
+
+  it("reads the update banner out once through the live region, since the banner itself is not one", async () => {
+    vi.stubGlobal("WebSocket", MockWebSocket);
+    vi.spyOn(console, "error").mockImplementation(() => {}); // the newer room_state fails this bundle's schema
+    useAnnouncer().message = "";
+    const { container } = render(App);
+    const connection = useGameConnection();
+    connection.connect("ROOM01");
+    MockWebSocket.last.onopen?.();
+    const newerRoomState = { type: "room_state", protocolVersion: PROTOCOL_VERSION + 1 };
+    MockWebSocket.last.onmessage?.({ data: JSON.stringify(newerRoomState) } as MessageEvent);
+    await tick();
+    await tick();
+
+    const banner = container.querySelector(".reconnect-banner")!;
+    expect(banner.textContent).toContain("A new version is ready");
+    expect(banner.hasAttribute("role")).toBe(false);
+    expect(useAnnouncer().message).toBe("A new version is ready");
+
+    // A reconnect hides the banner and shows it again; it has been read out already.
+    useAnnouncer().message = "";
+    connection.connectionStatus = "reconnecting";
+    await tick();
+    connection.connectionStatus = "connected";
+    await tick();
+    await tick();
+    expect(container.querySelector(".reconnect-banner")).not.toBeNull();
+    expect(useAnnouncer().message).toBe("");
+
+    connection.disconnect();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("shows the logo and a loading status while a view's code downloads", async () => {
