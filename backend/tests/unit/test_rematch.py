@@ -129,3 +129,27 @@ async def test_only_the_host_starts_the_rematch(room: GameRoom) -> None:
     await actions.handle_start_game(_session(room, "b"), _start())
 
     assert room.metadata.game_phase == GamePhase.FINAL_RESULTS
+
+
+async def test_a_second_tap_does_not_start_a_second_game(room: GameRoom) -> None:
+    """A double tap, or a new host tapping after a transfer, starts the rematch once."""
+    await room.end_game()
+    await actions.handle_start_game(_session(room, "a"), _start())
+    before = len(_sent(room, "c"))
+
+    await actions.handle_start_game(_session(room, "a"), _start())
+
+    assert _sent(room, "c")[before:] == []
+    assert room.scheduler.is_next_round_pending()
+
+
+async def test_rematch_after_the_auto_return_still_starts(room: GameRoom) -> None:
+    """If the room already went back to the lobby on its own, the host's tap starts the game there."""
+    await room.end_game()
+    await room.restart_game()
+    before = len(_sent(room, "c"))
+
+    await actions.handle_start_game(_session(room, "a"), _start())
+
+    assert [message["type"] for message in _sent(room, "c")[before:]] == [START_GAME]
+    assert room.scheduler.is_next_round_pending()
