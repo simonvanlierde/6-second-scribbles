@@ -58,6 +58,7 @@ beforeEach(() => {
   store.reset = resetMock;
   store.gamePhase = "drawing";
   store.hydrated = true;
+  store.isSpectatorMode = true;
   store.drawingHistory = [];
   store.crowdFavorites = [];
   store.gameEndReason = null;
