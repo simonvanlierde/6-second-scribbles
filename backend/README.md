@@ -8,10 +8,15 @@ Redis holds runtime state, sessions, and room coordination.
 
 - `app/auth/`: guest sessions
 - `app/users/`: current-user profile
-- `app/categories/`: category lookup, locale handling, and guess scoring support
+- `app/categories/`: category lookup and locale handling
+- `app/scoring.py`: guess matching and scoring
 - `app/rooms/`: room lifecycle, gameplay state, and WebSocket orchestration
 - `app/system/`: health and service metadata endpoints
 - `app/core/`: configuration, logging, database, Redis, and shared infrastructure
+- `alembic/`: database migrations
+- `scripts/`: the card deck seeder and its data, and the contract exporter
+- `loadtest/`: the WebSocket load generator behind `just loadtest` ([capacity](../docs/capacity.md))
+- `tests/`: `unit/` needs no services, `integration/` starts Postgres and Redis, `benchmarks/` holds the CodSpeed benchmarks
 
 ## Local Setup
 

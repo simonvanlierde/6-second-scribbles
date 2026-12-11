@@ -14,40 +14,6 @@ Play it live at [6ss.duinlab.nl](https://6ss.duinlab.nl). The layout is built fo
 | --- | --- |
 | ![Drawer working through a themed prompt list](docs/screenshots/desktop-drawing.png) | ![Guesser racing to name each doodle](docs/screenshots/desktop-guessing.png) |
 
-## Running locally
-
-You need Node 26+, Python 3.14+, `pnpm`, `uv`, `just`, and Docker.
-
-```bash
-just install                                   # install dependencies
-cp backend/.env.example backend/.env.dev
-cp frontend/.env.example frontend/.env.local
-just dev                                        # Docker services + dev servers
-```
-
-Then open <http://localhost:3001>. `just up` runs the whole stack in containers instead. `just test`, `just check`, and `just format` run the tests, the linters, and the formatters.
-
-## Development
-
-Run the checks and the unit tests, which need no Docker (`just test` also runs the backend integration tests, which start containers). CI runs these blocks in a fresh container.
-
-```sh
-just install
-just check-frontend check-backend
-just test-frontend
-uv run --directory backend pytest tests/unit
-```
-
-## Social card
-
-`frontend/public/og.png` is the 1200x630 card shown when the link is shared. Its source is
-[`docs/og-card.html`](docs/og-card.html). The cat on the paper and the timer are captured from the running
-app, so a change to either needs a new render (needs Playwright Chromium):
-
-```sh
-cd frontend && pnpm og-card
-```
-
 ## Docs
 
 - [Product brief](frontend/PRODUCT.md) and the [next roadmap](frontend/docs/roadmap.md)
@@ -55,7 +21,7 @@ cd frontend && pnpm og-card
 - [Capacity](docs/capacity.md): how many rooms one backend holds
 - [Frontend](frontend/README.md), [backend](backend/README.md), and [contracts](contracts/README.md)
 - [Accessibility statement](frontend/docs/accessibility.md)
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md) and [development](DEVELOPMENT.md): setup, checks, adding a language or a category, deploy
 
 ## Attribution
 

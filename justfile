@@ -26,24 +26,17 @@ dev: dev-infra-up
     just frontend/dev &
     just backend/dev
 
-# Start only the infrastructure needed for local development.
+# Start the infrastructure for local development, migrated and seeded.
 [group('dev')]
 dev-infra-up:
     {{ dev_compose }} up -d database cache
     {{ dev_compose }} run --rm --build database-migrations
+    just backend/seed --append
 
 # Stop the infrastructure used by local development.
 [group('dev')]
 dev-down:
     {{ dev_compose }} stop database cache
-
-# Start the local dev stack for Playwright e2e against the real backend.
-[group('docker')]
-e2e-backend-up:
-    {{ dev_compose }} up --build -d database cache database-migrations backend
-
-e2e-backend-down:
-    {{ dev_compose }} down
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 
@@ -244,10 +237,10 @@ migrate:
 migrate-new name:
     just backend/migrate-new "{{ name }}"
 
-# Seed the database with card deck data.
+# Seed the database with card deck data; pass --append or --overwrite to a seeded one.
 [group('db')]
-seed:
-    just backend/seed
+seed *args:
+    just backend/seed {{ args }}
 
 # ── Install ───────────────────────────────────────────────────────────────────
 
