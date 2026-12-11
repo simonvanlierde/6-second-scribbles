@@ -23,9 +23,9 @@ beforeEach(() => {
 describe("RoundHighlights", () => {
   it("renders a card per present highlight with the winner's name and detail", () => {
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "3/4" },
-      speedDemon: { playerId: "p2", color: "var(--avatar-2)", detail: "" },
-      wildestMiss: { playerId: "p3", color: "var(--avatar-3)", detail: "banana" },
+      bestGuesser: { playerId: "p1", name: "Alice", color: "var(--avatar-1)", detail: "3/4" },
+      speedDemon: { playerId: "p2", name: "Bob", color: "var(--avatar-2)", detail: "" },
+      wildestMiss: { playerId: "p3", name: "Carol", color: "var(--avatar-3)", detail: "banana" },
     };
 
     const wrapper = render(RoundHighlights, { props: { highlights } });
@@ -42,7 +42,7 @@ describe("RoundHighlights", () => {
 
   it("skips highlights that are null", () => {
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "2/2" },
+      bestGuesser: { playerId: "p1", name: "Alice", color: "var(--avatar-1)", detail: "2/2" },
       speedDemon: null,
       wildestMiss: null,
     };
@@ -52,9 +52,9 @@ describe("RoundHighlights", () => {
     expect(Array.from(wrapper.container.querySelectorAll(".highlight"))).toHaveLength(1);
   });
 
-  it("gives a player who left the colour the server sent, as the gallery does", () => {
+  it("gives a player who left the name and colour the server sent, as the gallery does", () => {
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "gone", color: "var(--avatar-4)", detail: "2/2" },
+      bestGuesser: { playerId: "gone", name: "Dana", color: "var(--avatar-4)", detail: "2/2" },
       speedDemon: null,
       wildestMiss: null,
     };
@@ -63,12 +63,13 @@ describe("RoundHighlights", () => {
 
     const avatar = wrapper.container.querySelector<HTMLElement>(".highlight .hd-avatar");
     expect(avatar?.style.background).toBe("var(--avatar-4)");
+    expect(wrapper.container.textContent!).toContain("Dana");
   });
 
   it("keeps the round's colour for a player who left and came back, as the gallery does", () => {
     useGameStore().setPlayers([{ id: "p1", name: "Alice", color: "var(--avatar-2)" }]);
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "p1", color: "var(--avatar-4)", detail: "2/2" },
+      bestGuesser: { playerId: "p1", name: "Alice", color: "var(--avatar-4)", detail: "2/2" },
       speedDemon: null,
       wildestMiss: null,
     };

@@ -105,6 +105,8 @@ async def test_round_complete_reveals_every_card_with_its_guesses(room: GameRoom
 
     assert reveal[BEN] == {
         "playerId": BEN,
+        "name": "Ben",
+        "color": "var(--avatar-2)",
         "category": KITCHEN,
         "items": [{"text": "whisk", "matched": False}, {"text": "kettle", "matched": True}],
         "guesserId": ANNA,

@@ -88,6 +88,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A link to a page that doesn't exist now says so when it takes you to the home page.
 - The About dialog closes with Close instead of Confirm, and its links say that they open in a new tab.
 - Buttons and fields keep their hand-drawn corners when they have keyboard focus.
+- A player who left during a round now keeps that round's drawing in the end-of-game gallery for everyone. Before, only a page that reconnected or watched as a spectator listed it, and without a name. Their round highlight and their row in the round results show their name instead of "Unknown".
 - For contributors: the `/__ds` design-system page is routed only by the dev server and shows the package version. The `e2e` job no longer runs `a11y.spec.ts` and `overlays.spec.ts`; the `a11y` job still does.
 
 ### Security

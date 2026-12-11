@@ -287,11 +287,11 @@ async def test_guesser_keeps_points_when_the_drawer_leaves(
     assert [(r.player_id, r.target_player_id, r.points_earned) for r in event.results] == [("a", "b", 10)]
 
 
-async def test_a_player_who_left_has_one_colour_in_highlights_and_gallery(
+async def test_a_player_who_left_keeps_name_and_colour_in_highlights_reveal_and_gallery(
     room: GameRoom,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A drawer who left before scoring shows the same colour in the round highlights as in the gallery."""
+    """A drawer who left before scoring shows one name and colour in the highlights, reveal and gallery."""
     leaver = "a"
     _patch_targets(monkeypatch)
     _start_drawing(room)
@@ -302,12 +302,16 @@ async def test_a_player_who_left_has_one_colour_in_highlights_and_gallery(
     await player_lifecycle.remove_player(room, leaver, forget_identity=True)
     await room.score_and_broadcast_round()
 
-    highlights = room.last_round_complete.highlights if room.last_round_complete else None
-    assert highlights is not None
-    assert highlights.best_guesser is not None
-    assert highlights.best_guesser.player_id == leaver
+    event = room.last_round_complete
+    assert event is not None
+    assert event.highlights is not None
+    best = event.highlights.best_guesser
+    assert best is not None
+    assert best.player_id == leaver
     gallery = next(entry for entry in room.drawing_history if entry.player_id == leaver)
-    assert highlights.best_guesser.color == gallery.color
+    reveal = next(entry for entry in event.reveal if entry.player_id == leaver)
+    assert best.color == gallery.color == reveal.color
+    assert best.name == gallery.name == reveal.name == leaver.upper()
 
 
 @pytest.mark.parametrize("kicked", [False, True], ids=["left", "kicked"])

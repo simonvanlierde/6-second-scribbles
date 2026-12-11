@@ -162,6 +162,9 @@ class GameRoom:
         # memory only (deliberately not in the Redis-persisted RoomState) so
         # reconnecting players can recover drawings without bloating persistence.
         self.round_drawings: dict[str, str] = {}
+        # Names of players dealt into the current round who left it, for its reveal,
+        # gallery and highlights. In-memory only, cleared with round_drawings.
+        self.departed_names: dict[str, str] = {}
         # Completed drawings for every scored round, for the end-of-game gallery.
         # In-memory only (like round_drawings); rehydrated to clients via room_state.
         self.drawing_history: list[GalleryDrawingPayload] = []
@@ -191,6 +194,11 @@ class GameRoom:
         player = self.players.get(player_id)
         return player.color if player else pick_avatar_color(player_id, AVATAR_COLOR_TOKENS)
 
+    def player_name(self, player_id: str) -> str:
+        """A player's name, also for one who left the current round."""
+        player = self.players.get(player_id)
+        return player.name if player else self.departed_names.get(player_id, "")
+
     async def score_and_broadcast_round(self) -> None:
         """Score submitted guesses with fuzzy matching and broadcast round_complete."""
         async with self._scoring_lock:
@@ -217,19 +225,13 @@ class GameRoom:
         self.last_round_complete = round_complete_event
         # Snapshot this round's drawings into the end-of-game gallery before the
         # next round clears round_drawings, so reconnecting clients can recover it.
-        reveal = {entry.player_id: entry for entry in round_complete_event.reveal}
-        for player_id, drawing in self.round_drawings.items():
-            player = self.players.get(player_id)
-            entry = reveal.get(player_id)
-            self.drawing_history.append(
-                GalleryDrawingPayload(
-                    **(entry.model_dump() if entry else {"player_id": player_id}),
-                    round=self.metadata.current_round,
-                    name=player.name if player else "",
-                    color=self.player_color(player_id),
-                    drawing=drawing,
-                ),
-            )
+        # Clients build the same entries from round_complete's reveal and the drawings
+        # they were sent, so the reveal (one entry per card) decides what is listed.
+        for entry in round_complete_event.reveal:
+            if drawing := self.round_drawings.get(entry.player_id):
+                self.drawing_history.append(
+                    GalleryDrawingPayload(**entry.model_dump(), round=self.metadata.current_round, drawing=drawing),
+                )
 
         await self.broadcast(round_complete_event)
 

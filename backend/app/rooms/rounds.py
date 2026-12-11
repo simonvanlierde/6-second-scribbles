@@ -77,6 +77,7 @@ def start_round(
     room.metadata.game_phase = GamePhase.DRAWING
     room.metadata.current_round = round_number or (room.metadata.current_round + 1)
     room.round_drawings.clear()
+    room.departed_names.clear()
     room.clear_lobby_strokes()
     return round_start_time
 
@@ -147,6 +148,7 @@ def reset_game(room: GameRoom) -> None:
     room.scheduler.cancel_round_tasks()
     room.metadata.reset_game(room.players)
     room.round_drawings.clear()
+    room.departed_names.clear()
     room.drawing_history.clear()
     room.reaction_tally.clear()
     room.clear_lobby_strokes()
@@ -218,7 +220,9 @@ def assign_guess_targets(player_ids: list[str]) -> dict[str, str]:
     return {player_id: shuffled[(i + 1) % len(shuffled)] for i, player_id in enumerate(shuffled)}
 
 
-def _best_guesser_highlight(results: list[RoundResultItem], color_of: Callable[[str], str]) -> RoundHighlight | None:
+def _best_guesser_highlight(
+    results: list[RoundResultItem], name_of: Callable[[str], str], color_of: Callable[[str], str]
+) -> RoundHighlight | None:
     """Pick the player with the highest correct/total ratio (needs ≥1 correct guess)."""
     best: RoundResultItem | None = None
     best_ratio = 0.0
@@ -234,49 +238,55 @@ def _best_guesser_highlight(results: list[RoundResultItem], color_of: Callable[[
     if best is None:
         return None
     return RoundHighlight(
-        playerId=best.player_id, color=color_of(best.player_id), detail=f"{best.correct_guesses}/{best.total_items}"
+        playerId=best.player_id,
+        name=name_of(best.player_id),
+        color=color_of(best.player_id),
+        detail=f"{best.correct_guesses}/{best.total_items}",
     )
 
 
 def _speed_demon_highlight(
-    submissions: list[GuessSubmissionState], color_of: Callable[[str], str]
+    submissions: list[GuessSubmissionState], name_of: Callable[[str], str], color_of: Callable[[str], str]
 ) -> RoundHighlight | None:
     """Pick the first player to submit a non-empty guess set."""
     candidates = [s for s in submissions if s.submitted_at > 0 and any(g.strip() for g in s.guesses)]
     if not candidates:
         return None
     fastest = min(candidates, key=lambda s: s.submitted_at)
-    return RoundHighlight(playerId=fastest.player_id, color=color_of(fastest.player_id), detail="")
+    return RoundHighlight(
+        playerId=fastest.player_id, name=name_of(fastest.player_id), color=color_of(fastest.player_id), detail=""
+    )
 
 
 def _wildest_miss_highlight(
-    miss_candidates: list[tuple[str, str, float]], color_of: Callable[[str], str]
+    miss_candidates: list[tuple[str, str, float]], name_of: Callable[[str], str], color_of: Callable[[str], str]
 ) -> RoundHighlight | None:
     """Pick the guess furthest (string-distance) from any target item."""
     if not miss_candidates:
         return None
     player_id, guess, _distance = max(miss_candidates, key=lambda c: c[2])
-    return RoundHighlight(playerId=player_id, color=color_of(player_id), detail=guess)
+    return RoundHighlight(playerId=player_id, name=name_of(player_id), color=color_of(player_id), detail=guess)
 
 
 def compute_highlights(
     results: list[RoundResultItem],
     submissions: list[GuessSubmissionState],
     miss_candidates: list[tuple[str, str, float]],
+    name_of: Callable[[str], str],
     color_of: Callable[[str], str],
 ) -> RoundHighlights | None:
     """Build the per-round highlights; returns None for empty/degenerate rounds.
 
     ``miss_candidates`` is a list of ``(player_id, guess, distance)`` for guesses that
-    matched no target, where distance is ``100 - nearest_similarity``. ``color_of`` gives
-    a player's avatar colour, also for one who left the room before scoring.
+    matched no target, where distance is ``100 - nearest_similarity``. ``name_of`` and
+    ``color_of`` give a player's name and avatar colour, also for one who left before scoring.
     """
     if not submissions:
         return None
     highlights = RoundHighlights(
-        bestGuesser=_best_guesser_highlight(results, color_of),
-        speedDemon=_speed_demon_highlight(submissions, color_of),
-        wildestMiss=_wildest_miss_highlight(miss_candidates, color_of),
+        bestGuesser=_best_guesser_highlight(results, name_of, color_of),
+        speedDemon=_speed_demon_highlight(submissions, name_of, color_of),
+        wildestMiss=_wildest_miss_highlight(miss_candidates, name_of, color_of),
     )
     if highlights.best_guesser is None and highlights.speed_demon is None and highlights.wildest_miss is None:
         return None
@@ -316,6 +326,8 @@ def build_reveal(room: GameRoom, matches: dict[str, dict[int, int]]) -> list[Dra
         reveal.append(
             DrawingReveal(
                 playerId=drawer_id,
+                name=room.player_name(drawer_id),
+                color=room.player_color(drawer_id),
                 category=card.category,
                 items=[
                     RevealText(text=item, matched=index < len(card.item_ids) and card.item_ids[index] in found)
@@ -407,7 +419,9 @@ async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEv
     return RoundCompleteServerEvent(
         results=results,
         scores=dict(room.metadata.player_scores),
-        highlights=compute_highlights(results, room.metadata.guess_submissions, miss_candidates, room.player_color),
+        highlights=compute_highlights(
+            results, room.metadata.guess_submissions, miss_candidates, room.player_name, room.player_color
+        ),
         reveal=build_reveal(room, matches),
     )
 
