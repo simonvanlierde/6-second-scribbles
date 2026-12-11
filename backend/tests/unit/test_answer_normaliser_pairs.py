@@ -5,6 +5,7 @@ Both repositories keep ``tests/fixtures/answer-normaliser-pairs.json`` byte-iden
 run their own matcher over it, so a change to one matcher fails here or there until the
 other follows or the pair is listed in ``known_differences``.
 """
+# spell-checker: ignore sensebank normaliser
 
 import json
 from pathlib import Path
