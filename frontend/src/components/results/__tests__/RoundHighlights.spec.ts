@@ -65,6 +65,20 @@ describe("RoundHighlights", () => {
     expect(avatar?.style.background).toBe("var(--avatar-4)");
   });
 
+  it("keeps the round's colour for a player who left and came back, as the gallery does", () => {
+    useGameStore().setPlayers([{ id: "p1", name: "Alice", color: "var(--avatar-2)" }]);
+    const highlights: RoundHighlightsData = {
+      bestGuesser: { playerId: "p1", color: "var(--avatar-4)", detail: "2/2" },
+      speedDemon: null,
+      wildestMiss: null,
+    };
+
+    const wrapper = render(RoundHighlights, { props: { highlights } });
+
+    const avatar = wrapper.container.querySelector<HTMLElement>(".highlight .hd-avatar");
+    expect(avatar?.style.background).toBe("var(--avatar-4)");
+  });
+
   it("shows a fallback when there are no highlights", () => {
     const wrapper = render(RoundHighlights, { props: { highlights: null } });
 

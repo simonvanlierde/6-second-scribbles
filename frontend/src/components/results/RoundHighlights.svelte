@@ -27,8 +27,8 @@ let cards = $derived.by(() => {
         detail: t(`roundResults.${kind}Detail`, { detail: data.detail }),
         name,
         initial: getAvatarInitial(name),
-        // A player who left keeps the colour the server gave them, as in the gallery.
-        color: player?.color ?? data.color,
+        // The colour from scoring time, as in the gallery, also once the player left or rejoined.
+        color: data.color,
       };
     });
 });
