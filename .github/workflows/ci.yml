@@ -56,9 +56,12 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'patches/**'
               - 'biome.jsonc'
+              - '.github/actions/setup-node-pnpm/**'
+              - '.github/workflows/ci.yml'
             backend:
               - 'backend/**'
               - '.github/actions/backend-check/**'
+              - '.github/workflows/ci.yml'
             contracts:
               - 'contracts/**'
               - 'backend/app/**'
