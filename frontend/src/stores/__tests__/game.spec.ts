@@ -448,6 +448,19 @@ describe("onRoundComplete drawing history", () => {
     expect(store.drawingHistory[0]?.color).toBeTruthy();
   });
 
+  it("keeps each drawing's prompt and guesses from round_complete", () => {
+    const store = useGameStore();
+    store.setPlayers([{ id: "p1", name: "Alice" }]);
+    store.setPlayerDrawing("p1", "data:image/png;base64,AAA");
+    store.currentRound = 1;
+    const reveal = { playerId: "p1", category: "Kitchen", guesserId: "p2", guesses: [{ text: "pan", matched: false }] };
+
+    store.onRoundComplete({ results: [], scores: {}, reveal: [reveal] });
+
+    expect(store.lastReveal).toEqual([reveal]);
+    expect(store.drawingHistory[0]).toMatchObject({ ...reveal, round: 1, name: "Alice" });
+  });
+
   it("accumulates across rounds with the correct round number", () => {
     const store = useGameStore();
     store.setPlayers([{ id: "p1", name: "Alice" }]);
@@ -672,6 +685,8 @@ describe("applyRoomState round state", () => {
   const card = (category: string) => ({ category, items: ["x"] });
   const gallery = (...rounds: number[]) =>
     rounds.map((round) => ({ round, playerId: "p2", name: "Bob", color: null, drawing: `data:r${round}` }));
+  const reveal = { playerId: "p2", category: "Kitchen", guesserId: "p1", guesses: [{ text: "whisk", matched: true }] };
+  const result = { playerId: "p1", targetPlayerId: "p2", correctGuesses: 1, totalItems: 2, pointsEarned: 10 };
 
   it.each<{ name: string; first: Record<string, unknown>; next: Record<string, unknown>; check: (s: Store) => void }>([
     {
@@ -733,6 +748,25 @@ describe("applyRoomState round state", () => {
       first: { gamePhase: "round_results", currentRound: 1, drawingHistory: gallery(1) },
       next: { gamePhase: "drawing", currentRound: 2, drawingHistory: [] },
       check: (s) => expect(s.drawingHistory.map((e) => e.round)).toEqual([1]),
+    },
+    {
+      name: "a reconnect during round results restores the results and the reveal",
+      first: { gamePhase: "guessing", currentRound: 1 },
+      next: {
+        gamePhase: "round_results",
+        currentRound: 1,
+        roundComplete: { type: "round_complete", results: [result], scores: {}, highlights: null, reveal: [reveal] },
+      },
+      check: (s) => {
+        expect(s.lastRoundResults).toEqual([result]);
+        expect(s.lastReveal).toEqual([reveal]);
+      },
+    },
+    {
+      name: "the gallery keeps each drawing's prompt and guesses",
+      first: { gamePhase: "lobby", currentRound: 0 },
+      next: { gamePhase: "final_results", currentRound: 1, drawingHistory: [{ ...gallery(1)[0], ...reveal }] },
+      check: (s) => expect(s.drawingHistory[0]).toMatchObject({ category: "Kitchen", guesses: reveal.guesses }),
     },
     {
       name: "a lobby snapshot replaces the lobby doodle",

@@ -8,6 +8,7 @@ import { getBrowserLocale } from "@/shared/locales";
 import type {
   Card,
   Difficulty,
+  DrawingReveal,
   DrawStroke,
   GalleryDrawing,
   GamePhase,
@@ -129,6 +130,7 @@ function createGameStore() {
   let localPlayerCard = $state<Card | undefined>();
   let lastRoundResults = $state<RoundResult[]>([]);
   let lastHighlights = $state<RoundHighlights | null>(null);
+  let lastReveal = $state<DrawingReveal[]>([]);
   // Session-only accumulators for the end-of-game gallery + stats. Not persisted
   // (base64 PNGs are large) — rebuilt round-by-round as each round completes.
   let drawingHistory = $state<GalleryDrawing[]>([]);
@@ -307,9 +309,11 @@ function createGameStore() {
     results: RoundResult[];
     scores: Record<string, number>;
     highlights?: RoundHighlights | null;
+    reveal?: DrawingReveal[];
   }) {
     lastRoundResults = event.results;
     lastHighlights = event.highlights ?? null;
+    lastReveal = event.reveal ?? [];
     updateScores(event.scores);
     // Snapshot this round's drawings for the end-of-game gallery before the
     // next start_round clears them. currentRound still names the finished round.
@@ -356,6 +360,7 @@ function createGameStore() {
     for (const player of players.values()) {
       if (player.drawing) {
         drawingHistory.push({
+          ...(lastReveal.find((entry) => entry.playerId === player.id) ?? { category: "", guesserId: null }),
           round,
           playerId: player.id,
           name: player.name,
@@ -435,6 +440,12 @@ function createGameStore() {
       player.drawing = roomState.drawings?.[player.id] ?? (player.id === localPlayerId ? ownDrawing : undefined);
     }
     localPlayerCard = roomState.card ?? ownCard;
+    // Only sent while the room shows round results: a reconnect there gets the same screen.
+    if (roomState.roundComplete) {
+      lastRoundResults = roomState.roundComplete.results;
+      lastHighlights = roomState.roundComplete.highlights ?? null;
+      lastReveal = roomState.roundComplete.reveal ?? [];
+    }
     // Rebuild the end-of-game gallery when the server holds a round we never captured
     // (a missed round_complete) or we hold rounds of an earlier game (a missed restart).
     // The server keeps the gallery in memory only, so an empty one after a deploy does not
@@ -443,13 +454,7 @@ function createGameStore() {
     const serverLastRound = Math.max(0, ...history.map((e) => e.round));
     if (serverLastRound > lastCapturedRound || (roomState.currentRound ?? 0) < lastCapturedRound) {
       if ((roomState.currentRound ?? 0) < lastCapturedRound) totalGuessesMade = 0;
-      drawingHistory = history.map((entry) => ({
-        round: entry.round,
-        playerId: entry.playerId,
-        name: entry.name,
-        color: entry.color ?? getAvatarColor(entry.playerId),
-        drawing: entry.drawing,
-      }));
+      drawingHistory = history.map((entry) => ({ ...entry, color: entry.color ?? getAvatarColor(entry.playerId) }));
       lastCapturedRound = serverLastRound;
     }
     // The shared lobby doodle: a late joiner or reconnect sees the strokes drawn before it
@@ -514,6 +519,7 @@ function createGameStore() {
     isSpectatorMode = false;
     lastRoundResults = [];
     lastHighlights = null;
+    lastReveal = [];
     drawingHistory = [];
     totalGuessesMade = 0;
     gameEndReason = null;
@@ -665,6 +671,9 @@ function createGameStore() {
     },
     set lastHighlights(value) {
       lastHighlights = value;
+    },
+    get lastReveal() {
+      return lastReveal;
     },
     get drawingHistory() {
       return drawingHistory;

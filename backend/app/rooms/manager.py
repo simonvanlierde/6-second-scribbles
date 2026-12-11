@@ -44,6 +44,7 @@ from app.rooms.protocol import (
     PlayerSnapshot,
     RestartGameEvent,
     RoomStateEvent,
+    RoundCompleteServerEvent,
     StartRoundServerEvent,
     StrokeDelta,
     StrokeFragment,
@@ -143,6 +144,9 @@ class GameRoom:
         # Completed drawings for every scored round, for the end-of-game gallery.
         # In-memory only (like round_drawings); rehydrated to clients via room_state.
         self.drawing_history: list[GalleryDrawingPayload] = []
+        # The last round's results and reveal, for a reconnect during round results.
+        # In-memory only: a restored room starts in the lobby.
+        self.last_round_complete: RoundCompleteServerEvent | None = None
         # Server-authoritative strokes of the shared lobby drawpad, reconstructed
         # from the partials clients already relay, so late joiners/reconnects
         # hydrate the doodle via room_state. In-memory only, like round_drawings.
@@ -181,14 +185,17 @@ class GameRoom:
             logger.exception("[GameRoom %s] Scoring failed, ending the round without points", self.room_id)
             round_complete_event = rounds.no_points_round_event(self)
 
+        self.last_round_complete = round_complete_event
         # Snapshot this round's drawings into the end-of-game gallery before the
         # next round clears round_drawings, so reconnecting clients can recover it.
+        reveal = {entry.player_id: entry for entry in round_complete_event.reveal}
         for player_id, drawing in self.round_drawings.items():
             player = self.players.get(player_id)
+            entry = reveal.get(player_id)
             self.drawing_history.append(
                 GalleryDrawingPayload(
+                    **(entry.model_dump() if entry else {"player_id": player_id}),
                     round=self.metadata.current_round,
-                    playerId=player_id,
                     name=player.name if player else "",
                     color=player.color if player else None,
                     drawing=drawing,
@@ -465,6 +472,9 @@ class GameRoom:
                 "drawingHistory": self.drawing_history,
                 "lobbyStrokes": self.lobby_strokes,
                 "card": card,
+                "roundComplete": (
+                    self.last_round_complete if self.metadata.game_phase == GamePhase.ROUND_RESULTS else None
+                ),
                 "readyCount": len(self.metadata.ready_players),
                 "totalPlayers": len(self.players),
                 "padVisibility": self.metadata.pad_visibility,

@@ -193,15 +193,76 @@
         "drawingHistory": {
           "items": {
             "additionalProperties": false,
-            "description": "One completed drawing retained for the end-of-game gallery.",
+            "description": "One completed drawing retained for the end-of-game gallery, with its reveal.",
             "properties": {
-              "round": {
-                "title": "Round",
-                "type": "integer"
-              },
               "playerId": {
                 "title": "Playerid",
                 "type": "string"
+              },
+              "category": {
+                "default": "",
+                "title": "Category",
+                "type": "string"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                  "properties": {
+                    "text": {
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "matched": {
+                      "default": false,
+                      "title": "Matched",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["text"],
+                  "title": "RevealText",
+                  "type": "object"
+                },
+                "title": "Items",
+                "type": "array"
+              },
+              "guesserId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Guesserid"
+              },
+              "guesses": {
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                  "properties": {
+                    "text": {
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "matched": {
+                      "default": false,
+                      "title": "Matched",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["text"],
+                  "title": "RevealText",
+                  "type": "object"
+                },
+                "title": "Guesses",
+                "type": "array"
+              },
+              "round": {
+                "title": "Round",
+                "type": "integer"
               },
               "name": {
                 "title": "Name",
@@ -322,6 +383,234 @@
               },
               "required": ["category", "items"],
               "title": "PlayerCardPayload",
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "roundComplete": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "round_complete",
+                  "title": "Type",
+                  "type": "string"
+                },
+                "results": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "playerId": {
+                        "title": "Playerid",
+                        "type": "string"
+                      },
+                      "targetPlayerId": {
+                        "title": "Targetplayerid",
+                        "type": "string"
+                      },
+                      "correctGuesses": {
+                        "title": "Correctguesses",
+                        "type": "integer"
+                      },
+                      "totalItems": {
+                        "title": "Totalitems",
+                        "type": "integer"
+                      },
+                      "pointsEarned": {
+                        "title": "Pointsearned",
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["correctGuesses", "playerId", "pointsEarned", "targetPlayerId", "totalItems"],
+                    "title": "RoundResultItem",
+                    "type": "object"
+                  },
+                  "title": "Results",
+                  "type": "array"
+                },
+                "scores": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Scores",
+                  "type": "object"
+                },
+                "highlights": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bestGuesser": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "playerId": {
+                                  "title": "Playerid",
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "default": "",
+                                  "title": "Detail",
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["playerId"],
+                              "title": "RoundHighlight",
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "speedDemon": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "playerId": {
+                                  "title": "Playerid",
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "default": "",
+                                  "title": "Detail",
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["playerId"],
+                              "title": "RoundHighlight",
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "wildestMiss": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "playerId": {
+                                  "title": "Playerid",
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "default": "",
+                                  "title": "Detail",
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["playerId"],
+                              "title": "RoundHighlight",
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "title": "RoundHighlights",
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "reveal": {
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+                    "properties": {
+                      "playerId": {
+                        "title": "Playerid",
+                        "type": "string"
+                      },
+                      "category": {
+                        "default": "",
+                        "title": "Category",
+                        "type": "string"
+                      },
+                      "items": {
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                          "properties": {
+                            "text": {
+                              "title": "Text",
+                              "type": "string"
+                            },
+                            "matched": {
+                              "default": false,
+                              "title": "Matched",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["text"],
+                          "title": "RevealText",
+                          "type": "object"
+                        },
+                        "title": "Items",
+                        "type": "array"
+                      },
+                      "guesserId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Guesserid"
+                      },
+                      "guesses": {
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                          "properties": {
+                            "text": {
+                              "title": "Text",
+                              "type": "string"
+                            },
+                            "matched": {
+                              "default": false,
+                              "title": "Matched",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["text"],
+                          "title": "RevealText",
+                          "type": "object"
+                        },
+                        "title": "Guesses",
+                        "type": "array"
+                      }
+                    },
+                    "required": ["playerId"],
+                    "title": "DrawingReveal",
+                    "type": "object"
+                  },
+                  "title": "Reveal",
+                  "type": "array"
+                }
+              },
+              "required": ["results", "scores", "type"],
+              "title": "RoundCompleteServerEvent",
               "type": "object"
             },
             {
@@ -1062,6 +1351,84 @@
             }
           ],
           "default": null
+        },
+        "reveal": {
+          "items": {
+            "additionalProperties": false,
+            "description": "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+            "properties": {
+              "playerId": {
+                "title": "Playerid",
+                "type": "string"
+              },
+              "category": {
+                "default": "",
+                "title": "Category",
+                "type": "string"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                  "properties": {
+                    "text": {
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "matched": {
+                      "default": false,
+                      "title": "Matched",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["text"],
+                  "title": "RevealText",
+                  "type": "object"
+                },
+                "title": "Items",
+                "type": "array"
+              },
+              "guesserId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Guesserid"
+              },
+              "guesses": {
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A prompt item or a guess, and whether a guess and an item matched each other.",
+                  "properties": {
+                    "text": {
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "matched": {
+                      "default": false,
+                      "title": "Matched",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["text"],
+                  "title": "RevealText",
+                  "type": "object"
+                },
+                "title": "Guesses",
+                "type": "array"
+              }
+            },
+            "required": ["playerId"],
+            "title": "DrawingReveal",
+            "type": "object"
+          },
+          "title": "Reveal",
+          "type": "array"
         }
       },
       "required": ["results", "scores", "type"],

@@ -157,17 +157,19 @@ class GuessMatcher:
 
     def score_guesses_against_targets(
         self, guesses: list[str], targets: list[GuessTarget], locale: str | None = None
-    ) -> list[str]:
-        """Return the guesses that matched a target; each target counts once, so the score is the length."""
-        matched_item_ids: set[int] = set()
-        matched_guesses: list[str] = []
+    ) -> dict[int, int]:
+        """Map the index of each guess that matched to the item id it matched.
 
-        for guess in guesses:
+        Each target counts once, so the score is the length.
+        """
+        matched: dict[int, int] = {}
+
+        for index, guess in enumerate(guesses):
             best_target: GuessTarget | None = None
             best_similarity = 0.0
 
             for target in targets:
-                if target.item_id in matched_item_ids:
+                if target.item_id in matched.values():
                     continue
                 similarity = self.match_guess(guess, target.label, target.aliases, locale)
                 if similarity is not None and (best_target is None or similarity > best_similarity):
@@ -175,10 +177,9 @@ class GuessMatcher:
                     best_similarity = similarity
 
             if best_target is not None:
-                matched_item_ids.add(best_target.item_id)
-                matched_guesses.append(guess)
+                matched[index] = best_target.item_id
 
-        return matched_guesses
+        return matched
 
 
 guess_matcher = GuessMatcher()
