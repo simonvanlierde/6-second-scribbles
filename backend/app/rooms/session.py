@@ -110,6 +110,12 @@ class RoomWebSocketSession:
         """Parse one inbound message and dispatch it."""
         try:
             event = parse_client_event(payload)
+        except (ValidationError, TypeError, ValueError) as exc:
+            logger.info("[Server] Rejected malformed websocket payload: %s", exc)
+            await self.send_error("protocol_error", "invalid_payload", "Invalid websocket payload.")
+            return
+        # A fault past parsing is a server bug, not a bad payload: log it with its traceback.
+        try:
             # Every event a client sends may fan out to the whole room on this one worker,
             # so each connection gets a budget. Draw events have their own, larger one, and
             # reactions their own, so a burst of taps never drops a ready, guess or leave.
@@ -135,9 +141,6 @@ class RoomWebSocketSession:
             if event.type != JOIN_EVENT_TYPE and self.player_id is not None:
                 player_lifecycle.update_player_activity(self.room, self.player_id)
             await dispatch_event(self, event)
-        except (ValidationError, TypeError, ValueError) as exc:
-            logger.info("[Server] Rejected malformed websocket payload: %s", exc)
-            await self.send_error("protocol_error", "invalid_payload", "Invalid websocket payload.")
         except Exception:
             logger.exception("[Server] Error processing websocket message")
 

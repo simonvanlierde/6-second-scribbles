@@ -1,6 +1,7 @@
 """Join refusals reach players with their own code, and omitted phase lengths get the lobby's defaults."""
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -36,9 +37,9 @@ def _join(player_id: str) -> JoinEvent:
 
 
 async def test_a_value_error_inside_add_player_is_not_sent_as_room_full(
-    room: GameRoom, monkeypatch: pytest.MonkeyPatch
+    room: GameRoom, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Only a JoinRefusedError becomes a join_error; any other fault stays a server error."""
+    """Only a JoinRefusedError becomes a join_error; any other fault is logged as a server error."""
 
     def broken_seat(*_args: object, **_kwargs: object) -> None:
         msg = "internal detail"
@@ -47,10 +48,10 @@ async def test_a_value_error_inside_add_player_is_not_sent_as_room_full(
     monkeypatch.setattr(RoomMetadataState, "seat_player", broken_seat)
     websocket = TestWebSocket()
 
-    with pytest.raises(ValueError, match="internal detail"):
-        await actions.handle_join(RoomWebSocketSession(room, as_websocket(websocket)), _join("a"))
+    await RoomWebSocketSession(room, as_websocket(websocket)).handle(_join("a").model_dump(by_alias=True))
 
     assert websocket.sent_texts == []
+    assert any(record.levelno == logging.ERROR and record.exc_info for record in caplog.records)
 
 
 @pytest.mark.parametrize(
