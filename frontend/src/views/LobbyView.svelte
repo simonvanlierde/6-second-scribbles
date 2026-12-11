@@ -11,7 +11,6 @@ import HdToggle from "@/components/ui/HdToggle.svelte";
 import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
 import { useNotifications } from "@/composables/notifications.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
-import { GAME_SETTINGS } from "@/config/gameConfig";
 import { t } from "@/i18n";
 import { useRoute } from "@/router";
 import { useGameStore } from "@/stores/game.svelte";
@@ -52,13 +51,7 @@ function toggleDrawpad() {
 
 function startGame() {
   if (!canStart) return;
-  send({
-    type: "start_game",
-    difficulty: store.difficulty || GAME_SETTINGS.difficulty.DEFAULT,
-    rounds: store.maxRounds || GAME_SETTINGS.rounds.DEFAULT,
-    drawingTimeLimit: store.drawingTimeLimit || GAME_SETTINGS.drawingTimeLimitSeconds.DEFAULT,
-    guessingTimeLimit: store.guessingTimeLimit || GAME_SETTINGS.guessingTimeLimitSeconds.DEFAULT,
-  });
+  send(store.startGameEvent());
 }
 
 async function copyRoomCode() {

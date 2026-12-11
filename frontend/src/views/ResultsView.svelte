@@ -51,14 +51,26 @@ const winners = $derived(rankedScores.filter((player) => player.rank === 1));
 const winnerScore = $derived(winners[0]?.score ?? 0);
 const winnerCards = $derived(winners.map((player) => ({ name: player.playerName, color: player.color })));
 
+// The host's own tap is its readiness, so the count is over everyone else.
+const playAgainLabel = $derived(
+  store.readyCount > 0
+    ? t("finalResults.playAgainReady", { ready: store.readyCount, total: Math.max(store.totalPlayers - 1, store.readyCount) })
+    : t("finalResults.playAgain"),
+);
+
 function playAgain() {
   if (store.isHost) {
-    send({ type: "restart_game" });
-    store.onRestartGame();
+    // The server sends everyone through the lobby straight into a game with the same settings.
+    send(store.startGameEvent());
   } else {
     isReady = true;
     send({ type: "player_ready", playerId: store.localPlayerId });
   }
+}
+
+function backToLobby() {
+  send({ type: "restart_game" });
+  store.onRestartGame();
 }
 
 onMount(() => {
@@ -132,8 +144,13 @@ onMount(() => {
 
       <div class="final-cta">
         <HdButton class="final-cta__again" variant="primary" onclick={playAgain}>
-          {store.isHost ? t("finalResults.playAgain") : isReady ? t("finalResults.readyWaiting") : t("finalResults.readyForNext")}
+          {store.isHost ? playAgainLabel : isReady ? t("finalResults.readyWaiting") : t("finalResults.readyForNext")}
         </HdButton>
+        {#if store.isHost}
+          <HdButton class="final-cta__lobby" variant="secondary" onclick={backToLobby}>
+            {t("finalResults.backToLobby")}
+          </HdButton>
+        {/if}
         <HdButton class="final-cta__home" variant="success" onclick={() => leaveDialog?.request()}>
           {t("finalResults.backHome")}
         </HdButton>

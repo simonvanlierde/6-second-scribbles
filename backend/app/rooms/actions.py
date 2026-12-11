@@ -147,6 +147,9 @@ async def handle_start_game(session: RoomWebSocketSession, event: StartGameEvent
     """Handle a start-game event."""
     if not await require_host(session, "start the game"):
         return
+    if session.room.metadata.game_phase == GamePhase.FINAL_RESULTS:
+        # The rematch: back to the lobby, then straight into a game with the same settings.
+        await session.room.restart_game()
     if not rounds.has_enough_players(session.room) or session.room.metadata.game_phase != GamePhase.LOBBY:
         return
     if session.room.scheduler.is_next_round_pending():
@@ -167,7 +170,8 @@ async def handle_player_ready(session: RoomWebSocketSession, event: PlayerReadyE
     if event.player_id != session.player_id:
         await session.send_error("player_ready_error", "invalid_player", "Ready updates must match your connection.")
         return
-    if session.room.metadata.game_phase != GamePhase.DRAWING:
+    # Drawing: done early. Final results: ready for a rematch, which the host starts.
+    if session.room.metadata.game_phase not in (GamePhase.DRAWING, GamePhase.FINAL_RESULTS):
         return
     ready_status = rounds.mark_player_ready(session.room, event.player_id)
     await broadcast_and_persist(session, ready_status)

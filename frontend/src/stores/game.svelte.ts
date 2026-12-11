@@ -338,6 +338,11 @@ function createGameStore() {
     lastCapturedRound = 0;
   }
 
+  /** The start_game event for the room's stored settings. */
+  function startGameEvent() {
+    return { type: "start_game", difficulty, rounds: maxRounds, drawingTimeLimit, guessingTimeLimit } as const;
+  }
+
   function setReadyStatus(ready: number, total: number) {
     readyCount = ready;
     totalPlayers = total;
@@ -767,6 +772,7 @@ function createGameStore() {
     onGameComplete,
     onRestartGame,
     setReadyStatus,
+    startGameEvent,
     getFinalScores,
     setDefaultLocale,
     setPrivacy,

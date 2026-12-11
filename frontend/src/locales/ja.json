@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "{name}さんの絵を保存",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "もう一度遊ぶ",
+  "finalResults.playAgainReady": "もう一度遊ぶ（{total}人中{ready}人が準備完了）",
+  "finalResults.backToLobby": "ロビーに戻る",
   "finalResults.readyForNext": "次のゲームの準備完了",
   "finalResults.readyWaiting": "準備完了 — ホストを待っています…",
   "finalResults.backHome": "ホームに戻る",

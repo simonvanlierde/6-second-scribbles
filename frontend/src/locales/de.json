@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "Zeichnung von {name} speichern",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Nochmal spielen",
+  "finalResults.playAgainReady": "Nochmal spielen ({ready} von {total} bereit)",
+  "finalResults.backToLobby": "Zurück zur Lobby",
   "finalResults.readyForNext": "Bereit fürs nächste Spiel",
   "finalResults.readyWaiting": "Bereit — warte auf Host…",
   "finalResults.backHome": "Zurück zur Startseite",

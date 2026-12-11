@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "{name}님의 그림 저장",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "다시 하기",
+  "finalResults.playAgainReady": "다시 하기 ({total}명 중 {ready}명 준비 완료)",
+  "finalResults.backToLobby": "로비로 돌아가기",
   "finalResults.readyForNext": "다음 게임 준비 완료",
   "finalResults.readyWaiting": "준비 완료 — 방장을 기다리는 중…",
   "finalResults.backHome": "홈으로 돌아가기",

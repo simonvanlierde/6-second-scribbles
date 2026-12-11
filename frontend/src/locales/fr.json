@@ -227,6 +227,8 @@
   "finalResults.saveDrawing": "Enregistrer le dessin de {name}",
   "finalResults.roundTag": "R{round}",
   "finalResults.playAgain": "Rejouer",
+  "finalResults.playAgainReady": "Rejouer ({ready} sur {total} prêts)",
+  "finalResults.backToLobby": "Retour à la salle d’attente",
   "finalResults.readyForNext": "Prêt pour la prochaine partie",
   "finalResults.readyWaiting": "Prêt — en attente de l’hôte…",
   "finalResults.backHome": "Retour à l’accueil",
