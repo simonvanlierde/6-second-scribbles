@@ -412,3 +412,27 @@ async def test_host_transfer_is_saved(monkeypatch: pytest.MonkeyPatch, fake_redi
 
     assert room.host_id == PLAYER_B
     assert await _saved_host(fake_redis, "PERS01") == PLAYER_B
+
+
+async def test_a_player_back_while_the_transfer_saves_still_gets_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A join that lands while the expiring grace window is saving to Redis still starts a new one."""
+    monkeypatch.setattr("app.rooms.player_lifecycle.settings.host_transfer_delay_ms", 50)
+    room = await _seat_mid_game("BLIP03")
+    for pid in ("a", "b", "c"):
+        await player_lifecycle.disconnect_player(room, pid)
+    gate = asyncio.Event()
+    save = room.persist
+
+    async def slow_save() -> None:
+        if asyncio.current_task() is room.pending_host_transfer:
+            await gate.wait()
+        await save()
+
+    monkeypatch.setattr(room, "persist", slow_save)
+    await asyncio.sleep(0.2)  # the grace window ran out and its save is in flight
+
+    await player_lifecycle.add_player(room, "b", "B", as_websocket(TestWebSocket()), rejoin_key="k-b")
+    gate.set()
+    await asyncio.sleep(0.2)
+
+    assert room.host_id == PLAYER_B

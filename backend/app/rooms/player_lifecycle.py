@@ -363,6 +363,9 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
             room.host_id = None
             room.last_host_id = None
             room.last_host_user_id = None
+        # Free the slot before the save: a join during it must start a new grace window.
+        if room.pending_host_transfer is asyncio.current_task():
+            room.pending_host_transfer = None
         await room.persist()
     except asyncio.CancelledError:
         logger.info("[GameRoom %s] Host transfer cancelled (host reconnected)", room.room_id)
