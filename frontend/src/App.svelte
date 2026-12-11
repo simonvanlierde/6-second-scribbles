@@ -4,6 +4,7 @@ import { t as translate } from "lingui-for-svelte/macro";
 import { onMount } from "svelte";
 import { fade } from "svelte/transition";
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
+import HdButton from "@/components/ui/HdButton.svelte";
 import HdIconButton from "@/components/ui/HdIconButton.svelte";
 import HdLogo from "@/components/ui/HdLogo.svelte";
 import HdToast from "@/components/ui/HdToast.svelte";
@@ -67,17 +68,29 @@ onMount(() => {
         <p>{t("common.loading")}</p>
       </div>
     {/snippet}
+    <!-- A chunk that fails to download (offline, or a tab left open across a deploy) would leave a blank page. -->
+    {#snippet viewFailed()}
+      <div class="view-loading" role="alert">
+        <HdLogo class="view-loading__logo" />
+        <p>{t("notifications.connectFailed")}</p>
+        <HdButton variant="primary" onclick={() => location.reload()}>{t("common.retry")}</HdButton>
+      </div>
+    {/snippet}
     {#if route.name === "room"}
       {#await import("@/views/RoomView.svelte")}
         {@render viewLoading()}
       {:then view}
         <view.default />
+      {:catch}
+        {@render viewFailed()}
       {/await}
     {:else if route.name === "design-system"}
       {#await import("@/views/DesignSystemView.svelte")}
         {@render viewLoading()}
       {:then view}
         <view.default />
+      {:catch}
+        {@render viewFailed()}
       {/await}
     {:else}
       <HomeView />

@@ -9,6 +9,10 @@ const route = vi.hoisted(() => ({ name: "home", params: {} as Record<string, str
 vi.mock("@/router", () => ({ useRoute: () => route, useRouter: () => ({ push: vi.fn() }) }));
 // The room view's chunk never arrives, so the loading state must carry the page.
 vi.mock("@/views/RoomView.svelte", () => new Promise(() => {}));
+// The design-system chunk fails to download, as after a deploy or offline.
+vi.mock("@/views/DesignSystemView.svelte", () => {
+  throw new Error("Failed to fetch dynamically imported module");
+});
 
 vi.mock("@/stores/auth.svelte", () => ({
   useAuthStore: () => ({ bootstrap: vi.fn(), currentUser: null }),
@@ -40,5 +44,16 @@ describe("App", () => {
     expect(loading.querySelector(".hd-logo")).not.toBeNull();
     route.name = "home";
     route.params = {};
+  });
+
+  it("offers a retry instead of a blank page when a view's code fails to download", async () => {
+    route.name = "design-system";
+    const { container, findByRole } = render(App);
+
+    const alert = await findByRole("alert");
+    expect(alert.textContent).toContain("Failed to connect");
+    expect(alert.querySelector("button")!.textContent).toContain("Retry");
+    expect(container.querySelector(".hd-logo")).not.toBeNull();
+    route.name = "home";
   });
 });

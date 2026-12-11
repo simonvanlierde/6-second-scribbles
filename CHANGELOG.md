@@ -39,6 +39,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - On a slow connection a room link showed a blank page while the room screen downloaded. It now shows the logo and "Loading…".
+- If the room screen could not download (offline, or a tab left open across an update), the page stayed blank. It now says so and offers Retry.
+- Clicking Create Room twice before the server answered opened two rooms. It now opens one.
 - On a small phone the drawing canvas could shrink to nothing: on a 320 × 568 screen it was 0 px tall. It now keeps at least 260 px, and the list of prompts scrolls in its own box.
 - If your device's clock ran ahead of the server's, a round could end the moment it started.
 - After a deploy, a tab that was still open on the old release could ask for one of its files and get the start page back, which the browser then cached in place of the file. The server now answers "not found" for a missing file.
