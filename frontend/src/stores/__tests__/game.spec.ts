@@ -728,6 +728,12 @@ describe("applyRoomState round state", () => {
       next: { gamePhase: "lobby", currentRound: 0, lobbyStrokes: [] },
       check: (s) => expect(s.currentStrokes).toEqual([]),
     },
+    {
+      name: "a missed game start drops the lobby doodle",
+      first: { gamePhase: "lobby", currentRound: 0, lobbyStrokes: [{ color: "#000", width: 4, points: [0, 0, 1, 1] }] },
+      next: { gamePhase: "drawing", currentRound: 1, lobbyStrokes: [] },
+      check: (s) => expect(s.currentStrokes).toEqual([]),
+    },
   ])("$name", ({ first, next, check }) => {
     const store = useGameStore();
     store.localPlayerId = "p1";

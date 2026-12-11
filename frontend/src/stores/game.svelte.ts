@@ -446,18 +446,17 @@ function createGameStore() {
       lastCapturedRound = serverLastRound;
     }
     // The shared lobby doodle: a late joiner or reconnect sees the strokes drawn before it
-    // arrived, and strokes from a round that ended while it was away are dropped.
-    if (roomState.gamePhase === "lobby") {
-      currentStrokes = (roomState.lobbyStrokes ?? []).map((s) => ({
-        color: s.color,
-        width: s.width,
-        points: [...(s.points ?? [])],
-      }));
-      partialStroke.clear();
-      strokePoints = currentStrokes.reduce((sum, s) => sum + s.points.length / 2, 0);
-      trimStrokes();
-      strokesVersion++;
-    }
+    // arrived. Outside the lobby the server's list is empty, so a client that missed the
+    // game start drops the doodle instead of showing it again after the game.
+    currentStrokes = (roomState.lobbyStrokes ?? []).map((s) => ({
+      color: s.color,
+      width: s.width,
+      points: [...(s.points ?? [])],
+    }));
+    partialStroke.clear();
+    strokePoints = currentStrokes.reduce((sum, s) => sum + s.points.length / 2, 0);
+    trimStrokes();
+    strokesVersion++;
     if (roomState.padVisibility !== undefined) setRoomPadVisible(roomState.padVisibility);
     if (roomState.defaultLocale) defaultLocale = roomState.defaultLocale;
     if (roomState.isPrivate !== undefined) isPrivateRoom = roomState.isPrivate;
