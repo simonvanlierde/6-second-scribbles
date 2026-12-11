@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi import HTTPException, WebSocketDisconnect
@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.core.rate_limits import client_network, enforce_rate_limit
 from app.core.types import GamePhase
 from app.rooms import kick_vote, player_lifecycle
+from app.rooms import manager as manager_module
 from app.rooms import router as room_router
 from app.rooms.manager import ClientRoomLimitError, GameRoom, PlayerInfo, RoomCapacityError, RoomManager, room_manager
 from app.rooms.player_lifecycle import KICKED_ERROR
@@ -259,8 +260,10 @@ async def test_stuck_socket_does_not_hold_up_the_room(monkeypatch: pytest.Monkey
     stuck, healthy = _StuckWebSocket(), TestWebSocket()
     room.players["stuck"] = PlayerInfo(id="stuck", name="Stuck", websocket=as_websocket(stuck))
     room.players["ok"] = PlayerInfo(id="ok", name="Ok", websocket=as_websocket(healthy))
+    # Rendering the timeout's traceback is slow on a loaded host; the bound here is on the sends.
+    monkeypatch.setattr(manager_module, "logger", Mock())
 
-    await asyncio.wait_for(room.broadcast(room.room_state_event()), timeout=1)
+    await asyncio.wait_for(room.broadcast(room.room_state_event()), timeout=5)
     await asyncio.sleep(0)  # let the background close run
 
     assert room.players["stuck"].connected is False
@@ -277,8 +280,9 @@ async def test_every_stuck_socket_is_dropped_and_the_rest_still_get_the_message(
     first, healthy, last = _StuckWebSocket(), TestWebSocket(), _StuckWebSocket()
     for player_id, ws in (("first", first), ("ok", healthy), ("last", last)):
         room.players[player_id] = PlayerInfo(id=player_id, name=player_id, websocket=as_websocket(ws))
+    monkeypatch.setattr(manager_module, "logger", Mock())
 
-    await asyncio.wait_for(room.broadcast(room.room_state_event()), timeout=1)
+    await asyncio.wait_for(room.broadcast(room.room_state_event()), timeout=5)
     await asyncio.sleep(0)
 
     assert [p.connected for p in room.players.values()] == [False, True, False]

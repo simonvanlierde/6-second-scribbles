@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import tomllib
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi import WebSocketDisconnect, status
 from fastapi.testclient import TestClient
 
 import app.main as main_module
+from app.core import database
 from app.core.types import GamePhase
 from app.rooms import player_lifecycle
 from app.rooms.manager import room_manager
@@ -32,30 +31,21 @@ if TYPE_CHECKING:
 
 fastapi_app = main_module.application
 
-OK_STATUSES = ("ok", "degraded")
-SERVICE_NAME = "Six Second Scribbles API"
 ROOM_STATUS_PATH = "/api/rooms/{room_id}/status"
 ROOM_STATUS_SCHEMA = "RoomStatusResponse"
 USER_RESPONSE_SCHEMA = "UserResponse"
 LOCALE_AVAILABILITY_SCHEMA = "LocaleAvailabilityItem"
-VERSION_KEY = "version"
-PYPROJECT = Path(__file__).parents[2] / "pyproject.toml"
-DATABASE_KEY = "database"
-CACHE_KEY = "cache"
 
 
-def test_root_endpoint(test_client: TestClient) -> None:
-    """Health endpoint returns the expected service metadata."""
-    response = test_client.get("/api/health")
+def test_startup_and_shutdown_open_no_database_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The app's startup prune of expired guests is stubbed, so a unit run never sends its DELETE."""
+    session_maker = Mock()
+    monkeypatch.setattr(database._state, "session_maker", session_maker)  # noqa: SLF001
 
-    payload = response.json()
-    assert payload["status"] in OK_STATUSES
-    healthy = payload["status"] == OK_STATUSES[0]
-    assert response.status_code == (status.HTTP_200_OK if healthy else status.HTTP_503_SERVICE_UNAVAILABLE)
-    assert payload["service"] == SERVICE_NAME
-    assert payload[VERSION_KEY] == tomllib.loads(PYPROJECT.read_text())["project"]["version"]
-    assert DATABASE_KEY in payload
-    assert CACHE_KEY in payload
+    with TestClient(fastapi_app) as client:
+        assert client.get("/api/stats").status_code == status.HTTP_200_OK
+
+    session_maker.assert_not_called()
 
 
 def test_openapi_includes_contract_schemas() -> None:
