@@ -172,6 +172,16 @@ onMount(() => {
   border-radius: var(--r-pill);
   padding: 2px 12px;
   cursor: pointer;
+  position: relative;
+  min-width: 44px;
+}
+/* A 44px tap target without making the pill taller. */
+:global(.reconnect-banner__retry::after) {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
 }
 :global(.reconnect-banner__spinner) {
   width: 14px;
