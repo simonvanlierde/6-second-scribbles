@@ -32,6 +32,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In Japanese, guesses that differ only in voicing marks, such as ガラス (glass) and カラス (crow), no longer count as the same answer.
 - Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
 - A drawing or guesses submitted while the connection drops are no longer lost. They are sent once the game reconnects. A player who reloads after finishing a drawing now sees it as submitted instead of a blank canvas with Finish.
+- Japanese guesses now score whether they are typed in hiragana or katakana, in half-width katakana, or in full-width letters: ねこ matches ネコ, ｶﾗｽ matches カラス, and ｃａｔ matches cat. Kana that differ only in voicing, such as ガラス and カラス, still count as different words.
 
 ### Security
 

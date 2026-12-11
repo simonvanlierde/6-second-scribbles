@@ -173,6 +173,29 @@ class TestGuessMatcher:
         for guess in ("かいしゃいん", "がいしゃいんん"):
             assert matcher.score_guesses_against_targets([guess], targets, "ja") == [guess]
 
+    @pytest.mark.parametrize(
+        ("guess", "target"),
+        [
+            ("ねこ", "ネコ"),
+            ("ネコ", "ねこ"),
+            ("ｶﾗｽ", "カラス"),
+            ("ｶﾞﾗｽ", "ガラス"),
+            ("ｶﾞﾗｽ", "がらす"),
+            ("\uff43\uff41\uff54", "cat"),
+            ("\uff23\uff21\uff34", "cat"),
+        ],
+    )
+    def test_japanese_width_and_kana_variants_score(self, matcher: GuessMatcher, guess: str, target: str) -> None:
+        """Hiragana, katakana, half-width kana and full-width letters spell the same answer."""
+        assert matcher.match_guess(guess, target, locale="ja") == ONE_HUNDRED
+        assert matcher.match_guess(guess, "猫", [target], locale="ja") == ONE_HUNDRED
+
+    @pytest.mark.parametrize(("guess", "target"), [("ｶﾞﾗｽ", "カラス"), ("ガラス", "からす"), ("ばす", "ハス")])
+    def test_width_and_kana_folding_keeps_voicing(self, matcher: GuessMatcher, guess: str, target: str) -> None:
+        """Folding width or script never joins a voiced kana with an unvoiced one."""
+        assert matcher.match_guess(guess, target, locale="ja") is None
+        assert matcher.match_guess(guess, "猫", [target], locale="ja") is None
+
     @pytest.mark.parametrize("answer", ["ガラス", "ばす", "ぱん", "café"])
     def test_canonical_forms_score_the_same_answer(self, matcher: GuessMatcher, answer: str) -> None:
         """Decomposed answers and accent-free Latin guesses still score."""

@@ -32,18 +32,28 @@ class GuessTarget:
     aliases: list[str]
 
 
+# Katakana ァ..ヶ and the iteration marks ヽヾ sit 0x60 above their hiragana.
+_KATAKANA_TO_HIRAGANA = {cp: cp - 0x60 for cp in (*range(0x30A1, 0x30F7), 0x30FD, 0x30FE)}
+
+
+# Scoring normalizes each guess once per target and alias, and each label once per guess.
+@functools.lru_cache(maxsize=4096)
 def normalize_text(text: str) -> str:
-    """Normalize text for comparison: casefold, strip, remove accents.
+    """Normalize text for comparison: casefold, strip, remove accents, fold width and kana.
 
     Keeps every script's base characters and the Japanese dakuten and handakuten
     (U+3099/U+309A), which distinguish letters. Other combining marks are optional,
-    so ``café`` matches ``cafe``.
+    so ``café`` matches ``cafe``. Compatibility forms fold to their plain letter
+    (full-width Latin letters, half-width ``ｶﾗｽ``), and katakana folds to hiragana,
+    so ``ネコ`` matches ``ねこ``.
 
     NOTE: locales with other meaningful combining marks (such as Vietnamese tones)
     would need locale-aware stripping, with the room locale passed from ``score_round``.
     """
-    decomposed = unicodedata.normalize("NFD", text.casefold())
+    # NFKD on both sides of casefold: U+2102 (double-struck C) only gains its case after NFKD.
+    decomposed = unicodedata.normalize("NFKD", unicodedata.normalize("NFKD", text).casefold())
     without_marks = "".join(ch for ch in decomposed if ch in _JAPANESE_VOICING_MARKS or not unicodedata.combining(ch))
+    without_marks = without_marks.translate(_KATAKANA_TO_HIRAGANA)
     # Strip after dropping marks: a stray mark would otherwise shield a space next to it.
     return unicodedata.normalize("NFC", without_marks).strip()
 
