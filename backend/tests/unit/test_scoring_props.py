@@ -53,3 +53,28 @@ def test_no_target_is_matched_twice(guesses: list[str], labels: list[str]) -> No
     matched = guess_matcher.score_guesses_against_targets(guesses, targets)
 
     assert len(matched) <= min(len(guesses), len(targets))
+
+
+hiragana_words = st.text(alphabet=st.characters(min_codepoint=0x3041, max_codepoint=0x3096), min_size=1, max_size=8)
+
+
+@fast
+@given(hiragana_words, hiragana_words)
+def test_katakana_spelling_never_changes_a_match(guess: str, target: str) -> None:
+    """The same word in katakana scores like its hiragana spelling."""
+    katakana = "".join(chr(ord(ch) + 0x60) for ch in guess)
+    expected = guess_matcher.match_guess(guess, target, locale="ja")
+    assert guess_matcher.match_guess(katakana, target, locale="ja") == expected
+
+
+# Printable ASCII sits 0xFEE0 below its full-width form; the space becomes the ideographic space.
+_FULL_WIDTH = {cp: cp + 0xFEE0 for cp in range(0x21, 0x7F)} | {0x20: 0x3000}
+
+
+@fast
+@given(ascii_words, ascii_words)
+def test_full_width_letters_never_change_a_match(guess: str, target: str) -> None:
+    """Full-width letters (U+FF01..U+FF5E, typed with a Japanese IME) score like ASCII."""
+    full_width = guess.translate(_FULL_WIDTH)
+    expected = guess_matcher.match_guess(guess, target, locale="ja")
+    assert guess_matcher.match_guess(full_width, target, locale="ja") == expected

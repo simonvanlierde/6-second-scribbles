@@ -347,7 +347,6 @@ prompts:
   - locale: ja
     label: りんご
     aliases:
-    - リンゴ
     - 林檎
   - locale: ko
     label: 사과
@@ -11461,7 +11460,6 @@ prompts:
   - locale: ja
     label: ネズミ
     aliases:
-    - ねずみ
     - マウス
   - locale: ko
     label: 쥐
@@ -13628,8 +13626,7 @@ prompts:
     - 野兔
   - locale: ja
     label: ウサギ
-    aliases:
-    - うさぎ
+    aliases: []
   - locale: ko
     label: 토끼
     aliases:
@@ -14484,7 +14481,6 @@ prompts:
   - locale: ja
     label: ノコギリ
     aliases:
-    - のこぎり
     - 刃
   - locale: ko
     label: 톱
@@ -14738,8 +14734,7 @@ prompts:
     - 修剪器
   - locale: ja
     label: ハサミ
-    aliases:
-    - はさみ
+    aliases: []
   - locale: ko
     label: 가위
     aliases: []
@@ -19181,8 +19176,7 @@ prompts:
     - 瓜
   - locale: ja
     label: スイカ
-    aliases:
-    - すいか
+    aliases: []
   - locale: ko
     label: 수박
     aliases:
