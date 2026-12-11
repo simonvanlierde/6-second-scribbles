@@ -5,7 +5,7 @@ from __future__ import annotations
 from time import time
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.types import Difficulty, GamePhase, LanguageCode
 
@@ -37,10 +37,6 @@ class GuessSubmissionState(BaseModel):
     submitted_at: int = 0  # ms epoch; used to compute the "speed demon" highlight
 
 
-# Saved by releases with guest accounts; rooms from a deploy before must still load.
-_GUEST_ACCOUNT_IDS = "player_user_ids"
-
-
 class RoomMetadataState(BaseModel):
     """Serializable room metadata stored in Redis.
 
@@ -49,7 +45,8 @@ class RoomMetadataState(BaseModel):
     exactly one of the groups below, which says which writer resets it.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    # Ignore, not forbid: rooms saved by an older release (e.g. with `player_user_ids`) must still load.
+    model_config = ConfigDict(extra="ignore")
 
     # Per-player bindings kept for as long as the player holds a seat.
     SEAT_FIELDS: ClassVar[frozenset[str]] = frozenset(
@@ -112,14 +109,6 @@ class RoomMetadataState(BaseModel):
     # Rooms saved before this field load with none and get stamped on the next trim.
     # Left out of the JSON while empty, so such a room still loads in the release before.
     player_departed_at: dict[str, float] = Field(default_factory=dict, exclude_if=lambda v: not v)
-
-    @model_validator(mode="before")
-    @classmethod
-    def _drop_guest_account_ids(cls, data: object) -> object:
-        """Accept rooms saved while guest accounts existed; their account bindings are ignored."""
-        if isinstance(data, dict) and _GUEST_ACCOUNT_IDS in data:
-            return {k: v for k, v in data.items() if k != _GUEST_ACCOUNT_IDS}
-        return data
 
     def forget_player(self, player_id: str, *, forget_identity: bool) -> None:
         """Drop a player from every seat and round field.
