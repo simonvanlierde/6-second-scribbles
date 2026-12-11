@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Pennello piccolo",
   "drawing.brushMedium": "Pennello medio",
   "drawing.brushLarge": "Pennello grande",
+  "drawing.brushMarker": "Pennarello grosso",
   "guessing.guessPlayerDrawing": "Indovina il disegno di {name}",
   "guessing.playerDrawingAlt": "Disegno del giocatore",
   "guessing.drawingFailed": "Caricamento del disegno non riuscito.",

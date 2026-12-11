@@ -11,7 +11,7 @@ const PORT = 4182;
 const NOW = new Date("2026-07-16T12:00:00Z");
 
 // One loose cat, drawn fast: [pen colour, brush size, points as fractions of the canvas].
-const COLOR_NAMES = { "#2d2d2d": "Black", "#ff4d4d": "Red", "#2d5da1": "Blue", "#2e9e5b": "Green", "#ff8c42": "Orange" };
+const COLOR_NAMES = { "#2d2d2d": "Black", "#d55e00": "Red", "#2d5da1": "Blue", "#009e73": "Green", "#e69f00": "Orange" };
 const SIZE_NAMES = { 6: "Medium brush", 10: "Large brush" };
 const wobble = (n) => Math.sin(n * 12.9898) * 0.5 + Math.sin(n * 4.1414) * 0.5;
 function loop(cx, cy, rx, ry, turns = 1.04, start = -1.2, jitter = 0.012) {
@@ -29,20 +29,20 @@ const STROKES = [
   ["#2d2d2d", 6, loop(0.5, 0.56, 0.3, 0.3, 1.04, -1.2, 0.006)], // head
   ["#2d2d2d", 10, line([0.24, 0.4], [0.2, 0.12], [0.2, 0.1], [0.36, 0.26])], // left ear
   ["#2d2d2d", 10, line([0.64, 0.26], [0.8, 0.1], [0.8, 0.12], [0.76, 0.4])], // right ear
-  ["#2e9e5b", 10, loop(0.38, 0.5, 0.055, 0.075, 1.1)], // left eye
-  ["#2e9e5b", 10, loop(0.62, 0.5, 0.055, 0.075, 1.1)], // right eye
+  ["#009e73", 10, loop(0.38, 0.5, 0.055, 0.075, 1.1)], // left eye
+  ["#009e73", 10, loop(0.62, 0.5, 0.055, 0.075, 1.1)], // right eye
   ["#2d2d2d", 10, loop(0.38, 0.51, 0.015, 0.03, 1)], // pupils
   ["#2d2d2d", 10, loop(0.62, 0.51, 0.015, 0.03, 1)],
-  ["#ff4d4d", 10, line([0.46, 0.62], [0.54, 0.62], [0.5, 0.67], [0.46, 0.62])], // nose
+  ["#d55e00", 10, line([0.46, 0.62], [0.54, 0.62], [0.5, 0.67], [0.46, 0.62])], // nose
   ["#2d2d2d", 6, line([0.5, 0.67], [0.5, 0.72], [0.44, 0.76], [0.4, 0.73])], // mouth
   ["#2d2d2d", 6, line([0.5, 0.72], [0.56, 0.76], [0.6, 0.73])],
   ["#2d5da1", 6, line([0.3, 0.64], [0.12, 0.6])], // whiskers
   ["#2d5da1", 6, line([0.31, 0.69], [0.12, 0.73])],
   ["#2d5da1", 6, line([0.7, 0.64], [0.88, 0.6])],
   ["#2d5da1", 6, line([0.69, 0.69], [0.88, 0.73])],
-  ["#ff8c42", 10, line([0.44, 0.27], [0.45, 0.35])], // forehead stripes
-  ["#ff8c42", 10, line([0.5, 0.26], [0.5, 0.36])],
-  ["#ff8c42", 10, line([0.56, 0.27], [0.55, 0.35])],
+  ["#e69f00", 10, line([0.44, 0.27], [0.45, 0.35])], // forehead stripes
+  ["#e69f00", 10, line([0.5, 0.26], [0.5, 0.36])],
+  ["#e69f00", 10, line([0.56, 0.27], [0.55, 0.35])],
 ];
 
 const server = await createServer({ root: `${root}frontend`, server: { port: PORT, strictPort: true }, logLevel: "error" });

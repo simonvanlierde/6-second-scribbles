@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Pinceau fin",
   "drawing.brushMedium": "Pinceau moyen",
   "drawing.brushLarge": "Pinceau épais",
+  "drawing.brushMarker": "Gros feutre",
   "guessing.guessPlayerDrawing": "Devine le dessin de {name}",
   "guessing.playerDrawingAlt": "Dessin du joueur",
   "guessing.drawingFailed": "Échec du chargement du dessin.",

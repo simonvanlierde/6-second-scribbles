@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Kleiner Pinsel",
   "drawing.brushMedium": "Mittlerer Pinsel",
   "drawing.brushLarge": "Großer Pinsel",
+  "drawing.brushMarker": "Dicker Marker",
   "guessing.guessPlayerDrawing": "Errate {name}s Zeichnung",
   "guessing.playerDrawingAlt": "Spieler-Zeichnung",
   "guessing.drawingFailed": "Zeichnung konnte nicht geladen werden.",

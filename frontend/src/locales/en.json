@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Small brush",
   "drawing.brushMedium": "Medium brush",
   "drawing.brushLarge": "Large brush",
+  "drawing.brushMarker": "Fat marker",
   "guessing.guessPlayerDrawing": "Guess {name}'s drawing",
   "guessing.playerDrawingAlt": "Player drawing",
   "guessing.drawingFailed": "Drawing failed to load.",

@@ -107,6 +107,7 @@
   "drawing.brushSmall": "가는 붓",
   "drawing.brushMedium": "중간 붓",
   "drawing.brushLarge": "굵은 붓",
+  "drawing.brushMarker": "두꺼운 마커",
   "guessing.guessPlayerDrawing": "{name}님의 그림 맞히기",
   "guessing.playerDrawingAlt": "플레이어 그림",
   "guessing.drawingFailed": "그림을 불러오지 못했어요.",

@@ -107,6 +107,7 @@ async function expectScreenFits(page: Page, screen: { width: number; height: num
   expect(await items.count()).toBe(10);
   for (const item of await items.all()) await expectReachable(item);
 
+  await expect(page.locator(".toolbar .brush")).toHaveCount(4);
   for (const control of await page.locator(".toolbar .swatch, .toolbar .brush, .toolbar button.hd-icon-btn").all()) {
     await expectReachable(control);
   }

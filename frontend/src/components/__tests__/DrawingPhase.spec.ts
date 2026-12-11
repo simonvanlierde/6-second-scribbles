@@ -250,7 +250,7 @@ describe("DrawingPhase", () => {
     await fireEvent.click(wrapper.getByRole("button", { name: "Undo", exact: true }));
     await fireEvent.click(wrapper.getByRole("button", { name: "Clear", exact: true }));
 
-    expect(canvasMocks.setColor).toHaveBeenCalledWith("#ff4d4d");
+    expect(canvasMocks.setColor).toHaveBeenCalledWith("#d55e00");
     expect(canvasMocks.setWidth).toHaveBeenCalledWith(10);
     expect(canvasMocks.undo).toHaveBeenCalledTimes(1);
     expect(canvasMocks.clear).toHaveBeenCalledTimes(1);

@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Pincel pequeño",
   "drawing.brushMedium": "Pincel mediano",
   "drawing.brushLarge": "Pincel grande",
+  "drawing.brushMarker": "Rotulador grueso",
   "guessing.guessPlayerDrawing": "Adivina el dibujo de {name}",
   "guessing.playerDrawingAlt": "Dibujo del jugador",
   "guessing.drawingFailed": "No se pudo cargar el dibujo.",

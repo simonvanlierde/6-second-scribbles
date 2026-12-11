@@ -107,6 +107,7 @@
   "drawing.brushSmall": "Pincel pequeno",
   "drawing.brushMedium": "Pincel médio",
   "drawing.brushLarge": "Pincel grande",
+  "drawing.brushMarker": "Marcador grosso",
   "guessing.guessPlayerDrawing": "Adivinhe o desenho de {name}",
   "guessing.playerDrawingAlt": "Desenho do jogador",
   "guessing.drawingFailed": "Falha ao carregar o desenho.",

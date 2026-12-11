@@ -339,7 +339,7 @@ ballpoint-blue outline with a 2 px offset.
 ### Drawing canvas (signature)
 
 - Light drawing paper with a faint dot grid, 2.5 px ink border and card shadow. Toolbar above it:
-  six pen colours, three sizes, undo and clear. Prompt list beside it (stacked above it on phones)
+  six colour-blind-safe pen colours (white included), four sizes up to a fat marker, undo and clear. Prompt list beside it (stacked above it on phones)
   with tap-to-cross-off in wavy marker red.
 
 ### Drawing thumbnail and gallery
