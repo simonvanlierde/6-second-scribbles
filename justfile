@@ -28,8 +28,9 @@ py_spy_version := "0.4.3"
 dev: dev-infra-up
     #!/usr/bin/env bash
     set -euo pipefail
-    # A background job in a script ignores Ctrl-C, so stop Vite with the rest of the group.
-    trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
+    # A background job in a script ignores Ctrl-C, so stop Vite when this script ends. Not
+    # `kill 0`: without job control the group holds the caller, which would die too.
+    trap 'trap - EXIT INT TERM; kill $(jobs -p) 2>/dev/null || true' EXIT INT TERM
     just frontend/dev &
     just backend/dev
 

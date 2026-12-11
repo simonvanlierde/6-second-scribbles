@@ -39,10 +39,11 @@ e2e-dev:
     #!/usr/bin/env bash
     set -euo pipefail
     just --justfile ../justfile dev-infra-up
-    # Playwright stops this recipe's process group; take the backend down with it.
-    trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
+    # Stop the backend with this script. Not `kill 0`: run by hand without job control,
+    # the group holds the caller, which would die too.
+    trap 'trap - EXIT INT TERM; kill $(jobs -p) 2>/dev/null || true' EXIT INT TERM
     port="${BACKEND_PORT:-8000}"
-    (cd ../backend && ROOM_CREATION_RATE_LIMIT=1000 MAX_ROOMS_PER_CLIENT=1000 \
+    (cd ../backend && ROOM_CREATION_RATE_LIMIT=1000 MAX_ROOMS_PER_CLIENT=1000 exec \
         uv run uvicorn app.main:app --host localhost --port "$port") &
     until curl -sf "http://localhost:$port/api/health" >/dev/null; do sleep 1; done
     pnpm run dev -- --host localhost
