@@ -264,5 +264,7 @@
   "roomAccess.title": "Entra nella stanza {code}",
   "roomAccess.nextLobby": "Scegli un nome ed entra. L’host avvia la partita quando ci sono tutti.",
   "roomAccess.nextRoundResults": "Un round è appena finito. Entra ora per giocare dal prossimo.",
-  "roomAccess.nextFinalResults": "Una partita è appena finita. Entra ora per giocare la prossima."
+  "roomAccess.nextFinalResults": "Una partita è appena finita. Entra ora per giocare la prossima.",
+  "about.opensInNewTab": "(si apre in una nuova scheda)",
+  "notifications.pageNotFound": "Questa pagina non esiste"
 }

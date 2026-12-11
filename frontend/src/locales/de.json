@@ -264,5 +264,7 @@
   "roomAccess.title": "Raum {code} betreten",
   "roomAccess.nextLobby": "Wähle einen Namen und tritt bei. Der Host startet das Spiel, wenn alle da sind.",
   "roomAccess.nextRoundResults": "Eine Runde ist gerade vorbei. Tritt jetzt bei und spiel ab der nächsten Runde mit.",
-  "roomAccess.nextFinalResults": "Ein Spiel ist gerade vorbei. Tritt jetzt bei und spiel das nächste mit."
+  "roomAccess.nextFinalResults": "Ein Spiel ist gerade vorbei. Tritt jetzt bei und spiel das nächste mit.",
+  "about.opensInNewTab": "(öffnet in einem neuen Tab)",
+  "notifications.pageNotFound": "Diese Seite gibt es nicht"
 }

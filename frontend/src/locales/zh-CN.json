@@ -264,5 +264,7 @@
   "roomAccess.title": "加入房间 {code}",
   "roomAccess.nextLobby": "取个名字加入吧。人到齐后，房主会开始游戏。",
   "roomAccess.nextRoundResults": "一轮刚刚结束。现在加入，从下一轮开始玩。",
-  "roomAccess.nextFinalResults": "一局刚刚结束。现在加入，玩下一局。"
+  "roomAccess.nextFinalResults": "一局刚刚结束。现在加入，玩下一局。",
+  "about.opensInNewTab": "（在新标签页中打开）",
+  "notifications.pageNotFound": "该页面不存在"
 }

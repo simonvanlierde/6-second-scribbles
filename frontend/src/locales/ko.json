@@ -264,5 +264,7 @@
   "roomAccess.title": "방 {code} 입장",
   "roomAccess.nextLobby": "이름을 정하고 참여하세요. 모두 모이면 호스트가 게임을 시작해요.",
   "roomAccess.nextRoundResults": "방금 라운드가 끝났어요. 지금 참여하면 다음 라운드부터 플레이해요.",
-  "roomAccess.nextFinalResults": "방금 게임이 끝났어요. 지금 참여하면 다음 게임을 플레이해요."
+  "roomAccess.nextFinalResults": "방금 게임이 끝났어요. 지금 참여하면 다음 게임을 플레이해요.",
+  "about.opensInNewTab": "(새 탭에서 열림)",
+  "notifications.pageNotFound": "존재하지 않는 페이지예요"
 }

@@ -11,22 +11,27 @@ const attribution = $derived(
 );
 </script>
 
-<HdDialog bind:open title={t("settings.about")} confirmLabel={t("common.confirm")} variant="primary">
+{#snippet newTab()}
+  <svg class="about-new-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>
+  </svg>
+  <span class="sr-only">{t("about.opensInNewTab")}</span>
+{/snippet}
+
+<HdDialog bind:open title={t("settings.about")} confirmLabel={t("common.close")} variant="primary">
   <ul class="about-links">
-    <li><a href="https://simonvanlierde.com" target="_blank" rel="noopener">{t("about.madeBy")}</a></li>
-    <li><a href="https://github.com/simonvanlierde/6-second-scribbles" target="_blank" rel="noopener">{t("about.source")}</a></li>
-    <li><a href="https://github.com/simonvanlierde/6-second-scribbles/blob/main/LICENSE" target="_blank" rel="noopener">{t("about.license")}</a></li>
+    <li><a href="https://simonvanlierde.com" target="_blank" rel="noopener">{t("about.madeBy")}{@render newTab()}</a></li>
+    <li><a href="https://github.com/simonvanlierde/6-second-scribbles" target="_blank" rel="noopener">{t("about.source")}{@render newTab()}</a></li>
+    <li><a href="https://github.com/simonvanlierde/6-second-scribbles/blob/main/LICENSE" target="_blank" rel="noopener">{t("about.license")}{@render newTab()}</a></li>
   </ul>
   <p class="about-text about-credit">
     {#each attribution as part}
       {#if part === "{original}"}
         <a href="https://gamelygames.com/products/six-second-scribbles" target="_blank" rel="noopener">
-          Six Second Scribbles
-        </a>
+          Six Second Scribbles{@render newTab()}</a>
       {:else if part === "{inspiration}"}
         <a href="https://github.com/OliverCulleyDeLange/6ss" target="_blank" rel="noopener">
-          Oliver Culley de Lange's solo version
-        </a>
+          Oliver Culley de Lange's solo version{@render newTab()}</a>
       {:else}
         {part}
       {/if}
@@ -45,7 +50,10 @@ const attribution = $derived(
   gap: 8px;
 }
 .about-links a {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding: 12px 16px;
   min-height: 44px;
   box-sizing: border-box;
@@ -62,6 +70,17 @@ const attribution = $derived(
 .about-links a:focus-visible {
   background: var(--color-highlighter-yellow);
   color: var(--color-ink-fixed);
+}
+.about-new-tab {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+.about-text .about-new-tab {
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.05em;
 }
 .about-credit {
   font-size: 0.875rem;

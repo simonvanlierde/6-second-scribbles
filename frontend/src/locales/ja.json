@@ -264,5 +264,7 @@
   "roomAccess.title": "ルーム {code} に参加",
   "roomAccess.nextLobby": "名前を決めて参加しましょう。全員がそろったらホストがゲームを始めます。",
   "roomAccess.nextRoundResults": "ラウンドが終わったところです。今参加すると次のラウンドから遊べます。",
-  "roomAccess.nextFinalResults": "ゲームが終わったところです。今参加すると次のゲームで遊べます。"
+  "roomAccess.nextFinalResults": "ゲームが終わったところです。今参加すると次のゲームで遊べます。",
+  "about.opensInNewTab": "（新しいタブで開きます）",
+  "notifications.pageNotFound": "そのページは存在しません"
 }

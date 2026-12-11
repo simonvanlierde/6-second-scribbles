@@ -264,5 +264,7 @@
   "roomAccess.title": "Unirse a la sala {code}",
   "roomAccess.nextLobby": "Elige un nombre y únete. El anfitrión empieza la partida cuando estén todos.",
   "roomAccess.nextRoundResults": "Acaba de terminar una ronda. Únete ahora para jugar desde la siguiente.",
-  "roomAccess.nextFinalResults": "Acaba de terminar una partida. Únete ahora para jugar la siguiente."
+  "roomAccess.nextFinalResults": "Acaba de terminar una partida. Únete ahora para jugar la siguiente.",
+  "about.opensInNewTab": "(se abre en una pestaña nueva)",
+  "notifications.pageNotFound": "Esa página no existe"
 }
