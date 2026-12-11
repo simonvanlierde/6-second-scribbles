@@ -20,8 +20,9 @@ For such a breaking change, bump `PROTOCOL_VERSION` in `backend/app/rooms/protoc
 server sends it in `room_state`, and a page built with an older one offers a reload.
 `just check-contracts` fails when either event schema breaks against `origin/main` without a
 bump. For server events it flags what an open page would reject: a removed field or event type,
-a field that is no longer required, an added enum value, or a loosened bound or pattern. For
-client events it flags what the new server would reject from an open page: a newly required
+a field that is no longer required, an added enum value or union branch, or a loosened bound or
+pattern. For client events it
+flags what the new server would reject from an open page: a newly required
 field, a removed event type or union branch, a removed enum value, or a tightened bound or
 pattern. `format`, `multipleOf` and `uniqueItems` count like a pattern, and a changed type or
 const counts in both. A new optional field, a new event type, a removed client field and a client

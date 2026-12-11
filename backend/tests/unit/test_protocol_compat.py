@@ -81,6 +81,7 @@ BREAKING: dict[str, Callable[[dict[str, Any]], object]] = {
         _room_state(s)["properties"]["round"]["properties"].pop("word"),
     ),
     "union branch became a new type": lambda s: _room_state(s)["properties"].update(answer={"type": "boolean"}),
+    "union gained a branch": lambda s: _room_state(s)["properties"]["answer"]["anyOf"].append({"type": "boolean"}),
 }
 COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "added field": lambda s: _room_state(s)["properties"].update(protocolVersion={"type": "integer"}),

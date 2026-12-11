@@ -5,7 +5,8 @@ origin/main. Prod deploys from main, so any main commit may have served the page
 now. Both directions break such a page (contracts/README.md):
 
 - Server events: the page drops a whole message when a field it requires is gone or no longer
-  required, a type or const changed, an enum gained a value, or a bound or pattern was loosened.
+  required, a type or const changed, an enum or union gained a value or branch, or a bound or
+  pattern was loosened.
   A union that lost a branch (`X | None` -> `X`) only narrows what the page meets, so it passes.
 - Client events: the server rejects what the page sends when a field became required, an event
   type or union branch is gone, a type or const changed, an enum lost a value, or a bound or
@@ -123,7 +124,17 @@ def breaking_changes(old: JsonObject, new: JsonObject, path: str = "$") -> list[
         for at in old_nodes
         if at not in new_nodes and not any(at == b or (at.startswith(b) and at[len(b)] in STEP_STARTS) for b in dropped)
     ]
-    return removed + [f"{at}: {key} {was!r} -> {now!r}" for at, key, was, now in _loosened(old_nodes, new_nodes)]
+    # A field union that gained a branch sends values the old page has no branch for.
+    added = [
+        f"{at}: added"
+        for at in new_nodes
+        if at not in old_nodes
+        and (step := LAST_STEP.fullmatch(at)) is not None
+        and step["sep"] == BRANCH_STEP
+        and ANY_OF_KEY in old_nodes.get(step["parent"], {})
+    ]
+    loosened = [f"{at}: {key} {was!r} -> {now!r}" for at, key, was, now in _loosened(old_nodes, new_nodes)]
+    return removed + added + loosened
 
 
 def _dropped_branches(path: str, old: JsonObject, new: JsonObject) -> list[str]:
