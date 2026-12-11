@@ -55,6 +55,9 @@ BREAKING: dict[str, Callable[[dict[str, Any]], None]] = {
         "maxLength"
     ),
     "dropped multipleOf": lambda s: _room_state(s)["properties"]["serverTime"].pop("multipleOf"),
+    "became nullable": lambda s: _room_state(s)["properties"].update(
+        serverTime={"anyOf": [_room_state(OLD)["properties"]["serverTime"], {"type": "null"}]}
+    ),
 }
 COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "added field": lambda s: _room_state(s)["properties"].update(protocolVersion={"type": "integer"}),
@@ -90,6 +93,7 @@ SUBMIT_GUESS = {
         "playerId": {"anyOf": [{"type": "string", "pattern": "^[a-z0-9-]+$"}, {"type": "null"}]},
         "guess": {"type": "string", "minLength": 1, "maxLength": 200},
         "difficulty": {"enum": ["easy", "hard"], "type": "string"},
+        "score": {"type": "integer"},
     },
     "required": ["guess", "type"],
 }
@@ -122,6 +126,9 @@ CLIENT_BREAKING: dict[str, Callable[[dict[str, Any]], object]] = {
     "added multipleOf": lambda s: _guess_field("guess")(s).update(multipleOf=2),
     "added uniqueItems": lambda s: _guess_field("guess")(s).update(uniqueItems=True),
     "added maxProperties": lambda s: _guess(s).update(maxProperties=3),
+    "became nullable with a tighter bound": lambda s: _guess(s)["properties"].update(
+        guess={"anyOf": [{"type": "string", "minLength": 1, "maxLength": 100}, {"type": "null"}]}
+    ),
     "removed field of a closed object": lambda s: (
         _guess(s).update(additionalProperties=False),
         _guess(s)["properties"].pop("difficulty"),
@@ -139,6 +146,10 @@ CLIENT_COMPATIBLE: dict[str, Callable[[dict[str, Any]], object]] = {
     "dropped bound": lambda s: _guess_field("guess")(s).pop("maxLength"),
     "added enum value": lambda s: _guess_field("difficulty")(s)["enum"].append("medium"),
     "new event type": lambda s: s["oneOf"].append({"type": "object", "properties": {"type": {"const": "new"}}}),
+    "became nullable": lambda s: _guess(s)["properties"].update(
+        guess={"anyOf": [{"type": "string", "minLength": 1, "maxLength": 200}, {"type": "null"}]}
+    ),
+    "integer became number": lambda s: _guess(s)["properties"].update(score={"type": "number"}),
 }
 
 

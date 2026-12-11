@@ -36,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVER_SCHEMA_PATH = "contracts/jsonschema/server-event.schema.json"
 CLIENT_SCHEMA_PATH = "contracts/jsonschema/client-event.schema.json"
 ENUM_KEY = "enum"
+ANY_OF_KEY = "anyOf"
 # A schema rejects a value outside its bounds: raising or dropping an upper bound loosens it,
 # and so does lowering or dropping a lower bound.
 UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxLength", "maxItems", "maxProperties")
@@ -72,9 +73,11 @@ def _loosened(strict: dict[str, JsonObject], loose: dict[str, JsonObject]) -> li
     found: list[Loosening] = []
     for path, before in strict.items():
         after = loose.get(path)
-        if after is None:
+        if after is None or _fits_a_branch(before, after, path):
             continue
         keys = [key for key in ("type", "const") if before.get(key) != after.get(key)]
+        if (before.get("type"), after.get("type")) == ("number", "integer"):
+            keys.remove("type")  # every integer is a number
         if ENUM_KEY in before and (ENUM_KEY not in after or not set(after[ENUM_KEY]) <= set(before[ENUM_KEY])):
             keys.append(ENUM_KEY)
         keys += [
@@ -86,6 +89,15 @@ def _loosened(strict: dict[str, JsonObject], loose: dict[str, JsonObject]) -> li
             keys.append("required")
         found += [(path, key, before.get(key), after.get(key)) for key in keys]
     return found
+
+
+def _fits_a_branch(strict: JsonObject, loose: JsonObject, path: str) -> bool:
+    """Whether `loose` became one branch of the union `strict`, as `X` -> `X | None` does."""
+    return (
+        ANY_OF_KEY in strict
+        and ANY_OF_KEY not in loose
+        and any(not _loosened(_flatten(branch, path, {}), _flatten(loose, path, {})) for branch in strict[ANY_OF_KEY])
+    )
 
 
 def breaking_changes(old: JsonObject, new: JsonObject) -> list[str]:
