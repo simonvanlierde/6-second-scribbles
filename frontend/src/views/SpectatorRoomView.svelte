@@ -3,12 +3,28 @@ import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
 import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
+import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { useLeaveRoom } from "@/composables/useLeaveRoom";
 import { t } from "@/i18n";
+import { getOrCreatePlayerId } from "@/shared/playerIdentity";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
 const { leaveRoom } = useLeaveRoom();
+const { connect } = useGameConnection();
+
+// The server only refuses new players while a round is being drawn or guessed.
+const canJoin = $derived(
+  Boolean(store.localPlayerName) && store.gamePhase !== "drawing" && store.gamePhase !== "guessing",
+);
+
+function joinGame() {
+  store.setSpectatorMode(false);
+  store.setLocalPlayer(getOrCreatePlayerId(), store.localPlayerName);
+  // Show "Connecting" until the snapshot that includes us, not the spectator's copy.
+  store.hydrated = false;
+  connect(store.roomCode);
+}
 
 const drawings = $derived(store.playersList.filter((player) => player.drawing));
 // RoomView only renders this view outside the lobby, so no lobby label is needed.
@@ -28,7 +44,10 @@ const phaseLabel = $derived.by(() => {
         <h1 class="spectator-title">{phaseLabel}</h1>
         <p class="spectator-sub">{t("spectator.watchingLive")}</p>
       </div>
-      <HdButton variant="secondary" class="leave-btn" onclick={leaveRoom}> {t("spectator.leaveRoom")} </HdButton>
+      <div class="spectator-topbar__actions">
+        {#if canJoin}<HdButton variant="primary" class="join-btn" onclick={joinGame}>{t("roomAccess.joinRoom")}</HdButton>{/if}
+        <HdButton variant="secondary" class="leave-btn" onclick={leaveRoom}> {t("spectator.leaveRoom")} </HdButton>
+      </div>
     </header>
 
     <HdCard class="spectator-section">
@@ -82,6 +101,11 @@ const phaseLabel = $derived.by(() => {
   flex-wrap: wrap;
   /* Clear the globally-fixed settings gear (App.svelte, top/right ≈ 20px). */
   padding-right: calc(var(--space-4) + 52px);
+}
+:global(.spectator-topbar__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 :global(.spectator-title) {
   font-family: var(--font-display);

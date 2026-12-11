@@ -146,7 +146,7 @@
   "spectator.roundResults": "回合結果",
   "spectator.finalResults": "最終結果",
   "spectator.watchingRoom": "觀戰房間",
-  "spectator.watchingLive": "正在觀看即時更新，房間回到大廳時你就能加入。",
+  "spectator.watchingLive": "正在觀看即時更新，這一輪結束後你就能加入。",
   "spectator.leaveRoom": "離開房間",
   "spectator.players": "玩家",
   "spectator.drawings": "圖畫",

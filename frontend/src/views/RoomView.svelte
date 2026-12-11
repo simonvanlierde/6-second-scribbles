@@ -2,6 +2,7 @@
 import { onDestroy, tick, untrack } from "svelte";
 import { useAnnouncer } from "@/composables/useAnnouncer.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
+import { useLeaveRoom } from "@/composables/useLeaveRoom";
 import { t } from "@/i18n";
 import { useRoute } from "@/router";
 import { normalizeRoomCode } from "@/shared/roomCode";
@@ -71,8 +72,16 @@ const pageTitle = $derived.by(() => {
 $effect(() => {
   document.title = `${pageTitle} · ${t("home.title")}`;
 });
+// Browser Back (or any route change away from the room) unmounts this view without
+// the Leave button: leave the same way, so the seat and host role do not linger.
+const { leave } = useLeaveRoom();
+const viewedRoomCode = untrack(() => routeRoomCode);
 onDestroy(() => {
   document.title = defaultTitle;
+  // Svelte hands teardown the last state before unmount, so `route` still says this
+  // room here; the address bar already shows where the browser went.
+  const stillOnRoom = window.location.pathname === `/rooms/${encodeURIComponent(viewedRoomCode)}`;
+  if (!stillOnRoom && store.roomCode === viewedRoomCode) leave();
 });
 
 // A phase change swaps the whole screen, which would drop keyboard focus to <body>

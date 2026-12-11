@@ -146,7 +146,7 @@
   "spectator.roundResults": "ラウンド結果",
   "spectator.finalResults": "最終結果",
   "spectator.watchingRoom": "ルームを観戦中",
-  "spectator.watchingLive": "ライブ更新を観戦中です。ルームがロビーに戻ったら参加できます。",
+  "spectator.watchingLive": "ライブ更新を観戦中です。このラウンドが終わったら参加できます。",
   "spectator.leaveRoom": "ルームから退出",
   "spectator.players": "プレイヤー",
   "spectator.drawings": "絵",

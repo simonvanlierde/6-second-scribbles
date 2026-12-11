@@ -50,6 +50,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
 - For contributors: Ctrl-C on `just dev` now stops the Vite server too.
+### Fixed
+
+- A friend who opens the room link just as a round starts now watches that round, then gets a Join room button when it ends. Before, they were stuck on "Connecting…".
+- The browser's Back button now leaves the room, as the Leave button does. Before, you stayed in the room in the background, so the others waited on your drawing and you kept the host role.
 
 ## [0.4.0] - 2026-11-11
 

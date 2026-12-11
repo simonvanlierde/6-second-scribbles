@@ -2,6 +2,7 @@ import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleServerEvent } from "@/composables/connection/handlers";
 import { useAnnouncer } from "@/composables/useAnnouncer.svelte";
 import type { GamePhase } from "@/shared/types";
 
@@ -9,14 +10,17 @@ import { useGameStore } from "@/stores/game.svelte";
 import RoomView from "@/views/RoomView.svelte";
 
 vi.mock("@/router", () => ({
-  useRoute: () => ({ params: { roomCode: "ROOM1" } }),
+  useRoute: () => ({ name: "room", params: { roomCode: "ROOM1" } }),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 const connectMock = vi.fn();
+const disconnectMock = vi.fn();
 vi.mock("@/composables/useGameConnection.svelte", () => ({
   useGameConnection: () => ({
     connect: connectMock,
     connectionStatus: "disconnected",
+    disconnect: disconnectMock,
   }),
 }));
 
@@ -44,6 +48,8 @@ describe("RoomView", () => {
     useGameStore().reset();
     useGameStore().localPlayerId = "";
     useAnnouncer().message = "";
+    window.history.replaceState(null, "", "/rooms/ROOM1");
+    disconnectMock.mockClear();
   });
 
   function joinRoom(phase: GamePhase) {
@@ -181,5 +187,72 @@ describe("RoomView", () => {
     expect(useAnnouncer().message).toBe("Game over");
     expect(document.activeElement).toBe(document.body);
     wrapper.unmount();
+  });
+
+  it("shows the round to a player whose join was refused because it had started", async () => {
+    const store = useGameStore();
+    store.localPlayerId = "p1";
+    store.localPlayerName = "Ann";
+    store.roomCode = "ROOM1";
+    store.addPlayer("p1", "Ann"); // what socket.onopen does before the join
+    const ctx = {
+      store,
+      router: { push: vi.fn() } as never,
+      showNotification: vi.fn(),
+      send: vi.fn(),
+      watch: () => store.setSpectatorMode(true), // what connect(roomCode, { observeOnly: true }) does
+    };
+    const snapshot = {
+      type: "room_state",
+      players: [{ id: "p2", name: "Bob", color: null, connected: true }],
+      hostId: "p2",
+      gamePhase: "drawing",
+      difficulty: "medium",
+      maxRounds: 3,
+    } as const;
+    handleServerEvent(snapshot as never, ctx);
+    handleServerEvent({ type: "join_error", error: "game_in_progress", message: "" }, ctx);
+    handleServerEvent(snapshot as never, ctx); // the spectator's snapshot after `watch`
+
+    const wrapper = render(RoomView);
+    await tick();
+
+    expect(wrapper.container.textContent).toContain("spectator");
+    expect(wrapper.container.textContent).not.toContain("Connecting");
+    wrapper.unmount();
+  });
+
+  it("leaves the room when the browser navigates away from it", () => {
+    const store = joinRoom("lobby");
+    const wrapper = render(RoomView);
+
+    window.history.pushState(null, "", "/");
+    wrapper.unmount();
+
+    expect(disconnectMock).toHaveBeenCalledTimes(1);
+    expect(store.roomCode).toBe("");
+  });
+
+  it("stays in the room when it unmounts while the route is still on it", () => {
+    const store = joinRoom("lobby");
+    const wrapper = render(RoomView);
+
+    wrapper.unmount();
+
+    expect(disconnectMock).not.toHaveBeenCalled();
+    expect(store.roomCode).toBe("ROOM1");
+  });
+
+  it("keeps a saved room when leaving the page of a different room", () => {
+    const store = useGameStore();
+    store.localPlayerId = "p1";
+    store.roomCode = "OLDROOM";
+    const wrapper = render(RoomView);
+
+    window.history.pushState(null, "", "/");
+    wrapper.unmount();
+
+    expect(disconnectMock).not.toHaveBeenCalled();
+    expect(store.roomCode).toBe("OLDROOM");
   });
 });
