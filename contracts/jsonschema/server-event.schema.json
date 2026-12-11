@@ -34,7 +34,7 @@
     },
     "propertyName": "type"
   },
-  "anyOf": [
+  "oneOf": [
     {
       "additionalProperties": false,
       "properties": {

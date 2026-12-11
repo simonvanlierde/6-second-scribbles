@@ -35,6 +35,7 @@ CONST_KEY = "const"
 REF_KEY = "$ref"
 ONE_OF_KEY = "oneOf"
 ANY_OF_KEY = "anyOf"
+DISCRIMINATOR_KEY = "discriminator"
 DEFS_PREFIX = "#/$defs/"
 type JsonValue = Any
 type JsonObject = dict[str, Any]
@@ -72,7 +73,9 @@ def _normalize_schema(obj: JsonValue) -> JsonValue:
     if CONST_KEY in normalized:
         normalized.pop("default", None)
 
-    if ONE_OF_KEY in normalized:
+    # A oneOf with a discriminator becomes z.discriminatedUnion, which picks the variant by its tag;
+    # any other oneOf would become a superRefine that tries every branch, so it stays a plain union.
+    if ONE_OF_KEY in normalized and DISCRIMINATOR_KEY not in normalized:
         normalized[ANY_OF_KEY] = normalized.pop(ONE_OF_KEY)
 
     return normalized
