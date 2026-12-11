@@ -27,6 +27,7 @@ export default mergeConfig(
           "src/main.ts",
           "src/router/index.ts",
           "src/composables/useDrawingCanvas.ts",
+          "src/**/__bench__/**",
         ],
         thresholds: {
           lines: 60,

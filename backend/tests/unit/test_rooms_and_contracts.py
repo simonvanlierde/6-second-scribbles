@@ -258,6 +258,17 @@ def test_generate_contract_helpers_cover_normalization_and_event_types() -> None
     assert prepared["properties"]["type"] == {"const": "ping"}
 
 
+def test_generate_contracts_keeps_discriminated_one_of() -> None:
+    """A tagged union stays oneOf, so the frontend gets z.discriminatedUnion."""
+    variant = {"type": "object", "properties": {"type": {"const": "ping"}}}
+    schema = {"oneOf": [variant], "discriminator": {"propertyName": "type"}}
+
+    prepared = generate_contracts.prepare(schema)
+
+    assert SCHEMA_ANY_OF_KEY not in prepared
+    assert prepared["oneOf"] == [{**variant, "required": ["type"]}]
+
+
 def test_generate_contracts_main_writes_schemas_and_openapi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Main writes both union schemas and the OpenAPI document, and no event catalog."""
     monkeypatch.setattr(generate_contracts, "CONTRACTS_ROOT", tmp_path)

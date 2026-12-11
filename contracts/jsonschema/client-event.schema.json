@@ -23,7 +23,7 @@
     },
     "propertyName": "type"
   },
-  "anyOf": [
+  "oneOf": [
     {
       "properties": {
         "type": {

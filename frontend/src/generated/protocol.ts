@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 
-export const ServerEventSchema = z.union([
+export const ServerEventSchema = z.discriminatedUnion("type", [
   z
     .object({
       type: z.literal("room_state"),
@@ -304,7 +304,7 @@ export const ServerEventSchema = z.union([
 export type ServerEvent = z.infer<typeof ServerEventSchema>;
 export type ServerEventOf<TType extends ServerEvent["type"]> = Extract<ServerEvent, { type: TType }>;
 
-export const ClientEventSchema = z.union([
+export const ClientEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("join"),
     playerId: z.string().min(1).max(64),
