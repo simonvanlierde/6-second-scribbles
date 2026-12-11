@@ -1,11 +1,16 @@
-"""Fail when the server-event schema breaks open pages without a PROTOCOL_VERSION bump.
+"""Fail when an event schema breaks open pages without a PROTOCOL_VERSION bump.
 
-Compares contracts/jsonschema/server-event.schema.json with the same file where this branch
-left origin/main. Prod deploys from main, so any main commit may have served the page that is
-open now. Such a page drops a whole message when a field it requires is gone or no longer
-required, a type or const changed, an enum gained a value, or a bound or pattern was loosened
-(contracts/README.md). That change needs a new PROTOCOL_VERSION, so those pages offer a reload
-instead.
+Compares the event schemas in contracts/jsonschema/ with the same files where this branch left
+origin/main. Prod deploys from main, so any main commit may have served the page that is open
+now. Both directions break such a page (contracts/README.md):
+
+- Server events: the page drops a whole message when a field it requires is gone or no longer
+  required, a type or const changed, an enum gained a value, or a bound or pattern was loosened.
+- Client events: the server rejects what the page sends when a field became required, an event
+  type or union branch is gone, a type or const changed, an enum lost a value, or a bound or
+  pattern was tightened. It drops fields it does not know, so a removed field is safe.
+
+Either change needs a new PROTOCOL_VERSION, so those pages offer a reload instead.
 
 Run from the backend directory:
     uv run python -m scripts.check_protocol_compat
@@ -16,21 +21,31 @@ Run from the backend directory:
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from scripts.generate_contracts import PROTOCOL_VERSION_KEY
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCHEMA_PATH = "contracts/jsonschema/server-event.schema.json"
+SERVER_SCHEMA_PATH = "contracts/jsonschema/server-event.schema.json"
+CLIENT_SCHEMA_PATH = "contracts/jsonschema/client-event.schema.json"
 ENUM_KEY = "enum"
-# A page rejects a value outside the bounds it was built with: raising or dropping an upper
-# bound breaks it, and so does lowering or dropping a lower bound.
+# A schema rejects a value outside its bounds: raising or dropping an upper bound loosens it,
+# and so does lowering or dropping a lower bound.
 UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxLength", "maxItems")
 LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minLength", "minItems")
+# The last step of a flattened path: `.field` or `|tag`, and the path it hangs from.
+BRANCH_STEP = "|"
+LAST_STEP = re.compile(r"(?P<parent>.*)(?P<sep>[.|])[^.|\[\]{}]+")
 type JsonObject = dict[str, Any]
+# (path, keyword, value in the stricter schema, value in the looser one)
+type Loosening = tuple[str, str, object, object]
 
 
 def _flatten(node: object, path: str, out: dict[str, JsonObject]) -> dict[str, JsonObject]:
@@ -50,30 +65,50 @@ def _flatten(node: object, path: str, out: dict[str, JsonObject]) -> dict[str, J
     return out
 
 
-def breaking_changes(old: JsonObject, new: JsonObject) -> list[str]:
-    """List the changes in `new` that make a page built against `old` reject a message."""
-    old_nodes, new_nodes = _flatten(old, "$", {}), _flatten(new, "$", {})
-    problems: list[str] = []
-    for path, before in old_nodes.items():
-        after = new_nodes.get(path)
+def _loosened(strict: dict[str, JsonObject], loose: dict[str, JsonObject]) -> list[Loosening]:
+    """List each sub-schema both sides share where `loose` accepts a value `strict` rejects."""
+    found: list[Loosening] = []
+    for path, before in strict.items():
+        after = loose.get(path)
         if after is None:
-            problems.append(f"{path}: removed")
             continue
-        problems.extend(
-            f"{path}: {key} {before.get(key)!r} -> {after.get(key)!r}"
-            for key in ("type", "const")
-            if before.get(key) != after.get(key)
-        )
+        keys = [key for key in ("type", "const") if before.get(key) != after.get(key)]
         if ENUM_KEY in before and (ENUM_KEY not in after or not set(after[ENUM_KEY]) <= set(before[ENUM_KEY])):
-            problems.append(f"{path}: enum {before[ENUM_KEY]!r} -> {after.get(ENUM_KEY)!r}")
-        problems.extend(
-            f"{path}: {key} {before[key]!r} -> {after.get(key)!r}"
+            keys.append(ENUM_KEY)
+        keys += [
+            key
             for key in (*UPPER_BOUNDS, *LOWER_BOUNDS, "pattern")
             if key in before and not _keeps_bound(key, before, after)
-        )
-        if dropped := set(before.get("required", [])) - set(after.get("required", [])):
-            problems.append(f"{path}: no longer required {sorted(dropped)!r}")
-    return problems
+        ]
+        if not set(before.get("required", [])) <= set(after.get("required", [])):
+            keys.append("required")
+        found += [(path, key, before.get(key), after.get(key)) for key in keys]
+    return found
+
+
+def breaking_changes(old: JsonObject, new: JsonObject) -> list[str]:
+    """List the server-event changes in `new` that make a page built against `old` reject a message."""
+    old_nodes, new_nodes = _flatten(old, "$", {}), _flatten(new, "$", {})
+    removed = [f"{path}: removed" for path in old_nodes if path not in new_nodes]
+    return removed + [f"{path}: {key} {was!r} -> {now!r}" for path, key, was, now in _loosened(old_nodes, new_nodes)]
+
+
+def rejected_client_events(old: JsonObject, new: JsonObject) -> list[str]:
+    """List the client-event changes in `new` that make the server reject what a page built against `old` sends.
+
+    The mirror of `breaking_changes`: here the new schema must accept all the old one did.
+    """
+    old_nodes, new_nodes = _flatten(old, "$", {}), _flatten(new, "$", {})
+    removed = [f"{path}: removed" for path in old_nodes if path not in new_nodes and _rejects_removal(path, new_nodes)]
+    return removed + [f"{path}: {key} {was!r} -> {now!r}" for path, key, now, was in _loosened(new_nodes, old_nodes)]
+
+
+def _rejects_removal(path: str, new_nodes: dict[str, JsonObject]) -> bool:
+    """A gone branch rejects what matched it; a gone field is dropped unless its object is closed."""
+    step = LAST_STEP.fullmatch(path)
+    if step is None or (parent := new_nodes.get(step["parent"])) is None:
+        return False  # a looser items schema, or under something already reported
+    return step["sep"] == BRANCH_STEP or parent.get("additionalProperties") is False
 
 
 def _keeps_bound(key: str, before: JsonObject, after: JsonObject) -> bool:
@@ -90,26 +125,35 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO_ROOT, check=True, capture_output=True, text=True).stdout
 
 
+CHECKS: dict[str, Callable[[JsonObject, JsonObject], list[str]]] = {
+    SERVER_SCHEMA_PATH: breaking_changes,
+    CLIENT_SCHEMA_PATH: rejected_client_events,
+}
+
+
 def main() -> int:
-    """Compare the working tree's server schema with the one at the merge base with origin/main."""
+    """Compare the working tree's event schemas with the ones at the merge base with origin/main."""
     try:
         base = _git("merge-base", "HEAD", "origin/main").strip()
     except subprocess.CalledProcessError:
         print("No merge base with origin/main: fetch it (actions/checkout fetch-depth: 0).", file=sys.stderr)
         return 1
-    old = json.loads(_git("show", f"{base}:{SCHEMA_PATH}"))
-    new = json.loads((REPO_ROOT / SCHEMA_PATH).read_text())
-    problems = breaking_changes(old, new)
-    # Commits before the version existed count as 0.
-    if problems and old.get(PROTOCOL_VERSION_KEY, 0) == new.get(PROTOCOL_VERSION_KEY):
+    schemas = {
+        path: (json.loads(_git("show", f"{base}:{path}")), json.loads((REPO_ROOT / path).read_text()))
+        for path in CHECKS
+    }
+    problems = [f"{Path(path).name} {problem}" for path, check in CHECKS.items() for problem in check(*schemas[path])]
+    # The version lives in the server schema. Commits before it existed count as 0.
+    old_server, new_server = schemas[SERVER_SCHEMA_PATH]
+    if problems and old_server.get(PROTOCOL_VERSION_KEY, 0) == new_server.get(PROTOCOL_VERSION_KEY):
         print(
-            f"Server events changed in a way that breaks pages loaded from main at {base[:7]}:\n  "
+            f"Events changed in a way that breaks pages loaded from main at {base[:7]}:\n  "
             + "\n  ".join(problems)
             + "\nBump PROTOCOL_VERSION in backend/app/rooms/protocol.py and run `just generate-contracts`.",
             file=sys.stderr,
         )
         return 1
-    print(f"✓ Server events stay compatible with pages loaded from main at {base[:7]}")
+    print(f"✓ Events stay compatible with pages loaded from main at {base[:7]}")
     return 0
 
 

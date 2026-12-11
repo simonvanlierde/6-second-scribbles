@@ -1,4 +1,4 @@
-"""The protocol check flags server-event changes that break pages loaded from main."""
+"""The protocol check flags event changes that break pages loaded from main, in both directions."""
 
 from __future__ import annotations
 
@@ -82,18 +82,108 @@ def test_passes_changes_open_pages_survive(change: Callable[[dict[str, Any]], No
     assert check_protocol_compat.breaking_changes(OLD, _changed(change)) == []
 
 
+SUBMIT_GUESS = {
+    "type": "object",
+    "properties": {
+        "type": {"const": "submit_guess"},
+        "playerId": {"anyOf": [{"type": "string", "pattern": "^[a-z0-9-]+$"}, {"type": "null"}]},
+        "guess": {"type": "string", "minLength": 1, "maxLength": 200},
+        "difficulty": {"enum": ["easy", "hard"], "type": "string"},
+    },
+    "required": ["guess", "type"],
+}
+CLIENT_OLD = {"oneOf": [SUBMIT_GUESS], "discriminator": {"propertyName": "type"}}
+
+
+def _guess(schema: dict[str, Any]) -> dict[str, Any]:
+    return schema["oneOf"][0]
+
+
+def _guess_field(name: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    return lambda s: _guess(s)["properties"][name]
+
+
+CLIENT_BREAKING: dict[str, Callable[[dict[str, Any]], object]] = {
+    "new required field": lambda s: (
+        _guess(s)["properties"].update(round={"type": "integer"}),
+        _guess(s)["required"].append("round"),
+    ),
+    "optional field became required": lambda s: _guess(s)["required"].append("difficulty"),
+    "removed event type": lambda s: s["oneOf"].clear(),
+    "lowered maximum": lambda s: _guess_field("guess")(s).update(maxLength=100),
+    "raised minimum": lambda s: _guess_field("guess")(s).update(minLength=2),
+    "added bound": lambda s: _guess_field("difficulty")(s).update(maxLength=4),
+    "changed type": lambda s: _guess_field("guess")(s).update(type="integer"),
+    "no longer nullable": lambda s: _guess(s)["properties"].update(playerId={"type": "string"}),
+    "changed pattern": lambda s: _guess_field("playerId")(s)["anyOf"][0].update(pattern="^[a-z]+$"),
+    "dropped enum value": lambda s: _guess_field("difficulty")(s)["enum"].remove("hard"),
+    "removed field of a closed object": lambda s: (
+        _guess(s).update(additionalProperties=False),
+        _guess(s)["properties"].pop("difficulty"),
+    ),
+}
+CLIENT_COMPATIBLE: dict[str, Callable[[dict[str, Any]], object]] = {
+    "new optional field": lambda s: _guess(s)["properties"].update(round={"type": "integer"}),
+    "removed optional field": lambda s: _guess(s)["properties"].pop("difficulty"),
+    "removed required field": lambda s: (
+        _guess(s)["properties"].pop("guess"),
+        _guess(s)["required"].remove("guess"),
+    ),
+    "required field became optional": lambda s: _guess(s)["required"].remove("guess"),
+    "loosened bounds": lambda s: _guess_field("guess")(s).update(minLength=0, maxLength=400),
+    "dropped bound": lambda s: _guess_field("guess")(s).pop("maxLength"),
+    "added enum value": lambda s: _guess_field("difficulty")(s)["enum"].append("medium"),
+    "new event type": lambda s: s["oneOf"].append({"type": "object", "properties": {"type": {"const": "new"}}}),
+}
+
+
+def _client_changed(change: Callable[[dict[str, Any]], object]) -> dict[str, Any]:
+    new = copy.deepcopy(CLIENT_OLD)
+    change(new)
+    return new
+
+
+@pytest.mark.parametrize("change", CLIENT_BREAKING.values(), ids=CLIENT_BREAKING.keys())
+def test_flags_client_changes_the_server_would_reject(change: Callable[[dict[str, Any]], object]) -> None:
+    """Each of these makes the new server reject a message a page built against CLIENT_OLD sends."""
+    assert check_protocol_compat.rejected_client_events(CLIENT_OLD, _client_changed(change))
+
+
+@pytest.mark.parametrize("change", CLIENT_COMPATIBLE.values(), ids=CLIENT_COMPATIBLE.keys())
+def test_passes_client_changes_the_server_accepts(change: Callable[[dict[str, Any]], object]) -> None:
+    """The server drops unknown fields and never needs a value an old page cannot send."""
+    assert check_protocol_compat.rejected_client_events(CLIENT_OLD, _client_changed(change)) == []
+
+
 @pytest.mark.parametrize(("new_version", "exit_code"), [(1, 1), (2, 0)])
+@pytest.mark.parametrize(
+    ("server_change", "client_change"),
+    [(_drop("serverTime"), lambda _: None), (lambda _: None, CLIENT_BREAKING["new required field"])],
+    ids=["server event", "client event"],
+)
 def test_main_needs_a_version_bump_for_a_breaking_change(
-    new_version: int, exit_code: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    server_change: Callable[[dict[str, Any]], None],
+    client_change: Callable[[dict[str, Any]], object],
+    new_version: int,
+    exit_code: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The same version fails the check; a bumped one passes, since open pages then offer a reload."""
-    new = _changed(_drop("serverTime")) | {PROTOCOL_VERSION_KEY: new_version}
-    (tmp_path / check_protocol_compat.SCHEMA_PATH).parent.mkdir(parents=True)
-    (tmp_path / check_protocol_compat.SCHEMA_PATH).write_text(json.dumps(new))
+    old = {check_protocol_compat.SERVER_SCHEMA_PATH: OLD, check_protocol_compat.CLIENT_SCHEMA_PATH: CLIENT_OLD}
+    new = {
+        check_protocol_compat.SERVER_SCHEMA_PATH: _changed(server_change) | {PROTOCOL_VERSION_KEY: new_version},
+        check_protocol_compat.CLIENT_SCHEMA_PATH: _client_changed(client_change),
+    }
+    for path, schema in new.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(json.dumps(schema))
     monkeypatch.setattr(check_protocol_compat, "REPO_ROOT", tmp_path)
-    monkeypatch.setattr(
-        check_protocol_compat, "_git", lambda *args: {"merge-base": "abc1234\n", "show": json.dumps(OLD)}[args[0]]
-    )
+
+    def git(*args: str) -> str:
+        return {"merge-base": "abc1234\n"}.get(args[0]) or json.dumps(old[args[1].removeprefix("abc1234:")])
+
+    monkeypatch.setattr(check_protocol_compat, "_git", git)
 
     assert check_protocol_compat.main() == exit_code
 
