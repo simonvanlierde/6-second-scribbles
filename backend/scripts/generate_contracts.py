@@ -4,6 +4,9 @@ Writes JSON Schema files under contracts/jsonschema/:
   - server-event.schema.json  (server -> client messages we parse)
   - client-event.schema.json  (client -> server messages we send)
 
+Server-event objects carry no `additionalProperties: false`, so the frontend drops fields it
+does not know instead of the whole message (contracts/README.md has the compatibility rule).
+
 Also writes the canonical OpenAPI document to contracts/openapi.json.
 
 Run from the backend directory:
@@ -33,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS_ROOT = Path(os.environ.get("CONTRACTS_ROOT", REPO_ROOT / "contracts"))
 CONST_KEY = "const"
 REF_KEY = "$ref"
+ADDITIONAL_PROPERTIES_KEY = "additionalProperties"
 ONE_OF_KEY = "oneOf"
 ANY_OF_KEY = "anyOf"
 DISCRIMINATOR_KEY = "discriminator"
@@ -54,14 +58,20 @@ def _required_fields(props: JsonObject, required_values: JsonValue) -> set[str]:
     return required
 
 
-def _normalize_schema(obj: JsonValue) -> JsonValue:
+def _normalize_schema(obj: JsonValue, *, allow_unknown_fields: bool) -> JsonValue:
     """Normalize Pydantic JSON Schema into cleaner json-schema-to-zod input."""
     if isinstance(obj, list):
-        return [_normalize_schema(item) for item in obj]
+        return [_normalize_schema(item, allow_unknown_fields=allow_unknown_fields) for item in obj]
     if not isinstance(obj, dict):
         return obj
 
-    normalized: JsonObject = {key: _normalize_schema(value) for key, value in obj.items()}
+    normalized: JsonObject = {
+        key: _normalize_schema(value, allow_unknown_fields=allow_unknown_fields) for key, value in obj.items()
+    }
+
+    # `false` becomes zod's .strict(); a schema value (a dict's values) stays.
+    if allow_unknown_fields and normalized.get(ADDITIONAL_PROPERTIES_KEY) is False:
+        del normalized[ADDITIONAL_PROPERTIES_KEY]
 
     props = normalized.get("properties")
     required_values = normalized.get("required")
@@ -93,20 +103,22 @@ def _inline_refs(obj: JsonValue, defs: JsonObject) -> JsonValue:
     return obj
 
 
-def prepare(schema: JsonObject) -> JsonObject:
+def prepare(schema: JsonObject, *, allow_unknown_fields: bool = False) -> JsonObject:
     """Fix required[], inline $refs, then clean up noise for code generation."""
     defs = schema.get("$defs", {})
     if not isinstance(defs, dict):
         defs = {}
     inlined = cast("JsonObject", _inline_refs(schema, defs))
     inlined.pop("$defs", None)
-    return cast("JsonObject", _normalize_schema(inlined))
+    return cast("JsonObject", _normalize_schema(inlined, allow_unknown_fields=allow_unknown_fields))
 
 
-def generate_schema(adapter: TypeAdapter[Any], *, mode: Literal["validation", "serialization"]) -> JsonObject:
+def generate_schema(
+    adapter: TypeAdapter[Any], *, mode: Literal["validation", "serialization"], allow_unknown_fields: bool = False
+) -> JsonObject:
     """Generate one normalized schema from a Pydantic adapter."""
     raw_schema = adapter.json_schema(by_alias=True, mode=mode)
-    return prepare(raw_schema)
+    return prepare(raw_schema, allow_unknown_fields=allow_unknown_fields)
 
 
 def write_schema(schema: JsonObject, path: Path) -> None:
@@ -126,7 +138,7 @@ def main() -> None:
     out_dir = CONTRACTS_ROOT / "jsonschema"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    server_schema = generate_schema(SERVER_EVENT_ADAPTER, mode="serialization")
+    server_schema = generate_schema(SERVER_EVENT_ADAPTER, mode="serialization", allow_unknown_fields=True)
     client_schema = generate_schema(CLIENT_EVENT_ADAPTER, mode="validation")
 
     write_schema(server_schema, out_dir / "server-event.schema.json")

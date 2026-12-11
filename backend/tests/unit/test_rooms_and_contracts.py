@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, cast, get_args
 from unittest.mock import AsyncMock, Mock
+
+import pytest
 
 from app.core.types import GamePhase
 from app.rooms import actions as room_actions
@@ -13,6 +15,7 @@ from app.rooms import router as room_router
 from app.rooms.manager import GameRoom
 from app.rooms.protocol import (
     CastKickVoteEvent,
+    ClientEvent,
     DefaultLocaleUpdateEvent,
     DefaultLocaleUpdateServerEvent,
     DrawpadClearEvent,
@@ -31,8 +34,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    import pytest
     from fastapi import Request, WebSocket
+    from pydantic import BaseModel
 
     from app.rooms.session import RoomWebSocketSession
     from tests.support import TestWebSocket
@@ -40,6 +43,9 @@ if TYPE_CHECKING:
 DEFAULT_LOCALE = "nl"
 DIFFICULTY_HARD = "hard"
 GENERATED_ROOM_CODE = "BBBBBB"
+CLOSED_OBJECT = '"additionalProperties": false'
+DICT_VALUE_SCHEMA = '"additionalProperties": {'
+EXTRA_IGNORE = "ignore"
 SCHEMA_ANY_OF_KEY = "anyOf"
 SCHEMA_DEFS_KEY = "$defs"
 
@@ -269,13 +275,34 @@ def test_generate_contracts_keeps_discriminated_one_of() -> None:
     assert prepared["oneOf"] == [{**variant, "required": ["type"]}]
 
 
+def test_server_event_contract_lets_old_tabs_skip_new_fields(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No server-event object is closed, so a tab opened before a deploy drops a new field and keeps the message.
+
+    A dict's value schema (also `additionalProperties`) stays, so its values are still checked.
+    """
+    monkeypatch.setattr(generate_contracts, "CONTRACTS_ROOT", tmp_path)
+    monkeypatch.setattr(generate_contracts, "write_openapi", Mock())
+
+    generate_contracts.main()
+
+    server_schema = (tmp_path / "jsonschema" / "server-event.schema.json").read_text()
+    assert CLOSED_OBJECT not in server_schema
+    assert DICT_VALUE_SCHEMA in server_schema
+
+
+@pytest.mark.parametrize("event", get_args(get_args(ClientEvent)[0]), ids=lambda event: event.__name__)
+def test_client_events_drop_unknown_fields(event: type[BaseModel]) -> None:
+    """The server keeps only the fields it knows from a client event, so junk is never stored or relayed."""
+    assert event.model_config.get("extra") == EXTRA_IGNORE
+
+
 def test_generate_contracts_main_writes_schemas_and_openapi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Main writes both union schemas and the OpenAPI document, and no event catalog."""
     monkeypatch.setattr(generate_contracts, "CONTRACTS_ROOT", tmp_path)
     monkeypatch.setattr(
         generate_contracts,
         "generate_schema",
-        lambda _adapter, *, mode: {"anyOf": [{"properties": {"type": {"const": f"{mode}-event"}}}]},
+        lambda _adapter, *, mode, **_options: {"anyOf": [{"properties": {"type": {"const": f"{mode}-event"}}}]},
     )
     write_schema = Mock()
     write_openapi = Mock()

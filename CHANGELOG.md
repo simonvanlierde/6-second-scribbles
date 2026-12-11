@@ -44,6 +44,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Clicking Create Room twice before the server answered opened two rooms. It now opens one.
 - On a small phone the drawing canvas could shrink to nothing: on a 320 × 568 screen it was 0 px tall. It now keeps at least 260 px, and the list of prompts scrolls in its own box.
 - If your device's clock ran ahead of the server's, a round could end the moment it started.
+- Players who had the game open during an update could get stuck: once the new server sent something the old page did not know, that page ignored the round results and the final scores, and could not catch up after reconnecting. From this release on, an open page skips what it does not know and keeps playing. Pages opened before this release still need a refresh after the update.
 - After a deploy, a tab that was still open on the old release could ask for one of its files and get the start page back, which the browser then cached in place of the file. The server now answers "not found" for a missing file.
 - A dialog no longer closes when you click inside it, and messages that pop up stay visible above an open dialog.
 - A short guess no longer earns a point for a longer word that starts with it: "pine" no longer matches "pineapple", and one long guess no longer matches every word.
