@@ -106,6 +106,9 @@ function createGameStore() {
   // current connection. Gates game views so we never render stale, non-synced
   // state after a reload/reconnect.
   let hydrated = $state<boolean>(false);
+  // Counts those snapshots: a send that failed on a dead socket waits for the
+  // next one, which tells it whether the round it belongs to is still running.
+  let hydrations = $state(0);
   let players = $state<Map<string, Player>>(new SvelteMap());
   let hostId = $state<string | null>(null);
   let kickVotes = $state<Map<string, KickVote>>(new SvelteMap());
@@ -458,6 +461,7 @@ function createGameStore() {
     // reconnect gate on the pre-join connect-time snapshot that omits us.
     if (isSpectatorMode || roomState.players.some((p) => p.id === localPlayerId)) {
       hydrated = true;
+      hydrations++;
     }
   }
 
@@ -523,6 +527,9 @@ function createGameStore() {
     },
     set hydrated(value) {
       hydrated = value;
+    },
+    get hydrations() {
+      return hydrations;
     },
     get localPlayerId() {
       return localPlayerId;

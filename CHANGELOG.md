@@ -9,6 +9,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
+- A drawing or guesses submitted while the connection drops are no longer lost. They are sent once the game reconnects. A player who reloads after finishing a drawing now sees it as submitted instead of a blank canvas with Finish.
 
 ## [0.4.0] - 2026-11-11
 

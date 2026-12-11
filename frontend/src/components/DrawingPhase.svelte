@@ -18,12 +18,17 @@ import { encodeDrawing } from "@/lib/drawingImage";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
-const { send } = useGameConnection();
+const connection = useGameConnection();
+const { send } = connection;
 const { play } = useSound();
 const canvas = useDrawingCanvas();
 
 let canvasElement = $state<HTMLCanvasElement | null>(null);
-let hasSubmittedDrawing = $state(false);
+// A reload after Finish lands here with our drawing already in the room_state snapshot.
+let hasSubmittedDrawing = $state(Boolean(store.players.get(store.localPlayerId)?.drawing));
+// Finished while the socket was down: the draft stays and the effect below resends.
+// Records the round and the snapshot count at that moment.
+let unsent = $state<{ round: number; hydrations: number } | null>(null);
 let leaveDialog = $state<ReturnType<typeof LeaveRoomDialog> | null>(null);
 let doneItems = $state<Set<number>>(new Set());
 
@@ -63,9 +68,19 @@ const draft = useRoundDraft<{ localPlayerCard: typeof store.localPlayerCard; str
       if (!store.localPlayerCard && data.localPlayerCard) store.localPlayerCard = data.localPlayerCard;
       if (data.strokes) canvas.replaceStrokes(data.strokes);
     },
-    active: () => !hasSubmittedDrawing,
+    active: () => !hasSubmittedDrawing || unsent !== null,
   },
 );
+
+// Wait for the snapshot after the rejoin: until it lands, the local round may be stale,
+// and a drawing sent then could land in the next round as this player's.
+$effect(() => {
+  if (!unsent || connection.connectionStatus !== "connected" || store.hydrations <= unsent.hydrations) return;
+  untrack(() => {
+    if (store.gamePhase === "drawing" && store.currentRound === unsent?.round) endDrawingPhase();
+    else unsent = null;
+  });
+});
 
 onMount(() => {
   play("roundStart");
@@ -81,21 +96,22 @@ onMount(() => {
 onDestroy(() => canvas.cleanup());
 
 export function endDrawingPhase() {
-  if (hasSubmittedDrawing) return;
+  if (hasSubmittedDrawing && !unsent) return;
   hasSubmittedDrawing = true;
   // Keep the timer running: it shows the shared round countdown, which still
   // ticks for everyone else after this player submits early.
 
   const el = canvas.canvasRef;
   const drawing = el && encodeDrawing(el, DRAWING_PAPER);
-  if (drawing) {
-    send({ type: "draw_stroke", playerId: store.localPlayerId, drawing });
-    // Keep our own copy too — the receive handler skips own-player strokes, so
-    // without this the end-of-game gallery would miss this player's drawing.
-    store.setPlayerDrawing(store.localPlayerId, drawing);
-  }
-
-  send({ type: "player_ready", playerId: store.localPlayerId });
+  // send() is false while the socket is not open; the drawing must not count as sent then.
+  const failed =
+    (drawing ? !send({ type: "draw_stroke", playerId: store.localPlayerId, drawing }) : false) ||
+    !send({ type: "player_ready", playerId: store.localPlayerId });
+  unsent = failed ? { round: store.currentRound, hydrations: store.hydrations } : null;
+  if (failed) return;
+  // Keep our own copy too — the receive handler skips own-player strokes, so
+  // without this the end-of-game gallery would miss this player's drawing.
+  if (drawing) store.setPlayerDrawing(store.localPlayerId, drawing);
   draft.clear();
 }
 

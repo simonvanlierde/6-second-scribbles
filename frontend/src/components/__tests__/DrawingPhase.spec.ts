@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/svelte";
 import { tick as nextTick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DrawingPhase from "@/components/DrawingPhase.svelte";
+import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { DRAWING_PAPER } from "@/config/drawing";
 import { useGameStore } from "@/stores/game.svelte";
 import GameView from "@/views/GameView.svelte";
@@ -36,9 +37,22 @@ vi.mock("@/lib/drawingImage", () => ({
   encodeDrawing: encodeDrawingMock,
 }));
 
-vi.mock("@/composables/useGameConnection.svelte", () => ({
-  useGameConnection: () => ({ send: sendMock }),
-}));
+// The real module's connectionStatus is reactive state, so flipping it drives the resend effect.
+vi.mock("@/composables/useGameConnection.svelte", async (importActual) => {
+  const actual = await importActual<typeof import("@/composables/useGameConnection.svelte")>();
+  const connection = actual.useGameConnection();
+  return {
+    useGameConnection: () => ({
+      get connectionStatus() {
+        return connection.connectionStatus;
+      },
+      set connectionStatus(value) {
+        connection.connectionStatus = value;
+      },
+      send: sendMock,
+    }),
+  };
+});
 
 vi.mock("@/composables/useGameTimer.svelte", () => ({
   useGameTimer: () => ({ timeLeft: 45, isWarning: false, stop: vi.fn() }),
@@ -84,6 +98,7 @@ describe("DrawingPhase", () => {
       if (typeof mock === "function") mock.mockReset();
     }
     sendMock.mockReset();
+    sendMock.mockReturnValue(true);
     playMock.mockReset();
     draftRestoreMock.mockReset();
     draftClearMock.mockReset();
@@ -132,6 +147,78 @@ describe("DrawingPhase", () => {
     expect(sendMock.mock.calls.filter(([event]) => event.type === "player_ready")).toHaveLength(1);
     expect(store.players.get("p1")?.drawing).toBe("data:image/webp;base64,DRAWING");
     expect(draftClearMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a drawing finished while reconnecting and sends it once the socket is back", async () => {
+    const store = useGameStore();
+    const connection = useGameConnection();
+    connection.connectionStatus = "reconnecting";
+    sendMock.mockReturnValue(false);
+    const wrapper = mountPhase();
+    const finish = () => wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLButtonElement;
+
+    await fireEvent.click(finish());
+    expect(draftClearMock).not.toHaveBeenCalled();
+    expect(finish().disabled).toBe(true);
+
+    sendMock.mockReset();
+    sendMock.mockReturnValue(true);
+    connection.connectionStatus = "connected";
+    await nextTick();
+    expect(sendMock).not.toHaveBeenCalled();
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 1,
+    } as never);
+    await nextTick();
+    connection.connectionStatus = "reconnecting";
+    await nextTick();
+    connection.connectionStatus = "connected";
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 1,
+    } as never);
+    await nextTick();
+
+    expect(sendMock.mock.calls.map(([event]) => event.type)).toEqual(["draw_stroke", "player_ready"]);
+    expect(draftClearMock).toHaveBeenCalledTimes(1);
+    expect(store.players.get("p1")?.drawing).toBe("data:image/webp;base64,DRAWING");
+  });
+
+  it("drops a drawing left unsent when the rejoin snapshot shows the next round", async () => {
+    const store = useGameStore();
+    const connection = useGameConnection();
+    connection.connectionStatus = "reconnecting";
+    sendMock.mockReturnValue(false);
+    const wrapper = mountPhase();
+    await fireEvent.click(wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLElement);
+
+    sendMock.mockReset();
+    sendMock.mockReturnValue(true);
+    connection.connectionStatus = "connected";
+    await nextTick();
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 2,
+    } as never);
+    await nextTick();
+
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("starts as submitted when the room snapshot already holds this player's drawing", () => {
+    useGameStore().setPlayerDrawing("p1", "data:image/webp;base64,SENT");
+    const wrapper = mountPhase();
+
+    expect((wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 
   it("encodes the drawing over the fixed paper colour, whatever the theme", async () => {
