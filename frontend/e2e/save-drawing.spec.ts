@@ -1,8 +1,12 @@
 import { readFileSync } from "node:fs";
+import process from "node:process";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 // Serve every page with the production Content-Security-Policy, so the test
-// fails if the policy blocks the share or blob: download path.
+// fails if the policy blocks the share or blob: download path. Only against the
+// production build (CI): the policy's `style-src 'self'` blocks the <style> tags
+// the Vite dev server injects, so a local run checks the save flow without it.
+const APPLY_CSP = Boolean(process.env.CI);
 const CSP = /Content-Security-Policy "([^"]+)"/.exec(
   readFileSync(new URL("../Caddyfile", import.meta.url), "utf8"),
 )?.[1];
@@ -16,11 +20,13 @@ type SharedFile = { name: string; type: string; size: number };
 async function openPlayer(browser: Browser, name: string, canShareFiles: boolean): Promise<Page> {
   if (!CSP) throw new Error("No Content-Security-Policy in the Caddyfile");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await context.route("**/*", async (route) => {
-    if (!route.request().isNavigationRequest()) return route.fallback();
-    const response = await route.fetch();
-    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": CSP } });
-  });
+  if (APPLY_CSP) {
+    await context.route("**/*", async (route) => {
+      if (!route.request().isNavigationRequest()) return route.fallback();
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": CSP } });
+    });
+  }
   await context.addInitScript((shareable: boolean) => {
     const shared: SharedFile[] = [];
     Object.assign(window, { sharedFiles: shared });

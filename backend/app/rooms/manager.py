@@ -186,6 +186,11 @@ class GameRoom:
         # Include sockets awaiting authentication or a join, beyond occupied seats.
         self.active_connections = 0
 
+    def player_color(self, player_id: str) -> str:
+        """A player's avatar colour; one who left gets the per-id one, as if every token were taken."""
+        player = self.players.get(player_id)
+        return player.color if player else pick_avatar_color(player_id, AVATAR_COLOR_TOKENS)
+
     async def score_and_broadcast_round(self) -> None:
         """Score submitted guesses with fuzzy matching and broadcast round_complete."""
         async with self._scoring_lock:
@@ -221,8 +226,7 @@ class GameRoom:
                     **(entry.model_dump() if entry else {"player_id": player_id}),
                     round=self.metadata.current_round,
                     name=player.name if player else "",
-                    # A drawer who left keeps a colour: with every token marked used, the per-id one.
-                    color=player.color if player else pick_avatar_color(player_id, AVATAR_COLOR_TOKENS),
+                    color=self.player_color(player_id),
                     drawing=drawing,
                 ),
             )

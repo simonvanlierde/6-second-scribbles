@@ -27,6 +27,8 @@ from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState
 from app.scoring import GuessTarget, guess_matcher, normalize_text
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from app.core.types import Difficulty
@@ -216,7 +218,7 @@ def assign_guess_targets(player_ids: list[str]) -> dict[str, str]:
     return {player_id: shuffled[(i + 1) % len(shuffled)] for i, player_id in enumerate(shuffled)}
 
 
-def _best_guesser_highlight(results: list[RoundResultItem]) -> RoundHighlight | None:
+def _best_guesser_highlight(results: list[RoundResultItem], color_of: Callable[[str], str]) -> RoundHighlight | None:
     """Pick the player with the highest correct/total ratio (needs ≥1 correct guess)."""
     best: RoundResultItem | None = None
     best_ratio = 0.0
@@ -231,42 +233,50 @@ def _best_guesser_highlight(results: list[RoundResultItem]) -> RoundHighlight | 
             best_ratio = ratio
     if best is None:
         return None
-    return RoundHighlight(playerId=best.player_id, detail=f"{best.correct_guesses}/{best.total_items}")
+    return RoundHighlight(
+        playerId=best.player_id, color=color_of(best.player_id), detail=f"{best.correct_guesses}/{best.total_items}"
+    )
 
 
-def _speed_demon_highlight(submissions: list[GuessSubmissionState]) -> RoundHighlight | None:
+def _speed_demon_highlight(
+    submissions: list[GuessSubmissionState], color_of: Callable[[str], str]
+) -> RoundHighlight | None:
     """Pick the first player to submit a non-empty guess set."""
     candidates = [s for s in submissions if s.submitted_at > 0 and any(g.strip() for g in s.guesses)]
     if not candidates:
         return None
     fastest = min(candidates, key=lambda s: s.submitted_at)
-    return RoundHighlight(playerId=fastest.player_id, detail="")
+    return RoundHighlight(playerId=fastest.player_id, color=color_of(fastest.player_id), detail="")
 
 
-def _wildest_miss_highlight(miss_candidates: list[tuple[str, str, float]]) -> RoundHighlight | None:
+def _wildest_miss_highlight(
+    miss_candidates: list[tuple[str, str, float]], color_of: Callable[[str], str]
+) -> RoundHighlight | None:
     """Pick the guess furthest (string-distance) from any target item."""
     if not miss_candidates:
         return None
     player_id, guess, _distance = max(miss_candidates, key=lambda c: c[2])
-    return RoundHighlight(playerId=player_id, detail=guess)
+    return RoundHighlight(playerId=player_id, color=color_of(player_id), detail=guess)
 
 
 def compute_highlights(
     results: list[RoundResultItem],
     submissions: list[GuessSubmissionState],
     miss_candidates: list[tuple[str, str, float]],
+    color_of: Callable[[str], str],
 ) -> RoundHighlights | None:
     """Build the per-round highlights; returns None for empty/degenerate rounds.
 
     ``miss_candidates`` is a list of ``(player_id, guess, distance)`` for guesses that
-    matched no target, where distance is ``100 - nearest_similarity``.
+    matched no target, where distance is ``100 - nearest_similarity``. ``color_of`` gives
+    a player's avatar colour, also for one who left the room before scoring.
     """
     if not submissions:
         return None
     highlights = RoundHighlights(
-        bestGuesser=_best_guesser_highlight(results),
-        speedDemon=_speed_demon_highlight(submissions),
-        wildestMiss=_wildest_miss_highlight(miss_candidates),
+        bestGuesser=_best_guesser_highlight(results, color_of),
+        speedDemon=_speed_demon_highlight(submissions, color_of),
+        wildestMiss=_wildest_miss_highlight(miss_candidates, color_of),
     )
     if highlights.best_guesser is None and highlights.speed_demon is None and highlights.wildest_miss is None:
         return None
@@ -397,7 +407,7 @@ async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEv
     return RoundCompleteServerEvent(
         results=results,
         scores=dict(room.metadata.player_scores),
-        highlights=compute_highlights(results, room.metadata.guess_submissions, miss_candidates),
+        highlights=compute_highlights(results, room.metadata.guess_submissions, miss_candidates, room.player_color),
         reveal=build_reveal(room, matches),
     )
 

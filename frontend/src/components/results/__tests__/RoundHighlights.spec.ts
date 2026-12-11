@@ -23,9 +23,9 @@ beforeEach(() => {
 describe("RoundHighlights", () => {
   it("renders a card per present highlight with the winner's name and detail", () => {
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "p1", detail: "3/4" },
-      speedDemon: { playerId: "p2", detail: "" },
-      wildestMiss: { playerId: "p3", detail: "banana" },
+      bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "3/4" },
+      speedDemon: { playerId: "p2", color: "var(--avatar-2)", detail: "" },
+      wildestMiss: { playerId: "p3", color: "var(--avatar-3)", detail: "banana" },
     };
 
     const wrapper = render(RoundHighlights, { props: { highlights } });
@@ -42,7 +42,7 @@ describe("RoundHighlights", () => {
 
   it("skips highlights that are null", () => {
     const highlights: RoundHighlightsData = {
-      bestGuesser: { playerId: "p1", detail: "2/2" },
+      bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "2/2" },
       speedDemon: null,
       wildestMiss: null,
     };
@@ -50,6 +50,33 @@ describe("RoundHighlights", () => {
     const wrapper = render(RoundHighlights, { props: { highlights } });
 
     expect(Array.from(wrapper.container.querySelectorAll(".highlight"))).toHaveLength(1);
+  });
+
+  it("gives a player who left the colour the server sent, as the gallery does", () => {
+    const highlights: RoundHighlightsData = {
+      bestGuesser: { playerId: "gone", color: "var(--avatar-4)", detail: "2/2" },
+      speedDemon: null,
+      wildestMiss: null,
+    };
+
+    const wrapper = render(RoundHighlights, { props: { highlights } });
+
+    const avatar = wrapper.container.querySelector<HTMLElement>(".highlight .hd-avatar");
+    expect(avatar?.style.background).toBe("var(--avatar-4)");
+  });
+
+  it("keeps the round's colour for a player who left and came back, as the gallery does", () => {
+    useGameStore().setPlayers([{ id: "p1", name: "Alice", color: "var(--avatar-2)" }]);
+    const highlights: RoundHighlightsData = {
+      bestGuesser: { playerId: "p1", color: "var(--avatar-4)", detail: "2/2" },
+      speedDemon: null,
+      wildestMiss: null,
+    };
+
+    const wrapper = render(RoundHighlights, { props: { highlights } });
+
+    const avatar = wrapper.container.querySelector<HTMLElement>(".highlight .hd-avatar");
+    expect(avatar?.style.background).toBe("var(--avatar-4)");
   });
 
   it("shows a fallback when there are no highlights", () => {
