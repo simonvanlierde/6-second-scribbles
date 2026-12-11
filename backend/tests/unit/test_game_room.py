@@ -152,20 +152,20 @@ class TestGameRoom:
         assert game_room.host_id is None
         assert len(game_room.players) == 0
 
-    async def test_player_id_cannot_be_claimed_by_another_user(
+    async def test_player_id_cannot_be_claimed_by_another_browser(
         self,
         game_room: GameRoom,
         make_ws: Callable[..., TestWebSocket],
     ) -> None:
-        """A player_id bound to one user rejects a join from a different user."""
+        """A player_id bound to one rejoin key rejects a join with a different key."""
         ws_alice, ws_mallory = make_ws(), make_ws()
         await player_lifecycle.add_player(
-            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws_alice), user_id="user-alice"
+            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws_alice), rejoin_key="key-alice"
         )
 
         with pytest.raises(JoinRefusedError) as refused:
             await player_lifecycle.add_player(
-                game_room, PLAYER_ONE_ID, "Mallory", as_websocket(ws_mallory), user_id="user-mallory"
+                game_room, PLAYER_ONE_ID, "Mallory", as_websocket(ws_mallory), rejoin_key="key-mallory"
             )
         assert refused.value.code == IDENTITY_CONFLICT
 
@@ -173,7 +173,7 @@ class TestGameRoom:
         assert game_room.host_id == PLAYER_ONE_ID
         assert game_room.players[PLAYER_ONE_ID].websocket is as_websocket(ws_alice)
 
-    async def test_same_user_can_rejoin_own_player_id(
+    async def test_same_browser_can_rejoin_own_player_id(
         self,
         game_room: GameRoom,
         make_ws: Callable[..., TestWebSocket],
@@ -181,19 +181,19 @@ class TestGameRoom:
         """The legitimate owner reconnecting with the same player_id is not blocked."""
         ws1, ws2 = make_ws(), make_ws()
         await player_lifecycle.add_player(
-            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws1), user_id="user-alice"
+            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws1), rejoin_key="key-alice"
         )
 
-        # Same user, same player_id, new socket (e.g. a page refresh): must succeed
+        # Same key, same player_id, new socket (e.g. a page refresh): must succeed
         # and retain the host role.
         await player_lifecycle.add_player(
-            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws2), user_id="user-alice"
+            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws2), rejoin_key="key-alice"
         )
 
         assert game_room.host_id == PLAYER_ONE_ID
         assert game_room.players[PLAYER_ONE_ID].websocket is as_websocket(ws2)
 
-    async def test_different_user_cannot_seize_host_after_owner_leaves(
+    async def test_newcomer_cannot_seize_host_after_owner_leaves(
         self,
         game_room: GameRoom,
         make_ws: Callable[..., TestWebSocket],
@@ -204,24 +204,24 @@ class TestGameRoom:
         monkeypatch.setattr("app.rooms.manager.settings.host_transfer_delay_ms", 0)
 
         await player_lifecycle.add_player(
-            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws_alice), user_id="user-alice"
+            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws_alice), rejoin_key="key-alice"
         )
         await player_lifecycle.add_player(
-            game_room, PLAYER_TWO_ID, PLAYER_TWO_NAME, as_websocket(ws_bob), user_id="user-bob"
+            game_room, PLAYER_TWO_ID, PLAYER_TWO_NAME, as_websocket(ws_bob), rejoin_key="key-bob"
         )
 
         # Host leaves explicitly; a transfer is pending and host_id still lingers.
         await player_lifecycle.remove_player(game_room, PLAYER_ONE_ID, forget_identity=True)
         assert game_room.pending_host_transfer is not None
 
-        # Mallory grabs the freed player_id under a different account. She joins as a
+        # Mallory grabs the freed player_id with her own key. She joins as a
         # plain player and must not inherit the lingering host role.
         _player, is_reconnecting_host = await player_lifecycle.add_player(
             game_room,
             PLAYER_ONE_ID,
             "Mallory",
             as_websocket(ws_mallory),
-            user_id="user-mallory",
+            rejoin_key="key-mallory",
         )
         assert is_reconnecting_host is False
         assert game_room.host_id != PLAYER_ONE_ID
@@ -229,6 +229,26 @@ class TestGameRoom:
         # The pending transfer promotes the genuine remaining player, not Mallory.
         await game_room.pending_host_transfer
         assert game_room.host_id == PLAYER_TWO_ID
+
+    async def test_absent_host_whose_binding_expired_cannot_be_reclaimed(
+        self,
+        game_room: GameRoom,
+        make_ws: Callable[..., TestWebSocket],
+    ) -> None:
+        """Once a departed host's rejoin binding is trimmed, its public player_id carries no host claim."""
+        await player_lifecycle.add_player(
+            game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(make_ws()), rejoin_key="key-alice"
+        )
+        restored = GameRoom.from_state(game_room.to_state())
+        restored.metadata.player_departed_at = {PLAYER_ONE_ID: time.time() - ABSENT_BINDING_GRACE_SECONDS - 1}
+
+        player_lifecycle.trim_absent_bindings(restored, set(), keep=0)
+
+        assert restored.last_host_id is None
+        _player, is_reconnecting_host = await player_lifecycle.add_player(
+            restored, PLAYER_ONE_ID, "Mallory", as_websocket(make_ws()), rejoin_key="key-mallory"
+        )
+        assert is_reconnecting_host is False
 
     async def test_update_player_activity(self, game_room: GameRoom, mock_websocket: TestWebSocket) -> None:
         """Test updating player's last activity timestamp."""
@@ -723,7 +743,6 @@ class TestGameRoom:
         game_room.metadata.pad_visibility = False
         game_room.metadata.default_locale = "nl"
         game_room.metadata.player_locales = {PLAYER_ONE_ID: "nl"}
-        game_room.metadata.player_user_ids = {PLAYER_ONE_ID: "user-one"}
         game_room.metadata.player_rejoin_keys = {PLAYER_TWO_ID: "key-hash"}
         game_room.metadata.player_seats = {PLAYER_ONE_ID: 0, PLAYER_TWO_ID: 1}
         game_room.metadata.player_departed_at = {PLAYER_TWO_ID: 100.0}
@@ -779,7 +798,7 @@ class TestGameRoom:
     async def test_restored_host_survives_reconnection_order(
         self, game_room: GameRoom, make_ws: Callable[..., TestWebSocket], join_order: tuple[str, str]
     ) -> None:
-        """The first reconnecting guest cannot replace the saved host before its grace expires."""
+        """The first reconnecting player cannot replace the saved host before its grace expires."""
         for player_id in (HOST_ONE, PLAYER_ONE_ID):
             await player_lifecycle.add_player(game_room, player_id, player_id, as_websocket(make_ws()))
         game_room.metadata.game_phase = GamePhase.DRAWING
@@ -795,7 +814,7 @@ class TestGameRoom:
     async def test_restored_absent_host_transfers_after_reconnection_grace(
         self, game_room: GameRoom, make_ws: Callable[..., TestWebSocket], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A returning guest can host once the saved host has missed the normal grace window."""
+        """A returning player can host once the saved host has missed the normal grace window."""
         monkeypatch.setattr(settings, "host_transfer_delay_ms", 0)
         game_room.host_id = HOST_ONE
         game_room.last_host_id = HOST_ONE

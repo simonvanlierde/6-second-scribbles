@@ -32,11 +32,18 @@ class MockWebSocket {
   close() {}
 }
 
-vi.mock("@/stores/auth.svelte", () => ({
-  useAuthStore: () => ({ bootstrap: vi.fn(), currentUser: null }),
-}));
-
 describe("App", () => {
+  it("asks the server for no account or session on load", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+    render(App);
+    await tick();
+    await tick();
+
+    const urls = fetchSpy.mock.calls.map(([input]) => String(input));
+    expect(urls.filter((url) => /\/api\/(me|auth)\b/.test(url))).toEqual([]);
+    fetchSpy.mockRestore();
+  });
+
   it("reads announcements out through one polite live region", async () => {
     useAnnouncer().message = "";
     const { container } = render(App);

@@ -148,14 +148,13 @@ class GameRoom:
         self.pending_host_transfer: asyncio.Task[object] | None = None
         self._scoring_lock = asyncio.Lock()
         self.last_host_id: str | None = None  # Track last host for reconnection
-        self.last_host_user_id: str | None = None  # Authenticated owner of last host, for reclaim checks
         self.created_at = time.time()
         # When the room last had no connected players. A new room starts empty,
         # so one that nobody ever joins still expires after the TTL.
         self.emptied_at: float | None = self.created_at
         self.is_hibernated = False
         self.active_kick_votes: dict[str, KickVote] = {}  # target_player_id -> KickVote
-        # Player ids and accounts voted out of this room; add_player refuses them.
+        # Player ids voted out of this room; add_player refuses them.
         # In-memory only: a restart forgives, and a cleared browser gets a new id.
         self.kicked_ids: set[str] = set()
         # Latest drawing PNG (data URL) per player for the current round. Kept in
@@ -522,10 +521,6 @@ class GameRoom:
         """Resolve the effective locale for a connected player."""
         return self.metadata.player_locales.get(player_id, fallback_locale or self.metadata.default_locale)
 
-    def get_player_user_id(self, player_id: str) -> str | None:
-        """Return the authenticated user id associated with a player connection, if any."""
-        return self.metadata.player_user_ids.get(player_id)
-
     async def enter_guessing(self) -> None:
         """Move from drawing to guessing, tell everyone, and arm the scoring timeout.
 
@@ -662,10 +657,6 @@ class GameRoom:
         room = cls(state.room_id)
         room.host_id = state.host_id
         room.last_host_id = state.last_host_id
-        # Not saved: the host's identity binding holds the same account, and a new
-        # RoomState field would stop the previous release from loading the room.
-        if state.last_host_id is not None:
-            room.last_host_user_id = state.metadata.player_user_ids.get(state.last_host_id)
         room.created_at = state.created_at
         # Restored rooms have no connected players yet; start their empty clock now
         # if the saved state had players, or the room would never expire.

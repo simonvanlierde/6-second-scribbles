@@ -1,13 +1,12 @@
 # Backend
 
 The backend is a FastAPI app. It serves the HTTP API under `/api` and the WebSocket
-game protocol under `/ws/{room_id}`. PostgreSQL stores users and category content;
-Redis holds runtime state, sessions, and room coordination.
+game protocol under `/ws/{room_id}`. PostgreSQL stores the category content;
+Redis holds saved rooms, rate limits, and caches. There are no accounts: a player is
+the player id and rejoin key their browser keeps.
 
 ## Main Modules
 
-- `app/auth/`: guest sessions
-- `app/users/`: current-user profile
 - `app/categories/`: category lookup and locale handling
 - `app/scoring.py`: guess matching and scoring
 - `app/rooms/`: room lifecycle, gameplay state, and WebSocket orchestration

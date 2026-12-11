@@ -66,7 +66,7 @@ class TestFindPublicRoom:
         room.players["host"] = PlayerInfo(id="host", name="Host", websocket=AsyncMock())
         room.host_id = "host"
         for i in range(MAX_ABSENT_BINDINGS):
-            room.metadata.seat_player(f"gone-{i}", locale="en", user_id=None, rejoin_key_hash=f"hash-{i}")
+            room.metadata.seat_player(f"gone-{i}", locale="en", rejoin_key_hash=f"hash-{i}")
             room.metadata.forget_player(f"gone-{i}", forget_identity=False)
         room_manager.rooms[room.room_id] = room
 

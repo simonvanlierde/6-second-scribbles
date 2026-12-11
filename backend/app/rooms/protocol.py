@@ -72,12 +72,11 @@ class ClientTargetPlayerEventModel(ClientEventModel):
 
 class JoinEvent(ClientPlayerEventModel):
     type: Literal["join"]
-    # Same bound as users.display_name, which a signed-in player joins with.
     name: str = Field(max_length=80)
     preferred_locale: LanguageCode | None = Field(default=None, alias="preferredLocale")
     preferred_color: str | None = Field(default=None, alias="preferredColor")
     # Client-held secret for this player_id. player_ids are public (every roster
-    # lists them), so only this key proves a guest reconnect is the same browser.
+    # lists them), so only this key proves a reconnect is the same browser.
     # Required: a seat made without one has no stored hash and anyone could take it over.
     rejoin_key: str = Field(alias="rejoinKey", min_length=1, max_length=128)
 

@@ -1,4 +1,4 @@
-"""A room saved before the metadata writers moved onto RoomMetadataState still loads and plays."""
+"""A room saved by an earlier release, with guest-account bindings, still loads and plays."""
 
 import json
 from typing import TYPE_CHECKING
@@ -20,10 +20,9 @@ if TYPE_CHECKING:
 
 HOST = "p1"
 GUEST = "p2"
-HOST_ACCOUNT = "user-1"
 
-# Saved with RoomState.model_dump_json() by the code before the change. Rooms
-# outlive deploys and rollbacks, so this exact JSON must keep loading.
+# Saved with RoomState.model_dump_json() by a release that still had guest accounts
+# (`player_user_ids`). Rooms outlive deploys and rollbacks, so this JSON must keep loading.
 SAVED_ROOM = """
 {
   "room_id": "FIXTURE",
@@ -129,16 +128,27 @@ SAVED_ROOM = """
 """
 
 
-def test_saved_room_round_trips_to_the_same_json() -> None:
-    """Loading and saving again gives back the same JSON, so a rollback can read it."""
+def test_saved_room_round_trips_without_account_bindings() -> None:
+    """Saving again drops only the account bindings, so the release before can still read it."""
     state = RoomState.model_validate_json(SAVED_ROOM)
-    assert json.loads(state.model_dump_json()) == json.loads(SAVED_ROOM)
+    expected = json.loads(SAVED_ROOM)
+    del expected["metadata"]["player_user_ids"]
+    assert json.loads(state.model_dump_json()) == expected
 
 
-def test_restored_room_knows_its_host_account() -> None:
-    """The host's account comes back from the identity bindings, with no new saved field."""
+async def test_restored_host_reclaims_with_its_rejoin_key(make_ws: Callable[..., TestWebSocket]) -> None:
+    """After a restart the saved host gets the role back by its rejoin key; its player_id alone is not enough."""
     room = GameRoom.from_state(RoomState.model_validate_json(SAVED_ROOM))
-    assert room.last_host_user_id == HOST_ACCOUNT
+    with pytest.raises(JoinRefusedError) as refused:
+        await player_lifecycle.add_player(room, HOST, "Mallory", as_websocket(make_ws()), rejoin_key="stolen-id")
+    assert refused.value.code == IDENTITY_CONFLICT
+
+    _player, restored_host = await player_lifecycle.add_player(
+        room, HOST, "Al", as_websocket(make_ws()), rejoin_key="key-p1"
+    )
+    assert restored_host
+    assert room.host_id == HOST
+    assert room.last_host_id == HOST
 
 
 async def test_saved_room_restores_and_plays(make_ws: Callable[..., TestWebSocket]) -> None:
@@ -148,7 +158,7 @@ async def test_saved_room_restores_and_plays(make_ws: Callable[..., TestWebSocke
     assert room.metadata.game_phase == GamePhase.LOBBY
     assert room.metadata.player_scores == {}
 
-    await player_lifecycle.add_player(room, HOST, "Al", as_websocket(make_ws()), user_id="user-1", rejoin_key="key-p1")
+    await player_lifecycle.add_player(room, HOST, "Al", as_websocket(make_ws()), rejoin_key="key-p1")
     with pytest.raises(JoinRefusedError) as refused:
         await player_lifecycle.add_player(room, GUEST, "Bo", as_websocket(make_ws()), rejoin_key="wrong")
     assert refused.value.code == IDENTITY_CONFLICT

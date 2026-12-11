@@ -53,31 +53,6 @@
         "title": "GamePhase",
         "type": "string"
       },
-      "GuestAuthRequest": {
-        "description": "Optional request body for guest session bootstrap.",
-        "properties": {
-          "displayName": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Displayname"
-          },
-          "preferredLocale": {
-            "default": "en",
-            "maxLength": 16,
-            "title": "Preferredlocale",
-            "type": "string"
-          }
-        },
-        "title": "GuestAuthRequest",
-        "type": "object"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -210,41 +185,6 @@
         "title": "StatsResponse",
         "type": "object"
       },
-      "UserResponse": {
-        "description": "Public user payload for the current authenticated session.",
-        "properties": {
-          "displayName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Displayname"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "isGuest": {
-            "title": "Isguest",
-            "type": "boolean"
-          },
-          "preferredLocale": {
-            "title": "Preferredlocale",
-            "type": "string"
-          },
-          "username": {
-            "title": "Username",
-            "type": "string"
-          }
-        },
-        "required": ["id", "username", "displayName", "preferredLocale", "isGuest"],
-        "title": "UserResponse",
-        "type": "object"
-      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -290,46 +230,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/api/auth/guest": {
-      "post": {
-        "description": "Create a guest user and authenticated session.",
-        "operationId": "create_guest_auth_session_api_auth_guest_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GuestAuthRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Guest Auth Session",
-        "tags": ["auth"]
-      }
-    },
     "/api/categories/locales": {
       "get": {
         "description": "Get supported locales with category coverage counts.",
@@ -400,54 +300,6 @@
         },
         "summary": "Health",
         "tags": ["system"]
-      }
-    },
-    "/api/me": {
-      "get": {
-        "description": "Return the current authenticated user.",
-        "operationId": "get_me_api_me_get",
-        "parameters": [
-          {
-            "in": "cookie",
-            "name": "scribbles_session",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Scribbles Session"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Me",
-        "tags": ["users"]
       }
     },
     "/api/rooms/": {

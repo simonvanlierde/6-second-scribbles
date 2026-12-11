@@ -39,13 +39,6 @@ class Settings(BaseSettings):
     # Cache configuration
     redis_host: str = "localhost"
     redis_port: int = 6379
-    auth_session_ttl_seconds: int = 60 * 60 * 24 * 30
-    session_cookie_name: str = "scribbles_session"
-    auth_guest_rate_limit: int = 20
-    auth_guest_rate_window_seconds: int = 60
-    # Guest sign-ups one IP (or IPv6 /64) may make per day. A visitor needs one per
-    # 30-day session; the cap keeps a few networks from filling Redis with sessions.
-    auth_guest_daily_limit: int = 30
     category_locale_availability_ttl_seconds: int = 120
     category_cache_ttl_seconds: int = 60 * 60 * 24
 

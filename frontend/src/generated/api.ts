@@ -50,14 +50,3 @@ export const RoomStatusResponseSchema = z
     players: z.union([z.number().int(), z.null()]).optional(),
   })
   .describe("Response for room status checks.");
-
-export const UserResponseSchema = z
-  .object({
-    displayName: z.union([z.string(), z.null()]),
-    id: z.string(),
-    isGuest: z.boolean(),
-    preferredLocale: z.string(),
-    username: z.string(),
-  })
-  .describe("Public user payload for the current authenticated session.");
-export type UserResponse = z.infer<typeof UserResponseSchema>;

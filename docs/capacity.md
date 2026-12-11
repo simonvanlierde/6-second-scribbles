@@ -88,18 +88,16 @@ peaked at 195 MiB. Every key the backend writes has a TTL, so `volatile-lru` can
 
 | Key | Size | TTL |
 | --- | ---: | --- |
-| Guest session | about 160 B | 30 days |
 | Saved room (8 players, mid-round) | about 4.6 KB | 5 minutes, rewritten on every change |
-| Rate-limit counter | under 100 B | its window: 1 minute or 1 day |
+| Rate-limit counter | under 100 B | its window: 1 minute |
 | Word-list caches | a few KB | 2 minutes to 1 day |
 
 Drawings stay in the backend's memory and never reach Redis. Even 500 saved rooms (the
-`max_total_rooms` cap) take under 3 MB, so guest sessions fill the cap: about 600,000
-of them. Guest sign-ups are limited to 20 a minute and 30 a day per IP address or IPv6 /64.
-When Redis is full, it evicts the least recently used keys first, which are idle sessions;
-their owners get a new guest account on the next visit. A live room is rewritten whenever
-it changes, so it stays recent, and its game runs in the backend's memory either way.
-Evicting it only means a deploy at that moment would not bring it back.
+`max_total_rooms` cap) take under 3 MB, so in normal use Redis stays far below the cap,
+which is a guard rather than a working limit. If Redis does fill up, it evicts the least
+recently used keys first. A live room is rewritten whenever it changes, so it stays
+recent, and its game runs in the backend's memory either way. Evicting it only means a
+deploy at that moment would not bring it back.
 
 ## Release comparison on 2026-11-10
 

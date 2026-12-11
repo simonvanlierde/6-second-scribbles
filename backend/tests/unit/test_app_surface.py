@@ -33,12 +33,11 @@ fastapi_app = main_module.application
 
 ROOM_STATUS_PATH = "/api/rooms/{room_id}/status"
 ROOM_STATUS_SCHEMA = "RoomStatusResponse"
-USER_RESPONSE_SCHEMA = "UserResponse"
 LOCALE_AVAILABILITY_SCHEMA = "LocaleAvailabilityItem"
 
 
 def test_startup_and_shutdown_open_no_database_session(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The app's startup prune of expired guests is stubbed, so a unit run never sends its DELETE."""
+    """Startup and shutdown need no database: a unit run never reaches Postgres."""
     session_maker = Mock()
     monkeypatch.setattr(database._state, "session_maker", session_maker)  # noqa: SLF001
 
@@ -55,8 +54,15 @@ def test_openapi_includes_contract_schemas() -> None:
 
     assert ROOM_STATUS_PATH in spec["paths"]
     assert ROOM_STATUS_SCHEMA in schemas
-    assert USER_RESPONSE_SCHEMA in schemas
     assert LOCALE_AVAILABILITY_SCHEMA in schemas
+
+
+@pytest.mark.parametrize(("method", "path"), [("get", "/api/me"), ("post", "/api/auth/guest")])
+def test_guest_account_endpoints_are_gone(method: str, path: str) -> None:
+    """There are no accounts: the old guest endpoints are neither served nor in the contract."""
+    with TestClient(fastapi_app) as client:
+        assert client.request(method, path).status_code == status.HTTP_404_NOT_FOUND
+    assert path not in fastapi_app.openapi()["paths"]
 
 
 async def test_room_status_for_existing_and_missing_room(async_client: AsyncClient) -> None:

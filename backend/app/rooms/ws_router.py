@@ -6,9 +6,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
-from app.auth.service import get_user_by_session
 from app.core.config import settings
-from app.core.database import get_session_maker
 from app.core.rate_limits import client_network, enforce_rate_limit, get_client_identifier
 from app.rooms.manager import ClientRoomLimitError, RoomCapacityError, room_manager
 from app.rooms.router import RoomCode
@@ -60,11 +58,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: RoomCode) -> None:
     session: RoomWebSocketSession | None = None
 
     try:
-        session_maker = get_session_maker()
-        session_id = websocket.cookies.get(settings.session_cookie_name)
-        async with session_maker() as db:
-            current_user = await get_user_by_session(db, session_id)
-        session = RoomWebSocketSession(room, websocket, current_user=current_user)
+        session = RoomWebSocketSession(room, websocket)
         await session.run()
     except WebSocketDisconnect:
         logger.info("[WebSocket] Client disconnected from room %s", room_id)

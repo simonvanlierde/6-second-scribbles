@@ -33,7 +33,7 @@
   "home.step4": "Tanto quem desenha quanto quem adivinha ganham pontos por acertos!",
   "home.step5": "Vence quem tiver mais pontos depois da última rodada.",
   "home.footerText": "Uma versão web multijogador de {original} da Gamely Games · Inspirado por {inspiration}",
-  "home.privacyNote": "Privacidade: uma conta de convidado guarda apenas o seu nome e idioma, e é apagada após o término da sessão de 30 dias. Os registros do servidor guardam um endereço de rede encurtado, não o seu IP completo, para evitar abusos, e os registros antigos são substituídos à medida que chegam novos.",
+  "home.privacyNote": "Privacidade: não há contas. O seu nome e idioma ficam neste navegador e só chegam ao servidor para o jogo em que você entra. Os registros do servidor guardam um endereço de rede encurtado, não o seu IP completo, para evitar abusos, e os registros antigos são substituídos à medida que chegam novos.",
   "home.tagline": "Desenhe. Adivinhe. Ria.",
   "home.roomCodeLabel": "Código da sala",
   "home.quickPlayHeading": "Só jogar.",

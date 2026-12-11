@@ -47,3 +47,27 @@ async def test_drop_redundant_indexes_downgrades_and_upgrades(alembic_config: Co
         await asyncio.to_thread(command.upgrade, alembic_config, "head")
 
     assert await _present_indexes() == set()
+
+
+BEFORE_DROP_USERS = "907e5f7a53ee"
+
+
+async def _users_table_rows() -> int | None:
+    """Row count of the users table, or None when it does not exist."""
+    async with database.get_session_maker()() as session:
+        if (await session.execute(text("SELECT to_regclass('public.users')"))).scalar() is None:
+            return None
+        return (await session.execute(text("SELECT count(*) FROM users"))).scalar_one()
+
+
+async def test_drop_users_downgrades_to_an_empty_table_and_upgrades(alembic_config: Config) -> None:
+    """Head has no users table; downgrading brings back the empty schema, and upgrading drops it again."""
+    assert await _users_table_rows() is None
+
+    await asyncio.to_thread(command.downgrade, alembic_config, BEFORE_DROP_USERS)
+    try:
+        assert await _users_table_rows() == 0
+    finally:
+        await asyncio.to_thread(command.upgrade, alembic_config, "head")
+
+    assert await _users_table_rows() is None

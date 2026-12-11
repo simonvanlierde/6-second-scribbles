@@ -33,7 +33,7 @@
   "home.step4": "Le dessinateur et le devineur gagnent tous les deux des points pour les bonnes réponses !",
   "home.step5": "Le joueur qui a le plus de points après la dernière manche gagne.",
   "home.footerText": "Une version Web multijoueur de {original} par Gamely Games · Inspiré par {inspiration}",
-  "home.privacyNote": "Confidentialité : un compte invité ne conserve que ton nom et ta langue, et il est supprimé après expiration de sa session de 30 jours. Les journaux du serveur gardent une adresse réseau raccourcie, pas ton IP complète, pour bloquer les abus, et les anciens journaux sont écrasés à mesure que de nouveaux arrivent.",
+  "home.privacyNote": "Confidentialité : il n’y a pas de comptes. Ton nom et ta langue restent dans ce navigateur et ne sont envoyés au serveur que pour la partie que tu rejoins. Les journaux du serveur gardent une adresse réseau raccourcie, pas ton IP complète, pour bloquer les abus, et les anciens journaux sont écrasés à mesure que de nouveaux arrivent.",
   "home.tagline": "Dessiner. Deviner. Rire.",
   "home.roomCodeLabel": "Code de salle",
   "home.quickPlayHeading": "Jouer maintenant.",

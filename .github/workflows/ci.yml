@@ -404,6 +404,7 @@ jobs:
           POSTGRES_PASSWORD=$(openssl rand -hex 16)
           POSTGRES_DB=scribbles_ci
           ALLOWED_ORIGINS=http://localhost
+          MAX_ROOMS_PER_CLIENT=100
           EOF
 
       - name: Build the prod images
@@ -427,20 +428,21 @@ jobs:
           curl -fsS -o /dev/null -D - "http://127.0.0.1$asset" | tr -d '\r' | grep -qix 'cache-control: public, max-age=31536000, immutable'
           curl -fsS -o /dev/null -D - http://127.0.0.1/ | tr -d '\r' | grep -qi '^content-security-policy: '
 
-      # The guest limit (20 a minute) must count the visitor Caddy saw: an
+      # The room-creation limit (10 a minute) must count the visitor Caddy saw: an
       # X-Forwarded-For a client sends is replaced, so rotating it buys no new
       # bucket, while Cf-Connecting-Ip (set by cloudflared in prod) picks a new one.
+      # Every request carries a Cf-Connecting-Ip so the load test below, which
+      # comes from the runner's own address, still has its bucket.
       - name: Client-IP chain
         run: |
-          guest() {
-            curl -sS -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1/api/auth/guest \
-              -H 'Content-Type: application/json' -d '{}' "$@"
+          create_room() {
+            curl -sS -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1/api/rooms/ "$@"
           }
-          for i in $(seq 20); do
-            test "$(guest -H "X-Forwarded-For: 198.51.100.$i")" = 200
+          for i in $(seq 10); do
+            test "$(create_room -H 'Cf-Connecting-Ip: 203.0.113.9' -H "X-Forwarded-For: 198.51.100.$i")" = 200
           done
-          test "$(guest -H 'X-Forwarded-For: 198.51.100.21')" = 429
-          test "$(guest -H 'Cf-Connecting-Ip: 203.0.113.9')" = 200
+          test "$(create_room -H 'Cf-Connecting-Ip: 203.0.113.9' -H 'X-Forwarded-For: 198.51.100.11')" = 429
+          test "$(create_room -H 'Cf-Connecting-Ip: 203.0.120.9')" = 200
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0

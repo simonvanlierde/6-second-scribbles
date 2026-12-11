@@ -4,7 +4,7 @@ Run this from the backend directory after setting up the database:
     uv run python -m scripts.seed_data              # seed a fresh DB; warn + abort if already seeded
     uv run python -m scripts.seed_data --append     # add only categories not already present
     uv run python -m scripts.seed_data --overwrite  # update system categories + prompts in place (IDs kept)
-    uv run python -m scripts.seed_data --clear       # delete ALL categories, prompts, and users
+    uv run python -m scripts.seed_data --clear       # delete ALL categories and prompts
 """
 
 from __future__ import annotations
@@ -31,7 +31,6 @@ from app.categories.models import (
 from app.core import redis
 from app.core.database import get_session_maker
 from app.core.logging import configure_logging
-from app.users.models import User
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -253,7 +252,6 @@ async def clear_database() -> None:
             logger.info("Clearing database")
             await session.execute(delete(Category))
             await session.execute(delete(Prompt))
-            await session.execute(delete(User))
             await session.commit()
             logger.info("Database cleared")
         except Exception:
@@ -277,7 +275,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     group.add_argument(
         "--clear",
         action="store_true",
-        help="Delete ALL categories, prompts, and users. Use with caution.",
+        help="Delete ALL categories and prompts. Use with caution.",
     )
     return parser.parse_args(argv)
 

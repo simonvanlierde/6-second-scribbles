@@ -33,7 +33,7 @@
   "home.step4": "Zowel de tekenaar als de rader verdienen punten voor juiste antwoorden!",
   "home.step5": "Wie na de laatste ronde de meeste punten heeft, wint.",
   "home.footerText": "Een multiplayer webversie van {original} van Gamely Games · Geïnspireerd door {inspiration}",
-  "home.privacyNote": "Privacy: een gastaccount bewaart alleen je naam en taal, en wordt na afloop van de sessie van 30 dagen verwijderd. Serverlogs bewaren een ingekort netwerkadres, niet je volledige IP-adres, om misbruik te stoppen, en oude logs worden overschreven zodra er nieuwe binnenkomen.",
+  "home.privacyNote": "Privacy: er zijn geen accounts. Je naam en taal blijven in deze browser en gaan alleen naar de server voor het spel waaraan je meedoet. Serverlogs bewaren een ingekort netwerkadres, niet je volledige IP-adres, om misbruik te stoppen, en oude logs worden overschreven zodra er nieuwe binnenkomen.",
   "home.tagline": "Tekenen. Raden. Lachen.",
   "home.roomCodeLabel": "Kamercode",
   "home.quickPlayHeading": "Gewoon spelen.",
