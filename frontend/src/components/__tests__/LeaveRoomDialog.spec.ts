@@ -59,6 +59,17 @@ describe("LeaveRoomDialog", () => {
     expect(getByTestId("hd-dialog-confirm").textContent).toContain(confirm);
     expect(getByTestId("hd-dialog-cancel").textContent).toContain(cancel);
   });
+  it("falls back to the plain leave copy when the round ends with the dialog open", async () => {
+    useGameStore().gamePhase = "drawing";
+    const { component, container, getByTestId } = render(LeaveRoomDialog);
+    component.request();
+    await tick();
+    useGameStore().gamePhase = "round_results";
+    await tick();
+    expect(container.textContent).toContain("Leave room?");
+    expect(getByTestId("hd-dialog-confirm").textContent).toContain("Leave");
+    expect(getByTestId("hd-dialog-cancel").textContent).toContain("Cancel");
+  });
   it("leaves at once when there is nothing to lose", () => {
     const { component } = render(LeaveRoomDialog);
     component.request();
