@@ -61,6 +61,19 @@ describe("DrawingRevealGrid", () => {
     expect(wrapper.container.querySelectorAll(".caption")).toHaveLength(1);
   });
 
+  it("still shows the guesses of a guesser who has left the room", () => {
+    useGameStore().onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: [{ playerId: "p1", category: "Kitchen", guesserId: "gone", guesses: [{ text: "pan", matched: false }] }],
+    });
+
+    const caption = render(DrawingRevealGrid).container.querySelector(".caption")!;
+
+    expect(caption.querySelector(".caption__by")).toBeNull();
+    expect(caption.querySelectorAll("li")).toHaveLength(1);
+  });
+
   it("renders one cell per drawing", () => {
     const wrapper = render(DrawingRevealGrid);
     expect(Array.from(wrapper.container.querySelectorAll(".reveal__cell"))).toHaveLength(2);

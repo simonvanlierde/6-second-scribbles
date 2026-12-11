@@ -14,8 +14,11 @@ let guesses = $derived(reveal?.guesses ?? []);
 {#if reveal?.category}
   <div class="caption">
     <p class="caption__category">{reveal.category}</p>
-    {#if guesses.length && guesserName}
-      <p class="caption__by">{t("roundResults.guessedBy", { name: guesserName })}</p>
+    {#if guesses.length}
+      <!-- A guesser who left the room has no name here; their guesses still show. -->
+      {#if guesserName}
+        <p class="caption__by">{t("roundResults.guessedBy", { name: guesserName })}</p>
+      {/if}
       <ul class="caption__guesses">
         {#each guesses as guess, index (index)}
           <li class={["caption__guess", guess.matched && "caption__guess--matched"]}>
