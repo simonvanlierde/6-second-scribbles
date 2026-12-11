@@ -32,7 +32,7 @@ function closingBrace(text: string, open: number): number {
 // What a translation must keep from the English message: every argument name at any depth, each
 // select's branch keys, and an `other` branch in each plural. A locale may add a plural where
 // English has none (Polish `phase.timeLow`), so the plural's own branch keys are not compared.
-// shortcut: ignores ICU apostrophe quoting; no message uses it yet.
+// NOTE: ignores ICU apostrophe quoting, which no message uses yet.
 function icuShape(message: string, shape = new Set<string>()): Set<string> {
   for (let i = message.indexOf("{"); i !== -1; i = message.indexOf("{", i + 1)) {
     const end = closingBrace(message, i);
