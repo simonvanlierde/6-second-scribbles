@@ -325,6 +325,9 @@ async def handle_reaction_send(session: RoomWebSocketSession, event: ReactionSen
     # Reactions go to a drawing, named by its player: drop ids that are not in the room.
     if session.player_id is None or event.drawing_id not in session.room.players:
         return
+    rounds.record_reaction(
+        session.room, sender_id=session.player_id, drawing_id=event.drawing_id, key=event.reaction_key
+    )
     await session.room.broadcast(
         ReactionReceivedServerEvent(
             drawingId=event.drawing_id,

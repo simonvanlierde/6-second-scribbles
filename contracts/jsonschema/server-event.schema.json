@@ -604,6 +604,30 @@
           ],
           "default": null
         },
+        "crowdFavorites": {
+          "items": {
+            "description": "A drawing that drew the most reactions over the whole game.",
+            "properties": {
+              "playerId": {
+                "title": "Playerid",
+                "type": "string"
+              },
+              "round": {
+                "title": "Round",
+                "type": "integer"
+              },
+              "reactions": {
+                "title": "Reactions",
+                "type": "integer"
+              }
+            },
+            "required": ["playerId", "reactions", "round"],
+            "title": "CrowdFavorite",
+            "type": "object"
+          },
+          "title": "Crowdfavorites",
+          "type": "array"
+        },
         "readyCount": {
           "default": 0,
           "title": "Readycount",
@@ -1421,6 +1445,30 @@
             }
           ],
           "default": null
+        },
+        "crowdFavorites": {
+          "items": {
+            "description": "A drawing that drew the most reactions over the whole game.",
+            "properties": {
+              "playerId": {
+                "title": "Playerid",
+                "type": "string"
+              },
+              "round": {
+                "title": "Round",
+                "type": "integer"
+              },
+              "reactions": {
+                "title": "Reactions",
+                "type": "integer"
+              }
+            },
+            "required": ["playerId", "reactions", "round"],
+            "title": "CrowdFavorite",
+            "type": "object"
+          },
+          "title": "Crowdfavorites",
+          "type": "array"
         }
       },
       "required": ["finalScores", "type", "winner"],

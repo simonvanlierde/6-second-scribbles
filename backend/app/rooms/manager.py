@@ -42,6 +42,7 @@ from app.rooms.protocol import (
     GameEndReason,
     PlayerCardPayload,
     PlayerSnapshot,
+    ReactionKey,
     RestartGameEvent,
     RoomStateEvent,
     RoundCompleteServerEvent,
@@ -144,6 +145,9 @@ class GameRoom:
         # Completed drawings for every scored round, for the end-of-game gallery.
         # In-memory only (like round_drawings); rehydrated to clients via room_state.
         self.drawing_history: list[GalleryDrawingPayload] = []
+        # Crowd-favorite tally: (round, drawer id) -> the (sender id, reaction key) pairs
+        # that counted. In-memory only, like drawing_history.
+        self.reaction_tally: dict[tuple[int, str], set[tuple[str, ReactionKey]]] = {}
         # The last round's results and reveal, for a reconnect during round results.
         # In-memory only: a restored room starts in the lobby.
         self.last_round_complete: RoundCompleteServerEvent | None = None
@@ -476,6 +480,9 @@ class GameRoom:
                 "card": card,
                 "roundComplete": (
                     self.last_round_complete if self.metadata.game_phase == GamePhase.ROUND_RESULTS else None
+                ),
+                "crowdFavorites": (
+                    rounds.crowd_favorites(self) if self.metadata.game_phase == GamePhase.FINAL_RESULTS else []
                 ),
                 "readyCount": len(self.metadata.ready_players),
                 "totalPlayers": len(self.players),

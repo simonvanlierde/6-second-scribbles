@@ -143,6 +143,13 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         z.null(),
       ])
       .default(null),
+    crowdFavorites: z
+      .array(
+        z
+          .object({ playerId: z.string(), round: z.number().int(), reactions: z.number().int() })
+          .describe("A drawing that drew the most reactions over the whole game."),
+      )
+      .optional(),
     readyCount: z.number().int().default(0),
     totalPlayers: z.number().int().default(0),
     padVisibility: z.boolean(),
@@ -298,6 +305,13 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
     finalScores: z.record(z.string(), z.number().int()),
     winner: z.string(),
     reason: z.union([z.literal("not_enough_players"), z.null()]).default(null),
+    crowdFavorites: z
+      .array(
+        z
+          .object({ playerId: z.string(), round: z.number().int(), reactions: z.number().int() })
+          .describe("A drawing that drew the most reactions over the whole game."),
+      )
+      .optional(),
   }),
   z.object({
     type: z.literal("reaction_received"),

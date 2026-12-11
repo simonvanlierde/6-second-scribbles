@@ -35,6 +35,7 @@ type StoreMock = {
   drawingHistory: GalleryDrawing[];
   totalGuessesMade: number;
   gameEndReason: "not_enough_players" | null;
+  crowdFavorites: Array<{ playerId: string; round: number; reactions: number }>;
   getFinalScores: ReturnType<typeof vi.fn>;
   onRestartGame: ReturnType<typeof vi.fn>;
   startGameEvent: ReturnType<typeof vi.fn>;
@@ -87,6 +88,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     drawingHistory: [],
     totalGuessesMade: 0,
     gameEndReason: null,
+    crowdFavorites: [],
     getFinalScores: vi.fn(() => finalScores),
     onRestartGame: vi.fn(),
     startGameEvent: vi.fn(() => START_GAME),
@@ -214,6 +216,50 @@ describe("ResultsView", () => {
     });
     const wrapper = render(ResultsView);
     expect(Array.from(wrapper.container.querySelectorAll(".gallery__cell"))).toHaveLength(1);
+  });
+
+  describe("crowd favorite", () => {
+    const drawing = (playerId: string, name: string, round: number) => ({
+      round,
+      playerId,
+      name,
+      color: "#fff",
+      drawing: `data:,${playerId}${round}`,
+    });
+    const drawingHistory = [drawing("p1", "Alice", 1), drawing("p2", "Bob", 1), drawing("p2", "Bob", 2)];
+    const favorite = () => render(ResultsView).container.querySelector(".crowd-favorite");
+
+    it("shows the drawing the server named, with its reaction count", () => {
+      storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], {
+        drawingHistory,
+        crowdFavorites: [{ playerId: "p2", round: 2, reactions: 1 }],
+      });
+      const section = favorite();
+      expect(section?.querySelector("h2")?.textContent?.trim()).toBe("Crowd favourite");
+      expect(section?.querySelector(".thumb__img")?.getAttribute("src")).toBe("data:,p22");
+      expect(section?.textContent).toContain("1 reaction · R2");
+    });
+
+    it("shows every tied drawing", () => {
+      storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], {
+        drawingHistory,
+        crowdFavorites: [
+          { playerId: "p1", round: 1, reactions: 3 },
+          { playerId: "p2", round: 2, reactions: 3 },
+        ],
+      });
+      const section = favorite();
+      expect(section?.querySelector("h2")?.textContent?.trim()).toBe("Crowd favourites");
+      expect(Array.from(section?.querySelectorAll(".thumb__img") ?? [], (img) => img.getAttribute("src"))).toEqual([
+        "data:,p11",
+        "data:,p22",
+      ]);
+    });
+
+    it("is absent when nobody reacted", () => {
+      storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], { drawingHistory });
+      expect(favorite()).toBeNull();
+    });
   });
 
   it("plays the winner stinger once on mount", () => {

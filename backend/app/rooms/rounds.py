@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from app.categories import service as category_service
 from app.core.types import GamePhase
 from app.rooms.protocol import (
+    CrowdFavorite,
     DrawingReveal,
     GameCompleteServerEvent,
     ReadyStatusEvent,
@@ -30,7 +31,7 @@ if TYPE_CHECKING:
 
     from app.core.types import Difficulty
     from app.rooms.manager import GameRoom
-    from app.rooms.protocol import GameEndReason
+    from app.rooms.protocol import GameEndReason, ReactionKey
 
 logger = logging.getLogger(__name__)
 
@@ -145,6 +146,7 @@ def reset_game(room: GameRoom) -> None:
     room.metadata.reset_game(room.players)
     room.round_drawings.clear()
     room.drawing_history.clear()
+    room.reaction_tally.clear()
     room.clear_lobby_strokes()
 
 
@@ -418,4 +420,36 @@ def game_complete_event(room: GameRoom, *, reason: GameEndReason | None = None) 
         finalScores=dict(room.metadata.player_scores),
         winner=winner_id,
         reason=reason,
+        crowdFavorites=crowd_favorites(room),
     )
+
+
+def record_reaction(room: GameRoom, *, sender_id: str, drawing_id: str, key: ReactionKey) -> None:
+    """Count a reaction towards the crowd-favorite award.
+
+    Only reactions on the round-results wall count, to a drawing made this round,
+    from someone other than its drawer, and once per sender per key: tapping the
+    same reaction again or reconnecting adds nothing.
+    """
+    if (
+        room.metadata.game_phase != GamePhase.ROUND_RESULTS
+        or sender_id == drawing_id
+        or drawing_id not in room.round_drawings
+    ):
+        return
+    room.reaction_tally.setdefault((room.metadata.current_round, drawing_id), set()).add((sender_id, key))
+
+
+def crowd_favorites(room: GameRoom) -> list[CrowdFavorite]:
+    """Every drawing tied for the most counted reactions, in round then seat order; none if nobody reacted."""
+    top = max((len(senders) for senders in room.reaction_tally.values()), default=0)
+    if top == 0:
+        return []
+    seats = room.metadata.player_seats
+    return [
+        CrowdFavorite(playerId=player_id, round=round_number, reactions=top)
+        for (round_number, player_id), senders in sorted(
+            room.reaction_tally.items(), key=lambda item: (item[0][0], seats.get(item[0][1], len(seats)))
+        )
+        if len(senders) == top
+    ]
