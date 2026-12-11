@@ -36,6 +36,8 @@ class GuessTarget:
 _KATAKANA_TO_HIRAGANA = {cp: cp - 0x60 for cp in (*range(0x30A1, 0x30F7), 0x30FD, 0x30FE)}
 
 
+# Scoring normalizes each guess once per target and alias, and each label once per guess.
+@functools.lru_cache(maxsize=4096)
 def normalize_text(text: str) -> str:
     """Normalize text for comparison: casefold, strip, remove accents, fold width and kana.
 
