@@ -3,6 +3,7 @@ import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdIconButton from "@/components/ui/HdIconButton.svelte";
 import HdTimer from "@/components/ui/HdTimer.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
+import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
 import { useSound } from "@/composables/useSound.svelte";
 import { t } from "@/i18n";
 import { useGameStore } from "@/stores/game.svelte";
@@ -22,6 +23,7 @@ let {
 
 const store = useGameStore();
 const sound = useSound();
+const settings = useSettingsPanel();
 
 let score = $derived.by(() => store.localPlayer?.score ?? 0);
 let initial = $derived.by(() => getAvatarInitial(store.localPlayerName || "?"));
@@ -49,6 +51,7 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
       </svg>
     </HdIconButton>
     <HdIconButton
+      class="game-header__mute"
       label={sound.enabled ? t("common.soundMute") : t("common.soundUnmute")}
       aria-pressed={sound.enabled}
       onclick={() => {
@@ -103,6 +106,9 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
     <div class="game-header__meta">
       <span class="game-header__round">
         {t("common.roundProgress", { current: store.currentRound, total: store.maxRounds })}
+      </span>
+      <span class="game-header__score">
+        {t("common.pointsShort", { count: score })}
         {#if store.readyCount > 0}
           <span class="game-header__ready">
             · {store.readyCount}/{store.totalPlayers}
@@ -119,12 +125,28 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </span>
-        {/if}</span
-      >
-      <span class="game-header__score">{t("common.pointsShort", { count: score })}</span>
+        {/if}
+      </span>
     </div>
     <HdAvatar class="game-header__avatar" {initial} color={avatarColor} size="sm"></HdAvatar>
   {/if}
+  <!-- In the header's flow rather than App's fixed gear, so it centres on the header at any height. -->
+  <HdIconButton label={t("settings.title")} onclick={() => settings.open()}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+      />
+    </svg>
+  </HdIconButton>
 </header>
 
 <style>
@@ -136,10 +158,11 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
   background: var(--color-ink);
   color: var(--color-paper);
   border-bottom: 2.5px solid var(--color-ink);
-  padding: var(--space-2) var(--space-4);
-  /* Reserve space at the right for the global settings gear: the app fixes it
-   * 44px wide at max(20px, safe-area) from the right edge. */
-  padding-right: calc(max(20px, env(safe-area-inset-right)) + 44px + var(--space-2));
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) var(--space-4);
+}
+/* The header carries its own settings button. */
+:global(#app:has(.game-header) .app-settings-btn) {
+  display: none;
 }
 .game-header__cluster {
   display: flex;
@@ -180,7 +203,6 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
 }
 .game-header__ready {
   font-weight: 400;
-  opacity: 0.65;
 }
 .game-header__check {
   display: inline-block;
@@ -189,8 +211,7 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
   vertical-align: -1px;
 }
 .game-header__score {
-  font-size: var(--text-label-sm);
-  opacity: 0.75;
+  font-size: var(--text-label-md);
   white-space: nowrap;
 }
 :global(span.hd-avatar.game-header__avatar) {
@@ -204,6 +225,16 @@ let avatarColor = $derived.by(() => store.localAvatarColor);
   }
   :global(span.hd-avatar.game-header__avatar) {
     display: none;
+  }
+}
+/* "Round 1 / 3" fits beside the timer only without the mute button, which Settings also has. */
+@media (max-width: 360px) {
+  :global(.game-header__mute) {
+    display: none;
+  }
+  .game-header__round {
+    white-space: normal;
+    text-align: end;
   }
 }
 </style>

@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import GameHeader from "@/components/game/GameHeader.svelte";
+import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
 import { useGameStore } from "@/stores/game.svelte";
 
 describe("GameHeader", () => {
@@ -28,5 +29,29 @@ describe("GameHeader", () => {
     await fireEvent.click(wrapper.container.querySelector('button[aria-label="Leave"]')!);
 
     expect(onleave).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["game", "final"] as const)("opens Settings from its own button in the %s header", async (variant) => {
+    const settings = useSettingsPanel();
+    settings.close();
+    const wrapper = render(GameHeader, { props: { variant, title: "Game over" } });
+
+    await fireEvent.click(wrapper.getByRole("button", { name: "Settings" }));
+
+    expect(settings.isOpen).toBe(true);
+    settings.close();
+  });
+
+  it("shows who is ready beside the score, not beside the round", () => {
+    const store = useGameStore();
+    store.currentRound = 1;
+    store.maxRounds = 3;
+    store.readyCount = 1;
+    store.totalPlayers = 2;
+
+    const wrapper = render(GameHeader, { props: { timeLeft: 5 } });
+
+    expect(wrapper.container.querySelector(".game-header__round")?.textContent?.trim()).toBe("Round 1 / 3");
+    expect(wrapper.container.querySelector(".game-header__score")?.textContent).toMatch(/0 pts\s*·\s*1\/2/);
   });
 });

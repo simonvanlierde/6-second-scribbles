@@ -281,6 +281,29 @@ test("a touch stroke on a short phone draws without scrolling and reaches the gu
   expect(await inkOnPaper(drawing)).toBeGreaterThan(0);
 });
 
+/** Fails when the round label runs under the timer pill. */
+async function expectRoundClearOfTimer(page: Page) {
+  const [round, timer] = await Promise.all([
+    page.locator(".game-header__round").boundingBox(),
+    page.locator(".game-header__timer").boundingBox(),
+  ]);
+  if (!round || !timer) throw new Error("Expected the round label and the timer");
+  const overlapX = Math.min(round.x + round.width, timer.x + timer.width) - Math.max(round.x, timer.x);
+  const overlapY = Math.min(round.y + round.height, timer.y + timer.height) - Math.max(round.y, timer.y);
+  expect(Math.min(overlapX, overlapY), "round label and timer intersect").toBeLessThanOrEqual(0);
+}
+
+for (const locale of ["en", "de"] as const) {
+  test(`320x568 ${locale}: the round label clears the timer while drawing and guessing`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { host, guest } = await startDrawing(browser, SMALLEST, { locale });
+    await expectRoundClearOfTimer(host);
+    for (const page of [host, guest]) await page.locator(".drawing-phase__finish-mobile").click();
+    await expect(host.locator("img.drawing-frame__img")).toBeVisible({ timeout: 15_000 });
+    await expectRoundClearOfTimer(host);
+  });
+}
+
 test("resizing keeps the strokes", async ({ browser }) => {
   test.setTimeout(60_000);
   const { host } = await startDrawing(browser, PHONE);
