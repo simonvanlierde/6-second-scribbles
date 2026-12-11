@@ -243,6 +243,7 @@ $effect(() => {
                 applyPreset(preset);
               }}
             >
+            {#if activePreset === preset.id}<span aria-hidden="true">✓</span>{/if}
             {t(PRESET_LABELS[preset.id])}
           </label>
         {/each}
@@ -439,9 +440,6 @@ $effect(() => {
   font-weight: 700;
   background: var(--color-highlighter-yellow);
   color: var(--color-ink-fixed);
-}
-.preset--active::before {
-  content: "✓" / "";
 }
 .preset:focus-within {
   outline: 3px solid var(--color-ring);

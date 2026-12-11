@@ -172,6 +172,8 @@ describe("GameSettingsPanel", () => {
     const classic = wrapper.getByRole("radio", { name: "Classic" }) as HTMLInputElement;
     const relaxed = wrapper.getByRole("radio", { name: "Relaxed" }) as HTMLInputElement;
     expect(classic.checked).toBe(true);
+    // Selection shows by a check mark too, not by colour alone.
+    expect(classic.closest("label")?.textContent).toContain("✓");
 
     await fireEvent.click(relaxed);
     vi.advanceTimersByTime(300);
