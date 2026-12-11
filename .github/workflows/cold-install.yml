@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Debian with git, curl and a C compiler, like a new contributor's machine. Pinned
-    # to a digest, so a moved tag can't swap the image. Renovate bumps it; Dependabot
-    # doesn't read workflow images, so with Dependabot it moves on `copier update`.
+    # to a digest, so a moved tag can't swap the image. Dependabot doesn't read workflow
+    # images and nothing else bumps this one: refresh the digest by hand.
     container: buildpack-deps:trixie@sha256:8db3a3d1e68e0a88ed31c2256d0c0e3b127f80685e6b1f3a9bb31e22638b5e7b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -5,14 +5,9 @@ runs:
   steps:
     - name: Setup uv
       uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-
-    - name: Cache uv
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.cache/uv
-        key: ${{ runner.os }}-uv-${{ hashFiles('backend/pyproject.toml') }}
-        restore-keys: |
-          ${{ runner.os }}-uv-
+        enable-cache: true
+        cache-dependency-glob: backend/uv.lock
 
     - name: Install backend deps
       shell: bash
@@ -20,11 +15,19 @@ runs:
       run: uv sync --all-groups
 
     - name: Run backend ruff lint
+      if: ${{ inputs.lint == 'true' }}
       shell: bash
       working-directory: backend
       run: uv run ruff check .
 
+    - name: Check backend formatting
+      if: ${{ inputs.lint == 'true' }}
+      shell: bash
+      working-directory: backend
+      run: uv run ruff format --check .
+
     - name: Run backend type-check
+      if: ${{ inputs.lint == 'true' }}
       shell: bash
       working-directory: backend
       run: uv run ty check .
@@ -35,14 +38,18 @@ runs:
       working-directory: backend
       run: uv run pytest tests/unit -x --tb=short --cov --cov-report=xml --cov-fail-under=0
 
-    - name: Run backend full tests
-      if: ${{ inputs.run-tests-mode == 'all' }}
+    - name: Run backend integration tests
+      if: ${{ inputs.run-tests-mode == 'integration' }}
       shell: bash
       working-directory: backend
-      run: uv run pytest tests -x --tb=short --cov --cov-report=xml --cov-fail-under=0
+      run: uv run pytest tests/integration -x --tb=short --cov --cov-report=xml --cov-fail-under=0
 
 inputs:
   run-tests-mode:
-    description: 'none | unit | all'
+    description: 'none | unit | integration'
     required: false
     default: 'none'
+  lint:
+    description: 'Run ruff check, ruff format --check and ty (true | false)'
+    required: false
+    default: 'true'

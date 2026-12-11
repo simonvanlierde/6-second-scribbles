@@ -26,6 +26,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Disabled buttons look flat and dashed instead of faded, so their labels stay readable. The host's Kick player button is now a quieter red outline.
 - The red, green and orange pens use colour-blind-safe shades, so players with red-green or blue-yellow colour blindness can tell every pen apart. The white pen stays.
 - For contributors: each checkout gets its own dev Compose project (`6ss-dev-<folder>`, was `6ss-dev`), and `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` and `FRONTEND_PORT` move the dev ports, so two worktrees can run `just dev` or `just test-e2e` at once. `just test-e2e` no longer tears down the dev stack and no longer reuses a server it finds on the port unless `PW_REUSE=1`. Remove the old stack with `docker compose -p 6ss-dev down -v`. See [DEVELOPMENT.md](DEVELOPMENT.md#parallel-checkouts).
+- For contributors: CI now fails on unformatted backend code (`ruff format --check`), runs the frontend jobs when the root lockfile, `pnpm-workspace.yaml`, `patches/`, `package.json` or `biome.jsonc` change, and runs CodSpeed only on pull requests that touch the backend. The integration job runs only `tests/integration`. Trivy (now 0.77.0) and betterleaks (now v1.10.1, as in the hook) come from `ci/images.Dockerfile`, which Dependabot bumps.
 
 ### Fixed
 
