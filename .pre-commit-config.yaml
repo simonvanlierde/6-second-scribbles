@@ -153,6 +153,7 @@ repos:
             contracts/.*
             |backend/app/.*
             |backend/scripts/generate_contracts\.py
+            |backend/scripts/check_protocol_compat\.py
             |frontend/scripts/generate-contracts\.mjs
             |scripts/check-contracts\.mjs
             |(frontend/)?package\.json

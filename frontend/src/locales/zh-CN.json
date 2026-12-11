@@ -5,6 +5,8 @@
   "common.connecting": "连接中…",
   "common.reconnecting": "重新连接中…",
   "common.connectionLost": "连接已断开",
+  "common.updateReady": "新版本已就绪",
+  "common.reload": "重新加载",
   "common.retry": "重试",
   "common.color": "颜色",
   "common.host": "房主",

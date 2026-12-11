@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from app.core.logging import configure_logging
 from app.main import application
-from app.rooms.protocol import CLIENT_EVENT_ADAPTER, SERVER_EVENT_ADAPTER
+from app.rooms.protocol import CLIENT_EVENT_ADAPTER, PROTOCOL_VERSION, SERVER_EVENT_ADAPTER
 
 if TYPE_CHECKING:
     from pydantic import TypeAdapter
@@ -41,6 +41,8 @@ ONE_OF_KEY = "oneOf"
 ANY_OF_KEY = "anyOf"
 DISCRIMINATOR_KEY = "discriminator"
 DEFS_PREFIX = "#/$defs/"
+# The frontend bundles this as PROTOCOL_VERSION; check_protocol_compat reads it at the origin/main merge base.
+PROTOCOL_VERSION_KEY = "x-protocol-version"
 type JsonValue = Any
 type JsonObject = dict[str, Any]
 
@@ -138,7 +140,10 @@ def main() -> None:
     out_dir = CONTRACTS_ROOT / "jsonschema"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    server_schema = generate_schema(SERVER_EVENT_ADAPTER, mode="serialization", allow_unknown_fields=True)
+    server_schema = {
+        PROTOCOL_VERSION_KEY: PROTOCOL_VERSION,
+        **generate_schema(SERVER_EVENT_ADAPTER, mode="serialization", allow_unknown_fields=True),
+    }
     client_schema = generate_schema(CLIENT_EVENT_ADAPTER, mode="validation")
 
     write_schema(server_schema, out_dir / "server-event.schema.json")

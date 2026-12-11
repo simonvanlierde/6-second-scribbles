@@ -5,6 +5,8 @@
   "common.connecting": "In connessione…",
   "common.reconnecting": "Riconnessione in corso…",
   "common.connectionLost": "Connessione persa",
+  "common.updateReady": "È pronta una nuova versione",
+  "common.reload": "Ricarica",
   "common.retry": "Riprova",
   "common.color": "Colore",
   "common.host": "Host",

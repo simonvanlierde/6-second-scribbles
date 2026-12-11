@@ -66,6 +66,7 @@ jobs:
               - 'contracts/**'
               - 'backend/app/**'
               - 'backend/scripts/generate_contracts.py'
+              - 'backend/scripts/check_protocol_compat.py'
               - 'frontend/scripts/generate-contracts.mjs'
               - 'scripts/check-contracts.mjs'
               - 'package.json'
@@ -315,6 +316,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # The protocol check compares the server schema with origin/main.
+          fetch-depth: 0
 
       - name: Setup Node + pnpm
         uses: ./.github/actions/setup-node-pnpm

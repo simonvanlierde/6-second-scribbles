@@ -1,7 +1,13 @@
 import { handleServerEvent } from "@/composables/connection/handlers";
 import { useNotifications } from "@/composables/notifications.svelte";
 import { BACKEND_HOST, UI_TIMINGS } from "@/config/gameConfig";
-import { type ClientEvent, ClientEventSchema, type ServerEvent, ServerEventSchema } from "@/generated/protocol";
+import {
+  type ClientEvent,
+  ClientEventSchema,
+  PROTOCOL_VERSION,
+  type ServerEvent,
+  ServerEventSchema,
+} from "@/generated/protocol";
 import { useRouter } from "@/router";
 import { createLogger } from "@/shared/logger";
 import { getRejoinKey } from "@/shared/playerIdentity";
@@ -23,6 +29,8 @@ let intentionalClose = false;
 // True once the retry budget is spent: the UI offers a manual retry, and the
 // browser coming back online or the tab becoming visible tries again.
 let connectionLost = $state(false);
+// The server speaks a newer protocol than this bundle: the UI offers a reload, never forces one.
+let updateAvailable = $state(false);
 let listening = false;
 let reconnectTimer: number | null = null;
 let reconnectAttempts = 0;
@@ -111,7 +119,10 @@ export function useGameConnection() {
     socket.onmessage = (event: MessageEvent) => {
       if (ws !== socket) return; // ignore messages queued on a superseded socket
       try {
-        const result = ServerEventSchema.safeParse(JSON.parse(event.data));
+        const raw = JSON.parse(event.data);
+        // Read before the schema: a breaking deploy can make this very message fail to parse.
+        if (raw?.type === "room_state" && raw.protocolVersion > PROTOCOL_VERSION) updateAvailable = true;
+        const result = ServerEventSchema.safeParse(raw);
         if (!result.success) {
           log.error("Invalid message from server:", result.error.issues, "Raw:", event.data);
           return;
@@ -235,6 +246,9 @@ export function useGameConnection() {
     },
     get connectionLost() {
       return connectionLost;
+    },
+    get updateAvailable() {
+      return updateAvailable;
     },
     retry,
     connect,

@@ -24,6 +24,10 @@ if TYPE_CHECKING:
 type Payload = dict[str, object]
 type WebSocketMessage = BaseModel | Payload
 JOIN_EVENT_TYPE = "join"
+# Sent in room_state and baked into the frontend bundle through the contracts. Bump it when a
+# server-event change breaks a page loaded before the deploy (contracts/README.md lists what does):
+# such a page then offers a reload. `just check-contracts` fails if the schema breaks without a bump.
+PROTOCOL_VERSION = 1
 
 # Client-chosen ids are echoed into every roster and relay, so bound them; "" would
 # pass for "not joined" in truthiness checks.
@@ -391,6 +395,7 @@ class RoomStateEvent(ServerEventModel):
     pad_visibility: bool = Field(alias="padVisibility")
     is_private: bool = Field(alias="isPrivate")
     default_locale: LanguageCode = Field(alias="defaultLocale")
+    protocol_version: int = Field(alias="protocolVersion")
 
 
 class PlayerJoinedEvent(ServerPlayerEventModel):

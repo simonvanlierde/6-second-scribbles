@@ -109,6 +109,13 @@ onMount(() => {
         <button type="button" class="reconnect-banner__retry" onclick={() => connection.retry()}>{t("common.retry")}</button>
       </div>
     {/if}
+    <!-- A deploy changed the protocol under this page. Reload only on tap: never mid-drawing. -->
+    {#if connection.updateAvailable && connection.connectionStatus === "connected"}
+      <div class="reconnect-banner" role="status">
+        {t("common.updateReady")}
+        <button type="button" class="reconnect-banner__retry" onclick={() => location.reload()}>{t("common.reload")}</button>
+      </div>
+    {/if}
     <HdToast />
     <div class="sr-only" role="status" aria-atomic="true">{announcer.message}</div>
     <SettingsPanel bind:open={() => settings.isOpen, (value) => { settings.isOpen = value; }} />
@@ -165,6 +172,16 @@ onMount(() => {
   border-radius: var(--r-pill);
   padding: 2px 12px;
   cursor: pointer;
+  position: relative;
+  min-width: 44px;
+}
+/* A 44px tap target without making the pill taller. */
+:global(.reconnect-banner__retry::after) {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
 }
 :global(.reconnect-banner__spinner) {
   width: 14px;

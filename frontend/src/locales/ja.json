@@ -5,6 +5,8 @@
   "common.connecting": "接続中…",
   "common.reconnecting": "再接続中…",
   "common.connectionLost": "接続が切れました",
+  "common.updateReady": "新しいバージョンがあります",
+  "common.reload": "再読み込み",
   "common.retry": "再試行",
   "common.color": "色",
   "common.host": "ホスト",

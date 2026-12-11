@@ -35,6 +35,7 @@ from app.core.types import (
 from app.rooms import kick_vote, player_lifecycle, rounds
 from app.rooms.player_lifecycle import PlayerInfo
 from app.rooms.protocol import (
+    PROTOCOL_VERSION,
     DrawpadClearEvent,
     DrawStrokeBatchServerEvent,
     DrawStrokePayload,
@@ -469,6 +470,7 @@ class GameRoom:
                 "drawingTimeLimit": self.metadata.drawing_time_limit,
                 "guessingTimeLimit": self.metadata.guessing_time_limit,
                 "serverTime": int(time.time() * 1000),
+                "protocolVersion": PROTOCOL_VERSION,
                 "guessTargets": self.metadata.guess_targets,
                 "drawings": self.round_drawings,
                 "drawingHistory": self.drawing_history,
