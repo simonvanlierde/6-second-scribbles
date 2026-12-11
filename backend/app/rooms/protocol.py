@@ -554,6 +554,8 @@ class RoundHighlight(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     player_id: str = Field(alias="playerId")
+    # The same colour the end-of-game gallery gives this player, also once they left.
+    color: str
     # Non-localized data fragment (e.g. ratio "5/6" or the offending guess text);
     # the display label is supplied by i18n on the client.
     detail: str = ""

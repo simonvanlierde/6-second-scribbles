@@ -51,7 +51,7 @@ function seedRoundResults() {
     ],
     scores: { p1: 8, p2: 12, p3: 4 },
     highlights: {
-      bestGuesser: { playerId: "p2", detail: "3/5" },
+      bestGuesser: { playerId: "p2", color: "var(--avatar-2)", detail: "3/5" },
       speedDemon: null,
       wildestMiss: null,
     },

@@ -100,13 +100,22 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
             .union([
               z.object({
                 bestGuesser: z
-                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .union([
+                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.null(),
+                  ])
                   .default(null),
                 speedDemon: z
-                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .union([
+                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.null(),
+                  ])
                   .default(null),
                 wildestMiss: z
-                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .union([
+                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.null(),
+                  ])
                   .default(null),
               }),
               z.null(),
@@ -274,13 +283,13 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
       .union([
         z.object({
           bestGuesser: z
-            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
             .default(null),
           speedDemon: z
-            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
             .default(null),
           wildestMiss: z
-            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
             .default(null),
         }),
         z.null(),

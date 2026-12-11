@@ -47,6 +47,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - For contributors: `just check-contracts` now also checks client events against `origin/main`. A change the new server would reject from a page still open on the old bundle (a newly required field, a removed event type, a tightened bound, a narrowed type or a changed pattern) fails the check until `PROTOCOL_VERSION` is bumped. See [contracts/README.md](contracts/README.md).
 - For contributors: `just check-contracts` no longer asks for a `PROTOCOL_VERSION` bump when a server-event field stops being nullable or loses a union branch (`X | None` to `X`): a page open on the old bundle accepts the narrower field. The same change in a client event still needs a bump.
 - For contributors: every player in `room_state`, `player_joined` and the gallery now always carries `color`, and the frontend no longer computes its own fallback colour. `PROTOCOL_VERSION` is 2, so a page open across this update offers a reload.
+- For contributors: every player in `room_state`, `player_joined`, the gallery and the round highlights now always carries `color`, and the frontend shows that colour instead of working one out from the player ID. It keeps a placeholder colour only until the server has sent one. `PROTOCOL_VERSION` is 2, so a page open across this update offers a reload.
 
 ### Removed
 

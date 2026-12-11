@@ -430,13 +430,17 @@
                                   "title": "Playerid",
                                   "type": "string"
                                 },
+                                "color": {
+                                  "title": "Color",
+                                  "type": "string"
+                                },
                                 "detail": {
                                   "default": "",
                                   "title": "Detail",
                                   "type": "string"
                                 }
                               },
-                              "required": ["playerId"],
+                              "required": ["color", "playerId"],
                               "title": "RoundHighlight",
                               "type": "object"
                             },
@@ -454,13 +458,17 @@
                                   "title": "Playerid",
                                   "type": "string"
                                 },
+                                "color": {
+                                  "title": "Color",
+                                  "type": "string"
+                                },
                                 "detail": {
                                   "default": "",
                                   "title": "Detail",
                                   "type": "string"
                                 }
                               },
-                              "required": ["playerId"],
+                              "required": ["color", "playerId"],
                               "title": "RoundHighlight",
                               "type": "object"
                             },
@@ -478,13 +486,17 @@
                                   "title": "Playerid",
                                   "type": "string"
                                 },
+                                "color": {
+                                  "title": "Color",
+                                  "type": "string"
+                                },
                                 "detail": {
                                   "default": "",
                                   "title": "Detail",
                                   "type": "string"
                                 }
                               },
-                              "required": ["playerId"],
+                              "required": ["color", "playerId"],
                               "title": "RoundHighlight",
                               "type": "object"
                             },
@@ -1279,13 +1291,17 @@
                           "title": "Playerid",
                           "type": "string"
                         },
+                        "color": {
+                          "title": "Color",
+                          "type": "string"
+                        },
                         "detail": {
                           "default": "",
                           "title": "Detail",
                           "type": "string"
                         }
                       },
-                      "required": ["playerId"],
+                      "required": ["color", "playerId"],
                       "title": "RoundHighlight",
                       "type": "object"
                     },
@@ -1303,13 +1319,17 @@
                           "title": "Playerid",
                           "type": "string"
                         },
+                        "color": {
+                          "title": "Color",
+                          "type": "string"
+                        },
                         "detail": {
                           "default": "",
                           "title": "Detail",
                           "type": "string"
                         }
                       },
-                      "required": ["playerId"],
+                      "required": ["color", "playerId"],
                       "title": "RoundHighlight",
                       "type": "object"
                     },
@@ -1327,13 +1347,17 @@
                           "title": "Playerid",
                           "type": "string"
                         },
+                        "color": {
+                          "title": "Color",
+                          "type": "string"
+                        },
                         "detail": {
                           "default": "",
                           "title": "Detail",
                           "type": "string"
                         }
                       },
-                      "required": ["playerId"],
+                      "required": ["color", "playerId"],
                       "title": "RoundHighlight",
                       "type": "object"
                     },

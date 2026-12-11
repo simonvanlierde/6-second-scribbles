@@ -12,6 +12,10 @@ P2 = "p2"
 P3 = "p3"
 
 
+def _color(player_id: str) -> str:
+    return f"color-{player_id}"
+
+
 def _result(player_id: str, correct: int, total: int) -> RoundResultItem:
     """Build a round result item for one guesser."""
     return RoundResultItem(
@@ -35,25 +39,26 @@ def _submission(player_id: str, guesses: list[str], submitted_at: int) -> GuessS
 
 def test_no_submissions_returns_none() -> None:
     """A round with no submissions has no highlights."""
-    assert compute_highlights([], [], []) is None
+    assert compute_highlights([], [], [], _color) is None
 
 
 def test_best_guesser_picks_highest_ratio() -> None:
     """The best guesser is the player with the highest correct/total ratio."""
     results = [_result(P1, 1, 4), _result(P2, 3, 4)]
-    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [])
+    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [], _color)
     assert highlights is not None
     expected_detail = "3/4"
     best = highlights.best_guesser
     assert best is not None
     assert best.player_id == P2
+    assert best.color == _color(P2)
     assert best.detail == expected_detail
 
 
 def test_best_guesser_tie_breaks_on_correct_count() -> None:
     """When ratios tie, the player with more correct guesses wins."""
     results = [_result(P1, 1, 2), _result(P2, 2, 4)]  # both 0.5
-    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [])
+    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [], _color)
     assert highlights is not None
     expected_detail = "2/4"
     best = highlights.best_guesser
@@ -65,7 +70,7 @@ def test_best_guesser_tie_breaks_on_correct_count() -> None:
 def test_best_guesser_requires_at_least_one_correct() -> None:
     """A player who got nothing right is never the best guesser."""
     results = [_result(P1, 0, 4)]
-    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [])
+    highlights = compute_highlights(results, [_submission(P1, ["a"], 1)], [], _color)
     assert highlights is not None  # speed demon still present
     assert highlights.best_guesser is None
 
@@ -77,7 +82,7 @@ def test_speed_demon_is_earliest_non_empty_submission() -> None:
         _submission(P2, ["b"], 100),
         _submission(P3, [], 50),  # empty guesses are ignored
     ]
-    highlights = compute_highlights([], submissions, [])
+    highlights = compute_highlights([], submissions, [], _color)
     assert highlights is not None
     assert highlights.speed_demon is not None
     assert highlights.speed_demon.player_id == P2
@@ -86,14 +91,14 @@ def test_speed_demon_is_earliest_non_empty_submission() -> None:
 def test_speed_demon_ignores_blank_guesses_and_zero_timestamp() -> None:
     """Blank guesses and unset timestamps cannot win speed demon."""
     submissions = [_submission(P1, ["   "], 100), _submission(P2, ["x"], 0)]
-    assert compute_highlights([], submissions, []) is None
+    assert compute_highlights([], submissions, [], _color) is None
 
 
 def test_wildest_miss_picks_max_distance() -> None:
     """The wildest miss is the guess furthest from any target item."""
     submissions = [_submission(P1, ["x"], 1)]
     miss_candidates = [(P1, "banana", 30.0), (P2, "zzz", 95.0)]
-    highlights = compute_highlights([], submissions, miss_candidates)
+    highlights = compute_highlights([], submissions, miss_candidates, _color)
     assert highlights is not None
     miss = highlights.wildest_miss
     assert miss is not None

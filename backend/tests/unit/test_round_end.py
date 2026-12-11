@@ -287,6 +287,29 @@ async def test_guesser_keeps_points_when_the_drawer_leaves(
     assert [(r.player_id, r.target_player_id, r.points_earned) for r in event.results] == [("a", "b", 10)]
 
 
+async def test_a_player_who_left_has_one_colour_in_highlights_and_gallery(
+    room: GameRoom,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A drawer who left before scoring shows the same colour in the round highlights as in the gallery."""
+    leaver = "a"
+    _patch_targets(monkeypatch)
+    _start_drawing(room)
+    room.round_drawings[leaver] = "data:image/png;base64,AA=="
+    room.metadata.start_guessing({"a": "b", "b": "c", "c": "a"}, started_at=int(time.time() * 1000))
+    rounds.record_guess_submission(room, player_id=leaver, target_player_id="b", guesses=["cat"])
+
+    await player_lifecycle.remove_player(room, leaver, forget_identity=True)
+    await room.score_and_broadcast_round()
+
+    highlights = room.last_round_complete.highlights if room.last_round_complete else None
+    assert highlights is not None
+    assert highlights.best_guesser is not None
+    assert highlights.best_guesser.player_id == leaver
+    gallery = next(entry for entry in room.drawing_history if entry.player_id == leaver)
+    assert highlights.best_guesser.color == gallery.color
+
+
 @pytest.mark.parametrize("kicked", [False, True], ids=["left", "kicked"])
 async def test_a_removed_player_cannot_rejoin_the_round(room: GameRoom, *, kicked: bool) -> None:
     """Keeping the leaver's card for scoring must not let them back into the round."""

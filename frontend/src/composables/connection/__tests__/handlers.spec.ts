@@ -124,7 +124,7 @@ describe("connection handlers translations", () => {
         results: [],
         scores: { p1: 0 },
         highlights: {
-          bestGuesser: { playerId: "p1", detail: "2/2" },
+          bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "2/2" },
           speedDemon: null,
           wildestMiss: null,
         },
