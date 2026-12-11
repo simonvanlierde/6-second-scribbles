@@ -14,6 +14,7 @@ from tests.support import as_websocket
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from fakeredis.aioredis import FakeRedis
     from httpx import AsyncClient
 
     from tests.support import TestWebSocket
@@ -24,6 +25,7 @@ REMOVAL_TEST_ROOM = "REMOVAL_TEST"
 WAKE_TEST_ROOM = "WAKE_TEST"
 CLEANUP_STATE_TEST_ROOM = "CLEANUP_STATE_TEST"
 ACTIVE_ROOM = "ACTIVE_ROOM"
+IDLE_LOBBY_ROOM = "IDLE_LOBBY"
 STATS_OK = "ok"
 LIFECYCLE_TEST_ROOM = "LIFECYCLE_TEST"
 PLAYER_1 = "player_1"
@@ -183,6 +185,39 @@ class TestRoomManagerCleanup:
 
         assert ACTIVE_ROOM in managed_room_manager.rooms
         assert not room.is_hibernated
+
+    async def test_idle_private_lobby_survives_a_deploy(
+        self, make_ws: Callable[..., TestWebSocket], fake_redis: FakeRedis
+    ) -> None:
+        """A lobby whose Redis key ran out while players chatted comes back private after stop and start."""
+        manager = RoomManager()
+        room = manager.get_or_create_room(IDLE_LOBBY_ROOM)
+        await player_lifecycle.add_player(room, PLAYER_1, "Player 1", as_websocket(make_ws()))
+        room.metadata.is_private = True
+        await room.persist()
+        await fake_redis.delete(f"room:{IDLE_LOBBY_ROOM}")  # the TTL ran out: nothing in the lobby persists
+
+        await manager.stop()
+        restarted = RoomManager()
+        await restarted.start()
+        try:
+            assert restarted.rooms[IDLE_LOBBY_ROOM].metadata.is_private
+        finally:
+            await restarted.stop()
+
+    async def test_cleanup_refreshes_the_ttl_of_rooms_in_use(
+        self, managed_room_manager: RoomManager, make_ws: Callable[..., TestWebSocket], fake_redis: FakeRedis
+    ) -> None:
+        """A room with a connected player keeps its Redis key; an empty one is left to expire."""
+        busy = managed_room_manager.get_or_create_room(ACTIVE_ROOM)
+        await player_lifecycle.add_player(busy, PLAYER_1, "Player 1", as_websocket(make_ws()))
+        await fake_redis.delete(f"room:{ACTIVE_ROOM}")
+        managed_room_manager.get_or_create_room(EMPTY_TEST_ROOM)
+
+        await managed_room_manager.run_cleanup()
+
+        assert await fake_redis.ttl(f"room:{ACTIVE_ROOM}") > settings.room_ttl_seconds - 5
+        assert not await fake_redis.exists(f"room:{EMPTY_TEST_ROOM}")
 
     async def test_cleanup_loop_survives_a_failing_pass(
         self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture

@@ -34,6 +34,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
 - A drawing or guesses submitted while the connection drops are no longer lost. They are sent once the game reconnects. A player who reloads after finishing a drawing now sees it as submitted instead of a blank canvas with Finish.
 - Japanese guesses now score whether they are typed in hiragana or katakana, in half-width katakana, or in full-width letters: ねこ matches ネコ, ｶﾗｽ matches カラス, and ｃａｔ matches cat. Kana that differ only in voicing, such as ガラス and カラス, still count as different words.
+- A room no longer loses its host when everyone drops at once, for example in a wifi blip. The old host gets the role back when they return; if they don't, the first player back takes over after a few seconds.
+- A room's settings, privacy and host now survive a server update, also for a lobby where nobody has done anything for more than five minutes. Before, such a private room came back as a new public room.
 
 ### Security
 

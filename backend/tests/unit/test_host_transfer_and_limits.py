@@ -32,6 +32,8 @@ HOST_PLAYER_ID = "host_123"
 SECOND_PLAYER_ID = "player_456"
 PLAYER_11_ID = "player_11"
 PLAYER_123_ID = "player_123"
+PLAYER_B = "b"
+PLAYER_C = "c"
 
 
 class TestDelayedHostTransfer:
@@ -343,3 +345,94 @@ async def test_enforce_rate_limit_counts_an_ipv6_64_as_one_client() -> None:
     with pytest.raises(HTTPException) as exc:
         await enforce_rate_limit(bucket="b", identifier="2001:db8:1:2:ffff::9", limit=1, window_seconds=60)
     assert exc.value.status_code == HTTP_TOO_MANY_REQUESTS
+
+
+async def _saved_host(fake_redis: FakeRedis, room_id: str) -> str | None:
+    saved = await fake_redis.get(f"room:{room_id}")
+    assert saved is not None
+    return json.loads(saved)["host_id"]
+
+
+async def _seat_mid_game(room_id: str) -> GameRoom:
+    room = GameRoom(room_id)
+    for pid in ("a", "b", "c"):
+        await player_lifecycle.add_player(room, pid, pid.upper(), as_websocket(TestWebSocket()), rejoin_key=f"k-{pid}")
+    room.metadata.game_phase = GamePhase.DRAWING
+    return room
+
+
+@pytest.mark.parametrize(
+    ("returning", "expected_host"),
+    [
+        (("a", "b", "c"), "a"),  # everyone back, old host included
+        (("c", "a"), "a"),  # the old host reclaims after someone else came back first
+        (("b",), "b"),  # the old host never returns
+    ],
+)
+async def test_a_room_keeps_a_host_when_everyone_drops_at_once(
+    monkeypatch: pytest.MonkeyPatch, fake_redis: FakeRedis, returning: tuple[str, ...], expected_host: str
+) -> None:
+    """One wifi blip drops the host and then everyone else inside the grace window."""
+    monkeypatch.setattr("app.rooms.player_lifecycle.settings.host_transfer_delay_ms", 50)
+    room = await _seat_mid_game("BLIP01")
+    for pid in ("a", "b", "c"):  # host processed first, so the transfer arms while b, c still count
+        await player_lifecycle.disconnect_player(room, pid)
+    await asyncio.sleep(0.2)
+
+    for pid in returning:
+        await player_lifecycle.add_player(room, pid, pid.upper(), as_websocket(TestWebSocket()), rejoin_key=f"k-{pid}")
+    await asyncio.sleep(0.2)
+
+    assert room.host_id == expected_host
+    assert await _saved_host(fake_redis, "BLIP01") == expected_host
+
+
+async def test_a_returning_player_gets_host_after_the_host_left_explicitly(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The host leaves while everyone else is reconnecting; the first one back takes over."""
+    monkeypatch.setattr("app.rooms.player_lifecycle.settings.host_transfer_delay_ms", 50)
+    room = await _seat_mid_game("BLIP02")
+    for pid in ("b", "c"):
+        await player_lifecycle.disconnect_player(room, pid)
+    await player_lifecycle.remove_player(room, "a", forget_identity=True)
+    await asyncio.sleep(0.2)
+
+    await player_lifecycle.add_player(room, "c", "C", as_websocket(TestWebSocket()), rejoin_key="k-c")
+    await asyncio.sleep(0.2)
+
+    assert room.host_id == PLAYER_C
+
+
+async def test_host_transfer_is_saved(monkeypatch: pytest.MonkeyPatch, fake_redis: FakeRedis) -> None:
+    """The host change after the grace window reaches Redis, so a deploy keeps it."""
+    monkeypatch.setattr("app.rooms.player_lifecycle.settings.host_transfer_delay_ms", 0)
+    room = await _seat_mid_game("PERS01")
+    await player_lifecycle.remove_player(room, "a")
+    await room.persist()  # the caller saves before the transfer fires
+    await asyncio.sleep(0.05)
+
+    assert room.host_id == PLAYER_B
+    assert await _saved_host(fake_redis, "PERS01") == PLAYER_B
+
+
+async def test_a_player_back_while_the_transfer_saves_still_gets_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A join that lands while the expiring grace window is saving to Redis still starts a new one."""
+    monkeypatch.setattr("app.rooms.player_lifecycle.settings.host_transfer_delay_ms", 50)
+    room = await _seat_mid_game("BLIP03")
+    for pid in ("a", "b", "c"):
+        await player_lifecycle.disconnect_player(room, pid)
+    gate = asyncio.Event()
+    save = room.persist
+
+    async def slow_save() -> None:
+        if asyncio.current_task() is room.pending_host_transfer:
+            await gate.wait()
+        await save()
+
+    monkeypatch.setattr(room, "persist", slow_save)
+    await asyncio.sleep(0.2)  # the grace window ran out and its save is in flight
+
+    await player_lifecycle.add_player(room, "b", "B", as_websocket(TestWebSocket()), rejoin_key="k-b")
+    gate.set()
+    await asyncio.sleep(0.2)
+
+    assert room.host_id == PLAYER_B

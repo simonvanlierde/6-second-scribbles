@@ -178,7 +178,7 @@ def _settle_host_on_join(
     user_id: str | None,
     is_reconnecting_host: bool,
 ) -> None:
-    """Reclaim host for a returning last-host, or assign it to a lone first player.
+    """Reclaim host for a returning last-host, or settle it for a room whose host is absent.
 
     Restoring on any (re)join by the last known host is order-independent, unlike
     `is_reconnecting_host`, which only holds when the old socket was already gone.
@@ -207,10 +207,15 @@ def _settle_host_on_join(
         # transfer promote a present player instead.
         if room.host_id == player_id:
             room.host_id = None
-    elif len(room.players) == 1 and room.host_id is not None:
-        # A restored room has no sockets yet; give its saved host the usual reconnect grace.
-        restart_host_transfer(room, room.host_id)
-    elif len(room.players) == 1:
+    elif room.pending_host_transfer is not None:
+        pass  # the running grace window settles the host
+    elif room.host_id is not None:
+        host = room.players.get(room.host_id)
+        if host is None or not host.connected:
+            # An absent host (a restored room, or everyone dropped at once) keeps
+            # the usual reconnect grace, then the role goes to someone present.
+            restart_host_transfer(room, room.host_id)
+    else:
         room.host_id = player_id
         room.last_host_id = player_id
         room.last_host_user_id = user_id
@@ -348,12 +353,20 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
             room.last_host_id = new_host.id
             room.last_host_user_id = room.get_player_user_id(new_host.id)
             await room.broadcast(HostChangedEvent(newHostId=new_host.id))
+            await room.persist()
             logger.info("[GameRoom %s] Host transferred to %s (%s)", room.room_id, new_host.name, new_host.id)
             return
 
-        room.host_id = None
-        room.last_host_id = None
-        room.last_host_user_id = None
+        # Nobody is connected. A host who only dropped keeps the role so they can
+        # reclaim it; the next joiner restarts the grace window if they don't.
+        if old_host is None:
+            room.host_id = None
+            room.last_host_id = None
+            room.last_host_user_id = None
+        # Free the slot before the save: a join during it must start a new grace window.
+        if room.pending_host_transfer is asyncio.current_task():
+            room.pending_host_transfer = None
+        await room.persist()
     except asyncio.CancelledError:
         logger.info("[GameRoom %s] Host transfer cancelled (host reconnected)", room.room_id)
     finally:
