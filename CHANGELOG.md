@@ -51,7 +51,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The browser's Back button now leaves the room, as the Leave button does. Before, you stayed in the room in the background, so the others waited on your drawing and you kept the host role.
 - A player who lost the connection across the end of a round now gets that round's drawings in the final gallery, and no longer sees the previous round's drawing or prompt when they come back in a later round.
 - Leaving a room or being kicked no longer switches the game back to the browser's language. If a language fails to load, the game stays in the current one instead of failing silently.
-- On short phones, such as an iPhone SE in Safari, the drawing round opened with the canvas below the screen, and strokes drawn there could reach the guesser blank. The canvas now starts in view: the prompts sit in one row of chips that scrolls sideways, and the tip about ticking them off moves into the prompt card.
+- On short phones, such as an iPhone SE in Safari, the drawing round opened with the canvas below the screen, so you had to scroll before you could draw. The canvas now starts in view: the prompts sit in one row of chips that scrolls sideways, and the tip about ticking them off moves into the prompt card.
 
 ### Security
 
