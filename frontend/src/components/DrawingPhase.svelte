@@ -458,6 +458,11 @@ function toggleItem(index: number) {
     font-size: var(--text-body-md);
     line-height: 1.1;
   }
+  /* The row clips above and below the chips, which would cut off the global focus ring's top
+   * edge: the ring sits on the chip's border instead. */
+  .category-card__item:focus-visible {
+    outline-offset: -2px;
+  }
   .category-card__text {
     hyphens: auto;
   }
@@ -469,7 +474,7 @@ function toggleItem(index: number) {
   }
 }
 /* The shortest phones (an iPhone SE in Safari) need the hint's line too: screen readers keep it.
- * The chips' pressed state carries the same message. */
+ * Ticking prompts off is optional, and the chips still look tappable without it. */
 @media (max-width: 768px) and (max-height: 600px) {
   .category-card__hint {
     position: absolute;
