@@ -14,6 +14,13 @@ vi.mock("@/views/DesignSystemView.svelte", () => {
   throw new Error("Failed to fetch dynamically imported module");
 });
 
+// Plain values: each test sets them before it renders.
+const connection = vi.hoisted(() => ({ updateAvailable: false, connectionStatus: "disconnected" }));
+vi.mock("@/composables/useGameConnection.svelte", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/composables/useGameConnection.svelte")>();
+  return { ...real, useGameConnection: () => ({ ...real.useGameConnection(), ...connection }) };
+});
+
 vi.mock("@/stores/auth.svelte", () => ({
   useAuthStore: () => ({ bootstrap: vi.fn(), currentUser: null }),
 }));
@@ -30,6 +37,20 @@ describe("App", () => {
     await tick();
 
     expect(region.textContent).toBe("Round 2: guessing");
+  });
+
+  it("reads the update banner out through the live region, since the banner itself is not one", async () => {
+    useAnnouncer().message = "";
+    Object.assign(connection, { updateAvailable: true, connectionStatus: "connected" });
+    const { container } = render(App);
+    await tick();
+    await tick();
+
+    const banner = container.querySelector(".reconnect-banner")!;
+    expect(banner.textContent).toContain("A new version is ready");
+    expect(banner.hasAttribute("role")).toBe(false);
+    expect(useAnnouncer().message).toBe("A new version is ready");
+    Object.assign(connection, { updateAvailable: false, connectionStatus: "disconnected" });
   });
 
   it("shows the logo and a loading status while a view's code downloads", async () => {

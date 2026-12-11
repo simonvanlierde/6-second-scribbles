@@ -44,6 +44,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Screen readers now read out "A new version is ready" when the reload banner appears. Some missed it, because the banner showed up with its text already in place.
 - On a slow connection a room link showed a blank page while the room screen downloaded. It now shows the logo and "Loading…".
 - If the room screen could not download (offline, or a tab left open across an update), the page stayed blank. It now says so and offers Retry.
 - Clicking Create Room twice before the server answered opened two rooms. It now opens one.
