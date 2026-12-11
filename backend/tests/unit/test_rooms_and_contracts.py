@@ -218,7 +218,7 @@ async def test_room_router_helpers_cover_not_found_and_retry_paths(monkeypatch: 
     """Router helpers retry collisions and surface room-not-found cases."""
     fake_room = SimpleNamespace(
         players={"p1": object(), "p2": object()},
-        metadata=SimpleNamespace(game_phase=GamePhase.LOBBY),
+        metadata=SimpleNamespace(game_phase=GamePhase.LOBBY, drawing_time_limit=None),
         persist=AsyncMock(),
         get_player_locale=lambda _player_id: "fr",
     )

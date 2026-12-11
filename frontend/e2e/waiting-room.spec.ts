@@ -85,3 +85,22 @@ test.describe("Waiting room", () => {
     await expect(canvas).toBeVisible();
   });
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`lone host on a ${viewport.width}x${viewport.height} phone`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test("sees Invite as the main action without scrolling", async ({ page }) => {
+      await createRoom(page, "Host");
+
+      const invite = page.locator(".lobby-invite");
+      await expect(invite).toHaveClass(/hd-btn--primary/);
+      await expect(invite).toBeInViewport({ ratio: 1 });
+      expect((await invite.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator(".lobby-main__start")).toBeDisabled();
+    });
+  });
+}

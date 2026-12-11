@@ -318,9 +318,6 @@ function toggleRoomPadVisibility() {
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
-:global(.lobby-topbar) > :first-child {
-  margin-right: auto;
-}
 :global(.lobby-grid) {
   display: grid;
   /* Settings only needs enough room for its content; give the rest to the
