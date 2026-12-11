@@ -181,6 +181,29 @@ describe("HomeCreateJoin", () => {
     expect(apiRequestMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["an empty", "", "Please enter a room code"],
+    ["an invalid", "NOPE", "Room code must be 6 characters"],
+  ])("reports %s code without asking a nameless player for a name first", async (_, value, message) => {
+    const wrapper = mountPanel();
+
+    if (value) await fireEvent.input(wrapper.container.querySelector("input")!, { target: { value } });
+    await fireEvent.click(Array.from(wrapper.container.querySelectorAll("button"))[1]!);
+
+    expect(showNotificationMock).toHaveBeenCalledWith(expect.stringContaining(message), "error");
+    expect(openForNameMock).not.toHaveBeenCalled();
+  });
+
+  it("asks a nameless player for a name before joining a valid code", async () => {
+    const wrapper = mountPanel();
+
+    await fireEvent.input(wrapper.container.querySelector("input")!, { target: { value: "ABC123" } });
+    await fireEvent.click(Array.from(wrapper.container.querySelectorAll("button"))[1]!);
+
+    expect(openForNameMock).toHaveBeenCalledWith(expect.any(Function));
+    expect(apiRequestMock).not.toHaveBeenCalled();
+  });
+
   it("tunes the room code input for phone keyboards", () => {
     const code = mountPanel().container.querySelector("input")!;
 

@@ -19,7 +19,6 @@ let isCheckingRoom = $state(false);
 let isQuickPlaying = $state(false);
 
 async function handleJoinRoom() {
-  if (!ensurePlayerName(handleJoinRoom)) return;
   if (!roomCodeModel) {
     showNotification(t("notifications.enterRoomCode"), "error");
     return;
@@ -30,6 +29,8 @@ async function handleJoinRoom() {
     showNotification(t("notifications.invalidRoomCode"), "error");
     return;
   }
+  // Only a usable code is worth the detour through the name prompt.
+  if (!ensurePlayerName(handleJoinRoom)) return;
 
   isCheckingRoom = true;
   try {
