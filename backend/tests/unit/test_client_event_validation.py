@@ -132,3 +132,17 @@ def test_join_with_empty_player_id_gets_no_seat(test_client: TestClient) -> None
     assert (reply["type"], reply["error"]) == (PROTOCOL_ERROR, "invalid_payload")
     room = room_manager.get_room("GHOST1")
     assert room is None or not room.players
+
+
+async def test_reaction_burst_does_not_starve_game_events(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reactions have their own budget, so a tap burst never drops a leave, ready or vote."""
+    monkeypatch.setattr(settings, "ws_event_window_seconds", 60)  # one window, however slow the host
+    room = GameRoom("RELAY4")
+    player = await _session(room, "a")
+    await _seat(room, "b")
+
+    for _ in range(200):
+        await player.handle(json.dumps({"type": "reaction_send", "drawingId": "b", "reactionKey": "laugh"}))
+    await player.handle(json.dumps({"type": "leave"}))
+
+    assert list(room.players) == ["b"]

@@ -18,6 +18,7 @@ from app.rooms.actions import (
 from app.rooms.protocol import (
     JOIN_EVENT_TYPE,
     ErrorEventType,
+    ReactionSendEvent,
     make_error_event,
     parse_client_event,
     send_ws_message,
@@ -66,6 +67,7 @@ class RoomWebSocketSession:
         self.current_user = current_user
         self._draw_window = _RateWindow()
         self._event_window = _RateWindow()
+        self._reaction_window = _RateWindow()
         self._state_window = _RateWindow()
 
     def resolve_join_locale(self, preferred_locale: LanguageCode | None) -> LanguageCode:
@@ -108,14 +110,14 @@ class RoomWebSocketSession:
         try:
             event = parse_client_event(payload)
             # Every event a client sends may fan out to the whole room on this one worker,
-            # so each connection gets a budget. Draw events have their own, larger one.
+            # so each connection gets a budget. Draw events have their own, larger one, and
+            # reactions their own, so a burst of taps never drops a ready, guess or leave.
             # The excess is dropped silently: a legitimate fast client is never disconnected.
             if event.type in DRAW_EVENT_TYPES:
                 allowed = self._draw_window.allow(settings.ws_draw_messages_per_window, settings.ws_draw_window_seconds)
             else:
-                allowed = self._event_window.allow(
-                    settings.ws_event_messages_per_window, settings.ws_event_window_seconds
-                )
+                window = self._reaction_window if isinstance(event, ReactionSendEvent) else self._event_window
+                allowed = window.allow(settings.ws_event_messages_per_window, settings.ws_event_window_seconds)
             if not allowed:
                 return
             if self.is_observer and event.type not in OBSERVER_EVENT_TYPES:

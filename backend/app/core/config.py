@@ -101,6 +101,7 @@ class Settings(BaseSettings):
     ws_draw_window_seconds: int = 1
     # Every other client event: at most 20 per 2-second window per connection. A player's
     # busiest moment (one guess per other player, max_players - 1, plus ready) fits in one.
+    # Reactions get a separate window of the same size.
     ws_event_messages_per_window: int = 20
     ws_event_window_seconds: int = 2
     ws_state_requests_per_window: int = 5
