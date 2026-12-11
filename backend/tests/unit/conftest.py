@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from typing import TYPE_CHECKING
 
 import pytest
@@ -62,12 +63,25 @@ def fake_redis() -> FakeRedis:
     return FakeRedis(decode_responses=True)
 
 
+@pytest.fixture(scope="session")
+def closed_database_port() -> Generator[int]:
+    """Reserve a local port that refuses connections: bound but never listening."""
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        yield reserved.getsockname()[1]
+
+
 @pytest.fixture(autouse=True)
 async def configure_unit_services(
     monkeypatch: pytest.MonkeyPatch,
     fake_redis: FakeRedis,
+    closed_database_port: int,
 ) -> AsyncGenerator[None]:
-    """Wire the app to fake Redis and keep infra teardown local to the test."""
+    """Wire the app to fake Redis and to no database, and keep infra teardown local to the test.
+
+    A test that reaches the database unmocked gets a refused connection, never a
+    developer's dev database, so a unit run cannot read or delete local data.
+    """
 
     async def fake_get_redis() -> FakeRedis:
         return fake_redis
@@ -78,12 +92,19 @@ async def configure_unit_services(
     async def fake_close_db() -> None:
         return None
 
+    async def fake_prune_guests_daily() -> None:
+        return None
+
     monkeypatch.setattr(redis_module, "get_redis", fake_get_redis)
     monkeypatch.setattr(redis_module, "close_redis", fake_close_redis)
     monkeypatch.setattr(main_module, "get_redis", fake_get_redis)
     monkeypatch.setattr(main_module, "close_redis", fake_close_redis)
     monkeypatch.setattr(database, "close_db", fake_close_db)
     monkeypatch.setattr(main_module, "close_db", fake_close_db)
+    monkeypatch.setattr(settings, "postgres_host", "127.0.0.1")
+    monkeypatch.setattr(settings, "postgres_port", closed_database_port)
+    monkeypatch.setattr(database, "_state", database._DatabaseState())  # noqa: SLF001
+    monkeypatch.setattr(main_module, "_prune_guests_daily", fake_prune_guests_daily)
 
     fastapi_app.dependency_overrides.clear()
     yield

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import tomllib
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
@@ -19,6 +21,7 @@ HEALTH_PATH = "/api/health"
 OK = "ok"
 ERROR = "error"
 DEGRADED = "degraded"
+PYPROJECT = Path(__file__).parents[2] / "pyproject.toml"
 
 
 def _session_maker(*, fails: bool) -> Callable[[], Callable[[], object]]:
@@ -35,13 +38,19 @@ def _session_maker(*, fails: bool) -> Callable[[], Callable[[], object]]:
 
 
 def test_health_ok_returns_200(monkeypatch: pytest.MonkeyPatch, test_client: TestClient) -> None:
-    """Both dependencies up: 200 and status ok."""
+    """Both dependencies up: 200, status ok, and the service name and version."""
     monkeypatch.setattr(system_router, "get_session_maker", _session_maker(fails=False))
 
     response = test_client.get(HEALTH_PATH)
 
     assert response.status_code == 200
-    assert response.json()["status"] == OK
+    assert response.json() == {
+        "status": OK,
+        "service": "Six Second Scribbles API",
+        "version": tomllib.loads(PYPROJECT.read_text())["project"]["version"],
+        "database": OK,
+        "cache": OK,
+    }
 
 
 def test_health_database_down_returns_503(monkeypatch: pytest.MonkeyPatch, test_client: TestClient) -> None:
