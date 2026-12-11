@@ -41,7 +41,7 @@ ONE_OF_KEY = "oneOf"
 ANY_OF_KEY = "anyOf"
 DISCRIMINATOR_KEY = "discriminator"
 DEFS_PREFIX = "#/$defs/"
-# The frontend bundles this as PROTOCOL_VERSION; check_protocol_compat reads it from a release tag.
+# The frontend bundles this as PROTOCOL_VERSION; check_protocol_compat reads it at the origin/main merge base.
 PROTOCOL_VERSION_KEY = "x-protocol-version"
 type JsonValue = Any
 type JsonObject = dict[str, Any]
