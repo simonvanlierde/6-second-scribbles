@@ -34,7 +34,7 @@ test.describe("Home page", () => {
     // Settings opens focused on the name field with a prompt explaining why.
     const nameInput = page.getByPlaceholder(/pick a name/i);
     await expect(nameInput).toBeVisible();
-    // Typing a name and confirming resumes the Create Room action.
+    // Typing a name and confirming resumes the Create room action.
     await nameInput.fill("Late Namer");
     await nameInput.press("Enter");
     await expect(page).toHaveURL(/\/rooms\/[A-Z0-9]{6}$/);

@@ -88,7 +88,7 @@ describe("GameSettingsPanel", () => {
     expect(wrapper.container.textContent).toContain("Difficulty");
     expect(wrapper.container.querySelectorAll(".hd-seg__item")).toHaveLength(3);
 
-    await fireEvent.click(wrapper.getByRole("button", { name: "Advanced Settings" }));
+    await fireEvent.click(wrapper.getByRole("button", { name: "Advanced settings" }));
 
     expect(wrapper.container.textContent).toContain("Drawing time");
     expect(wrapper.container.textContent).toContain("Guessing time");

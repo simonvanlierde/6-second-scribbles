@@ -130,7 +130,7 @@ describe("RoomView", () => {
 
   it.each<[GamePhase, string]>([
     ["guessing", "Round 2: guessing"],
-    ["round_results", "Round 2 Results"],
+    ["round_results", "Round 2 results"],
     ["final_results", "Game over"],
   ])("names the %s screen and round in the tab title", (phase, title) => {
     joinRoom(phase);

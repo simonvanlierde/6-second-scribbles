@@ -1,6 +1,6 @@
 let isOpen = $state(false);
 let focusNameOnOpen = $state(false);
-// Action to resume once the player has picked a name (e.g. the Create Room
+// Action to resume once the player has picked a name (e.g. the Create room
 // click that triggered the name prompt). SettingsPanel runs it on close.
 let pendingNameAction = $state<(() => void) | null>(null);
 

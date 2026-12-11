@@ -361,6 +361,7 @@ ballpoint-blue outline with a 2 px offset.
 - **Do** read tokens through the semantic aliases (`--color-bg`, `--color-text`, `--color-primary`).
 - **Do** keep the drawing on light paper and the roughness in the art, entrances and headings.
 - **Do** honour `prefers-reduced-motion`: the motion tokens drop to 0 ms and keyframes are disabled.
+- **Do** write English UI copy in sentence case ("Create room", "Leave room?"); only names keep capitals.
 
 ### Don't
 

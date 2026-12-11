@@ -39,7 +39,7 @@ $effect(() => {
   });
 });
 
-// Resume the action that opened the panel for a name (e.g. Create Room),
+// Resume the action that opened the panel for a name (e.g. Create room),
 // now that the player has picked one — so they don't have to click twice.
 // HdDialog closes itself on Escape, the backdrop and its close button, then emits cancel.
 function resumePendingAction() {

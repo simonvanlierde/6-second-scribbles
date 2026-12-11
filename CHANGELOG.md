@@ -22,13 +22,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - How to play opens from the lobby and from the join page, with the room's drawing time and a line on who wins.
 - Round results show each drawing's category and what its guesser typed, with a tick on each guess that scored. The end-of-game gallery shows the same under every drawing. Nothing is shown before guessing ends, and rejoining during round results brings back the same screen.
 - Spectators now watch the whole game: how many players have finished, the drawings as they come in and while they are guessed, the round's drawings at the results, and the winner, final standings and every drawing when the game ends.
-- The join page says what you are joining: the game's logo and name, the room code, whether the room is in the lobby or mid-game, and what happens next. On a computer the name field has focus straight away. A room link that is wrong or expired offers Create Room next to Back.
+- The join page says what you are joining: the game's logo and name, the room code, whether the room is in the lobby or mid-game, and what happens next. On a computer the name field has focus straight away. A room link that is wrong or expired offers Create room next to Back.
 
 ### Changed
 
 - Shared game links show a new preview card: a cat scribbled on the game's own canvas, with the timer at 6. Chat apps pick up the new card instead of a cached old one.
 - Guessing fits short phones. Submit and the field you type in stay on screen, the drawing keeps a usable height, and each field shows its number. Placeholder text has more contrast.
 - Joining a room is easier on a phone. The room code field types capitals and no longer autocorrects, and its placeholder fits on a 320 px screen. The name field has one label. Join stays active with an empty name: pressing it says "Enter your name to join" under the field and puts the cursor there.
+- English buttons and headings use sentence case ("Create room", "Round 2 results"). Dutch says "Doe mee" on the join buttons, and German and Italian use plainer words for vote kick, sound and the shock reaction.
 - Disabled buttons look flat and dashed instead of faded, so their labels stay readable. The host's Kick player button is now a quieter red outline.
 - The red, green and orange pens use colour-blind-safe shades, so players with red-green or blue-yellow colour blindness can tell every pen apart. The white pen stays.
 - Joining or reconnecting to a room downloads the room's drawings once instead of twice, so a game in its last rounds loads faster on a slow phone connection.
