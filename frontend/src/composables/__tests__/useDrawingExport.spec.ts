@@ -44,8 +44,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function stubShare(canShare: boolean, share: () => Promise<void>) {
+function stubShare(canShare: boolean, share: () => Promise<void>, pointer: "coarse" | "fine" = "coarse") {
   const shareMock = vi.fn(share);
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) => ({ matches: query === `(pointer: ${pointer})` }) as MediaQueryList,
+  );
   vi.stubGlobal("navigator", { ...navigator, canShare: () => canShare, share: shareMock });
   return shareMock;
 }
@@ -84,6 +87,8 @@ describe("useDrawingExport", () => {
     ["no Web Share API", undefined],
     ["files not shareable", () => stubShare(false, () => Promise.resolve())],
     ["share refused", () => stubShare(true, () => Promise.reject(new DOMException("no", "NotAllowedError")))],
+    // Desktop share sheets (Windows, macOS) offer no plain "save to file".
+    ["a mouse as the main pointer", () => stubShare(true, () => Promise.resolve(), "fine")],
   ])("downloads through a blob: URL with %s", async (_case, setup) => {
     setup?.();
 

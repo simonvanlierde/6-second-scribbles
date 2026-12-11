@@ -5,8 +5,9 @@
  * (lib/drawingImage.ts); older or fallback ones can be transparent PNGs. The
  * paper fill gives those the same background in the exported file.
  *
- * Where the browser can share files (phones), the PNG goes to the share sheet,
- * which offers "Save image" and messaging apps. Elsewhere, or when sharing
+ * On touch devices that can share files (phones, tablets), the PNG goes to the
+ * share sheet, which offers "Save image" and messaging apps. Desktop share
+ * sheets (Windows, macOS) have no plain save, so there, and whenever sharing
  * fails, it downloads through a `blob:` URL: iOS Safari ignores `download` on
  * `data:` links.
  */
@@ -26,7 +27,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function shareFile(file: File): Promise<boolean> {
-  if (!navigator.canShare?.({ files: [file] })) return false;
+  if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) return false;
   try {
     await navigator.share({ files: [file] });
   } catch (error) {
