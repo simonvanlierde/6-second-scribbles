@@ -23,9 +23,10 @@ bump. For server events it flags what an open page would reject: a removed field
 a field that is no longer required, an added enum value, or a loosened bound or pattern. For
 client events it flags what the new server would reject from an open page: a newly required
 field, a removed event type or union branch, a removed enum value, or a tightened bound or
-pattern. A changed type or const counts in both. A new optional field, a new event type and a
-removed client field pass. It cannot see a field that keeps its shape but changes meaning, so
-bump by hand for that.
+pattern. `format`, `multipleOf` and `uniqueItems` count like a pattern, and a changed type or
+const counts in both. A new optional field, a new event type and a removed client field pass. It
+cannot see a field that keeps its shape but changes meaning, or a Pydantic validator the schema
+does not show, so bump by hand for those.
 
 From the repository root:
 

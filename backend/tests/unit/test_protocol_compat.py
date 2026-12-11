@@ -26,7 +26,7 @@ ROOM_STATE = {
             "type": "array",
             "items": {"type": "object", "properties": {"name": {"type": "string", "maxLength": 80}}},
         },
-        "serverTime": {"type": "integer", "minimum": 0, "maximum": 10_000},
+        "serverTime": {"type": "integer", "minimum": 0, "maximum": 10_000, "multipleOf": 1000},
     },
     "required": ["gamePhase", "players", "type"],
 }
@@ -54,6 +54,7 @@ BREAKING: dict[str, Callable[[dict[str, Any]], None]] = {
     "dropped maxLength": lambda s: _room_state(s)["properties"]["players"]["items"]["properties"]["name"].pop(
         "maxLength"
     ),
+    "dropped multipleOf": lambda s: _room_state(s)["properties"]["serverTime"].pop("multipleOf"),
 }
 COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "added field": lambda s: _room_state(s)["properties"].update(protocolVersion={"type": "integer"}),
@@ -117,6 +118,10 @@ CLIENT_BREAKING: dict[str, Callable[[dict[str, Any]], object]] = {
     "no longer nullable": lambda s: _guess(s)["properties"].update(playerId={"type": "string"}),
     "changed pattern": lambda s: _guess_field("playerId")(s)["anyOf"][0].update(pattern="^[a-z]+$"),
     "dropped enum value": lambda s: _guess_field("difficulty")(s)["enum"].remove("hard"),
+    "added format": lambda s: _guess_field("guess")(s).update(format="uuid"),
+    "added multipleOf": lambda s: _guess_field("guess")(s).update(multipleOf=2),
+    "added uniqueItems": lambda s: _guess_field("guess")(s).update(uniqueItems=True),
+    "added maxProperties": lambda s: _guess(s).update(maxProperties=3),
     "removed field of a closed object": lambda s: (
         _guess(s).update(additionalProperties=False),
         _guess(s)["properties"].pop("difficulty"),

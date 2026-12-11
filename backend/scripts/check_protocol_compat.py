@@ -38,8 +38,10 @@ CLIENT_SCHEMA_PATH = "contracts/jsonschema/client-event.schema.json"
 ENUM_KEY = "enum"
 # A schema rejects a value outside its bounds: raising or dropping an upper bound loosens it,
 # and so does lowering or dropping a lower bound.
-UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxLength", "maxItems")
-LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minLength", "minItems")
+UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxLength", "maxItems", "maxProperties")
+LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minLength", "minItems", "minProperties")
+# Keywords that narrow what a schema accepts; any change or addition of one counts as stricter.
+NARROWING_KEYS = ("pattern", "format", "multipleOf", "uniqueItems")
 # The last step of a flattened path: `.field` or `|tag`, and the path it hangs from.
 BRANCH_STEP = "|"
 LAST_STEP = re.compile(r"(?P<parent>.*)(?P<sep>[.|])[^.|\[\]{}]+")
@@ -77,7 +79,7 @@ def _loosened(strict: dict[str, JsonObject], loose: dict[str, JsonObject]) -> li
             keys.append(ENUM_KEY)
         keys += [
             key
-            for key in (*UPPER_BOUNDS, *LOWER_BOUNDS, "pattern")
+            for key in (*UPPER_BOUNDS, *LOWER_BOUNDS, *NARROWING_KEYS)
             if key in before and not _keeps_bound(key, before, after)
         ]
         if not set(before.get("required", [])) <= set(after.get("required", [])):
