@@ -39,6 +39,7 @@ const store = vi.hoisted(() => ({
   totalPlayers: 2,
   gameEndReason: null as "not_enough_players" | null,
   drawingHistory: [] as { round: number; playerId: string; name: string; color: string; drawing: string }[],
+  lastReveal: [],
   getFinalScores: () => [
     { playerId: "p1", playerName: "Alice", score: 12, color: "#ffb4a2" },
     { playerId: "p2", playerName: "Bob", score: 9, color: "#b5e6b5" },

@@ -31,6 +31,49 @@ beforeEach(() => {
 });
 
 describe("DrawingRevealGrid", () => {
+  it("captions a drawing with its category and what its guesser typed", () => {
+    useGameStore().onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: [
+        {
+          playerId: "p1",
+          category: "Kitchen",
+          guesserId: "p2",
+          guesses: [
+            { text: "whisk", matched: true },
+            { text: "pan", matched: false },
+          ],
+        },
+      ],
+    });
+
+    const wrapper = render(DrawingRevealGrid);
+    const caption = wrapper.container.querySelector(".reveal__cell .caption")!;
+
+    expect(caption.textContent).toContain("Kitchen");
+    expect(caption.textContent).toContain("Bob guessed:");
+    expect(Array.from(caption.querySelectorAll("li"), (li) => li.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+      "✓ whisk (correct)",
+      "✗ pan (missed)",
+    ]);
+    // Bob's drawing has no reveal yet, so it has no caption.
+    expect(wrapper.container.querySelectorAll(".caption")).toHaveLength(1);
+  });
+
+  it("still shows the guesses of a guesser who has left the room", () => {
+    useGameStore().onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: [{ playerId: "p1", category: "Kitchen", guesserId: "gone", guesses: [{ text: "pan", matched: false }] }],
+    });
+
+    const caption = render(DrawingRevealGrid).container.querySelector(".caption")!;
+
+    expect(caption.querySelector(".caption__by")).toBeNull();
+    expect(caption.querySelectorAll("li")).toHaveLength(1);
+  });
+
   it("renders one cell per drawing", () => {
     const wrapper = render(DrawingRevealGrid);
     expect(Array.from(wrapper.container.querySelectorAll(".reveal__cell"))).toHaveLength(2);

@@ -1,5 +1,6 @@
 <script lang="ts">
 import DrawingThumbnail from "@/components/results/DrawingThumbnail.svelte";
+import RevealCaption from "@/components/results/RevealCaption.svelte";
 import HdIconButton from "@/components/ui/HdIconButton.svelte";
 import { useDrawingExport } from "@/composables/useDrawingExport";
 import { t } from "@/i18n";
@@ -35,6 +36,7 @@ function save(d: GalleryDrawing): void {
             color={d.color}
             alt={t("roundResults.drawingAlt", { name: d.name })}
           />
+          <RevealCaption reveal={d} />
           <div class="gallery__meta">
             <span class="gallery__tag">{t("finalResults.roundTag", { round: d.round })}</span>
             <HdIconButton

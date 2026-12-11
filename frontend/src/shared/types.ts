@@ -27,6 +27,8 @@ export interface Player {
 export type RoundResult = RoundComplete["results"][number];
 export type RoundHighlights = NonNullable<RoundComplete["highlights"]>;
 export type RoundHighlight = NonNullable<RoundHighlights["bestGuesser"]>;
+/** A drawing's prompt and the guesses made about it, sent once guessing is over. */
+export type DrawingReveal = NonNullable<RoundComplete["reveal"]>[number];
 
 export type HighlightKind = "bestGuesser" | "speedDemon" | "wildestMiss";
 

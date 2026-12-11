@@ -20,6 +20,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tap a drawing to see it full size, while guessing or on the results wall. Your typed guesses stay as they were, and Esc or the close button takes you back.
 - The lobby has an invite button. On a phone it opens the share sheet with the room link; elsewhere it copies the full link. A host who is still alone sees it as the main action.
 - How to play opens from the lobby and from the join page, with the room's drawing time and a line on who wins.
+- Round results show each drawing's category and what its guesser typed, with a tick on each guess that scored. The end-of-game gallery shows the same under every drawing. Nothing is shown before guessing ends, and rejoining during round results brings back the same screen.
 - Spectators now watch the whole game: how many players have finished, the drawings as they come in and while they are guessed, the round's drawings at the results, and the winner, final standings and every drawing when the game ends.
 - The join page says what you are joining: the game's logo and name, the room code, whether the room is in the lobby or mid-game, and what happens next. On a computer the name field has focus straight away. A room link that is wrong or expired offers Create Room next to Back.
 

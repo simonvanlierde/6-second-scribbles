@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from app.rooms.manager import MAX_LOBBY_STROKES, GameRoom
-from app.rooms.protocol import DrawStrokePayload, GalleryDrawingPayload, encode_ws_message
+from app.rooms.protocol import DrawStrokePayload, GalleryDrawingPayload, RevealText, encode_ws_message
 from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState, RoomMetadataState, RoomState
 
 if TYPE_CHECKING:
@@ -72,8 +72,21 @@ def test_room_state_event_max_gallery(benchmark: BenchmarkFixture) -> None:
     """Build and encode the room_state of a finished 10-player, 10-round game, the largest one a room sends."""
     room = GameRoom("ABCD")
     drawing = "data:image/webp;base64," + "A" * 56 * 1024
+    # The longest reveal a drawing can carry: six prompts and ten guesses of 100 characters.
+    items = [RevealText(text="elephant") for _ in range(6)]
+    guesses = [RevealText(text="g" * 100) for _ in range(10)]
     room.drawing_history = [
-        GalleryDrawingPayload(round=r, playerId=f"player-{p}", name=f"Player {p}", color="#d55e00", drawing=drawing)
+        GalleryDrawingPayload(
+            round=r,
+            playerId=f"player-{p}",
+            name=f"Player {p}",
+            color="#d55e00",
+            drawing=drawing,
+            category="Animals",
+            items=items,
+            guesserId="player-0",
+            guesses=guesses,
+        )
         for r in range(10)
         for p in range(10)
     ]

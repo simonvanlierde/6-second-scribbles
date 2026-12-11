@@ -60,6 +60,8 @@ players, plus the parsing of each incoming fragment.
 The capacity table uses one-round games with six players. It does not cover the
 retained gallery from ten rounds with ten players. At the drawing limit of
 56 KiB per player per round, that gallery alone holds about **5.47 MiB per room**.
+Each drawing's reveal (its prompt and up to ten 100-character guesses) adds at
+most about 1.5 KB to that, under 3 % of the largest room_state.
 At 200 rooms it holds about **1.07 GiB**, beyond the container's 1 GiB limit before
 player state, lobby strokes, Python objects or temporary JSON copies.
 

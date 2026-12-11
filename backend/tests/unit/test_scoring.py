@@ -96,7 +96,7 @@ class TestGuessMatcher:
             for i, label in enumerate(["apple", "pineapple", "banana", "strawberry", "watermelon"])
         ]
         spam = ["apple pineapple banana strawberry watermelon"] * 5
-        assert matcher.score_guesses_against_targets(spam, targets) == []
+        assert matcher.score_guesses_against_targets(spam, targets) == {}
 
     def test_fuzzy_match_no_match(self, matcher: GuessMatcher) -> None:
         """Test fuzzy matching with completely different words."""
@@ -164,14 +164,14 @@ class TestGuessMatcher:
         target = unicodedata.normalize(form, target)
         for answer, wrong_guess in ((target, guess), (guess, target)):
             targets = [GuessTarget(1, answer, [])]
-            assert matcher.score_guesses_against_targets([wrong_guess, answer], targets, "ja") == [answer]
+            assert matcher.score_guesses_against_targets([wrong_guess, answer], targets, "ja") == {1: 1}
             assert matcher.match_guess(wrong_guess, "猫", [answer], locale="ja") is None
 
     def test_fuzzy_scoring_accepts_japanese_typos_and_explicit_aliases(self, matcher: GuessMatcher) -> None:
         """Only the voicing shortcut is excluded from fuzzy scoring."""
         targets = [GuessTarget(1, "がいしゃいん", ["かいしゃいん"])]
         for guess in ("かいしゃいん", "がいしゃいんん"):
-            assert matcher.score_guesses_against_targets([guess], targets, "ja") == [guess]
+            assert matcher.score_guesses_against_targets([guess], targets, "ja") == {0: 1}
 
     @pytest.mark.parametrize(
         ("guess", "target"),
@@ -201,7 +201,7 @@ class TestGuessMatcher:
         """Decomposed answers and accent-free Latin guesses still score."""
         guess = unicodedata.normalize("NFD", answer)
         targets = [GuessTarget(1, answer, [])]
-        assert matcher.score_guesses_against_targets([guess], targets, "ja") == [guess]
+        assert matcher.score_guesses_against_targets([guess], targets, "ja") == {0: 1}
         assert matcher.match_guess(guess, "猫", [answer], locale="ja") == ONE_HUNDRED
         assert matcher.match_guess("cafe", "café") == ONE_HUNDRED
 

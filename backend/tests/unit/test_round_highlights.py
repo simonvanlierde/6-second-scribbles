@@ -107,7 +107,7 @@ def test_miss_distance_uses_the_guessers_locale() -> None:
     _collect_miss_candidates(
         player_id=P1,
         guesses=["Eis"],
-        matched_guesses=set(),
+        matched={},
         targets=[GuessTarget(item_id=1, label="Ei", aliases=[])],
         miss_candidates=candidates,
         locale="de",

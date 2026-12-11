@@ -39,14 +39,32 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         .array(
           z
             .object({
-              round: z.number().int(),
               playerId: z.string(),
+              category: z.string().default(""),
+              items: z
+                .array(
+                  z
+                    .object({ text: z.string(), matched: z.boolean().default(false) })
+                    .strict()
+                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                )
+                .optional(),
+              guesserId: z.union([z.string(), z.null()]).default(null),
+              guesses: z
+                .array(
+                  z
+                    .object({ text: z.string(), matched: z.boolean().default(false) })
+                    .strict()
+                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                )
+                .optional(),
+              round: z.number().int(),
               name: z.string(),
               color: z.union([z.string(), z.null()]).default(null),
               drawing: z.string(),
             })
             .strict()
-            .describe("One completed drawing retained for the end-of-game gallery."),
+            .describe("One completed drawing retained for the end-of-game gallery, with its reveal."),
         )
         .optional(),
       lobbyStrokes: z
@@ -68,6 +86,76 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
             items: z.array(z.string()),
             alternatives: z.union([z.record(z.string(), z.array(z.string())), z.null()]).default(null),
           }),
+          z.null(),
+        ])
+        .default(null),
+      roundComplete: z
+        .union([
+          z
+            .object({
+              type: z.literal("round_complete"),
+              results: z.array(
+                z
+                  .object({
+                    playerId: z.string(),
+                    targetPlayerId: z.string(),
+                    correctGuesses: z.number().int(),
+                    totalItems: z.number().int(),
+                    pointsEarned: z.number().int(),
+                  })
+                  .strict(),
+              ),
+              scores: z.record(z.string(), z.number().int()),
+              highlights: z
+                .union([
+                  z
+                    .object({
+                      bestGuesser: z
+                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
+                        .default(null),
+                      speedDemon: z
+                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
+                        .default(null),
+                      wildestMiss: z
+                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
+                        .default(null),
+                    })
+                    .strict(),
+                  z.null(),
+                ])
+                .default(null),
+              reveal: z
+                .array(
+                  z
+                    .object({
+                      playerId: z.string(),
+                      category: z.string().default(""),
+                      items: z
+                        .array(
+                          z
+                            .object({ text: z.string(), matched: z.boolean().default(false) })
+                            .strict()
+                            .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                        )
+                        .optional(),
+                      guesserId: z.union([z.string(), z.null()]).default(null),
+                      guesses: z
+                        .array(
+                          z
+                            .object({ text: z.string(), matched: z.boolean().default(false) })
+                            .strict()
+                            .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                        )
+                        .optional(),
+                    })
+                    .strict()
+                    .describe(
+                      "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+                    ),
+                )
+                .optional(),
+            })
+            .strict(),
           z.null(),
         ])
         .default(null),
@@ -226,6 +314,36 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
           z.null(),
         ])
         .default(null),
+      reveal: z
+        .array(
+          z
+            .object({
+              playerId: z.string(),
+              category: z.string().default(""),
+              items: z
+                .array(
+                  z
+                    .object({ text: z.string(), matched: z.boolean().default(false) })
+                    .strict()
+                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                )
+                .optional(),
+              guesserId: z.union([z.string(), z.null()]).default(null),
+              guesses: z
+                .array(
+                  z
+                    .object({ text: z.string(), matched: z.boolean().default(false) })
+                    .strict()
+                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                )
+                .optional(),
+            })
+            .strict()
+            .describe(
+              "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+            ),
+        )
+        .optional(),
     })
     .strict(),
   z

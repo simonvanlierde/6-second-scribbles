@@ -1,5 +1,6 @@
 <script lang="ts">
 import DrawingThumbnail from "@/components/results/DrawingThumbnail.svelte";
+import RevealCaption from "@/components/results/RevealCaption.svelte";
 import HdReactionPad from "@/components/ui/HdReactionPad.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { REACTION_EMOJI, REACTION_KEYS, type ReactionKey, useReactions } from "@/composables/useReactions.svelte";
@@ -54,6 +55,7 @@ function react(drawingId: string, key: ReactionKey): void {
               </ul>
             {/if}
           </DrawingThumbnail>
+          <RevealCaption reveal={store.lastReveal.find((entry) => entry.playerId === player.id)} />
           {#if !readonly}
             <HdReactionPad
               name={player.name}

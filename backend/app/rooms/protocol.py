@@ -323,13 +323,36 @@ class PlayerSnapshot(BaseModel):
     connected: bool = True
 
 
-class GalleryDrawingPayload(BaseModel):
-    """One completed drawing retained for the end-of-game gallery."""
+class RevealText(BaseModel):
+    """A prompt item or a guess, and whether a guess and an item matched each other."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    matched: bool = False
+
+
+class DrawingReveal(BaseModel):
+    """What one drawing was meant to show and what its guesser typed.
+
+    Sent only once guessing for its round is over: before that, the prompt is the
+    drawer's secret and the guesses are the guesser's.
+    """
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    round: int
     player_id: str = Field(alias="playerId")
+    # The drawer's card, in the drawer's language.
+    category: str = ""
+    items: list[RevealText] = Field(default_factory=list)
+    guesser_id: str | None = Field(default=None, alias="guesserId")
+    guesses: list[RevealText] = Field(default_factory=list)
+
+
+class GalleryDrawingPayload(DrawingReveal):
+    """One completed drawing retained for the end-of-game gallery, with its reveal."""
+
+    round: int
     name: str
     color: str | None = None
     drawing: str
@@ -360,6 +383,9 @@ class RoomStateEvent(ServerEventModel):
     # prompt without relying on client-side persistence. None outside a round or
     # for connections that have not joined yet.
     card: PlayerCardPayload | None = None
+    # The last round_complete, while the room shows round results, so a reconnect
+    # restores the results screen. None in every other phase.
+    round_complete: RoundCompleteServerEvent | None = Field(default=None, alias="roundComplete")
     ready_count: int = Field(default=0, alias="readyCount")
     total_players: int = Field(default=0, alias="totalPlayers")
     pad_visibility: bool = Field(alias="padVisibility")
@@ -505,6 +531,8 @@ class RoundCompleteServerEvent(ServerEventModel):
     results: list[RoundResultItem]
     scores: dict[str, int]
     highlights: RoundHighlights | None = None
+    # One entry per card dealt this round, drawn or not.
+    reveal: list[DrawingReveal] = Field(default_factory=list)
 
 
 class GameCompleteServerEvent(ServerEventModel):

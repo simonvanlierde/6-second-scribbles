@@ -12,8 +12,10 @@ from fastapi import HTTPException
 from app.categories import service as category_service
 from app.core.types import GamePhase
 from app.rooms.protocol import (
+    DrawingReveal,
     GameCompleteServerEvent,
     ReadyStatusEvent,
+    RevealText,
     RoundCompleteServerEvent,
     RoundHighlight,
     RoundHighlights,
@@ -269,17 +271,49 @@ def _collect_miss_candidates(
     *,
     player_id: str,
     guesses: list[str],
-    matched_guesses: set[str],
+    matched: dict[int, int],
     targets: list[GuessTarget],
     miss_candidates: list[tuple[str, str, float]],
     locale: str | None,
 ) -> None:
     """Append (player_id, guess, distance) for each guess that matched no target."""
-    for guess in guesses:
-        if guess in matched_guesses or not normalize_text(guess):
+    for index, guess in enumerate(guesses):
+        if index in matched or not normalize_text(guess):
             continue
         nearest = max((guess_matcher.fuzzy_match(guess, t.label, locale)[1] for t in targets), default=0.0)
         miss_candidates.append((player_id, guess, 100.0 - nearest))
+
+
+def build_reveal(room: GameRoom, matches: dict[str, dict[int, int]]) -> list[DrawingReveal]:
+    """Pair each card dealt this round with the guesses made about its drawing.
+
+    ``matches`` maps a guesser to the guess indexes that scored and the item each one
+    matched; a guesser left out scored nothing.
+    """
+    submissions = {s.target_player_id: s for s in room.metadata.guess_submissions}
+    guessers = {target: guesser for guesser, target in room.metadata.guess_targets.items()}
+    reveal: list[DrawingReveal] = []
+    for drawer_id, card in room.metadata.player_assignments.items():
+        submission = submissions.get(drawer_id)
+        matched = matches.get(submission.player_id, {}) if submission else {}
+        found = set(matched.values())
+        reveal.append(
+            DrawingReveal(
+                playerId=drawer_id,
+                category=card.category,
+                items=[
+                    RevealText(text=item, matched=index < len(card.item_ids) and card.item_ids[index] in found)
+                    for index, item in enumerate(card.items)
+                ],
+                guesserId=submission.player_id if submission else guessers.get(drawer_id),
+                guesses=[
+                    RevealText(text=guess, matched=index in matched)
+                    for index, guess in enumerate(submission.guesses if submission else [])
+                    if guess.strip()
+                ],
+            ),
+        )
+    return reveal
 
 
 async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEvent:
@@ -287,6 +321,7 @@ async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEv
     results: list[RoundResultItem] = []
     round_points: dict[str, int] = dict.fromkeys(room.players, 0)
     miss_candidates: list[tuple[str, str, float]] = []
+    matches: dict[str, dict[int, int]] = {}
 
     for submission in room.metadata.guess_submissions:
         player_id = submission.player_id
@@ -321,14 +356,15 @@ async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEv
                 exc.detail,
             )
             targets = []
-        matched_guesses = guess_matcher.score_guesses_against_targets(guesses, targets, locale)
-        correct_count = len(matched_guesses)
+        matched = guess_matcher.score_guesses_against_targets(guesses, targets, locale)
+        matches[player_id] = matched
+        correct_count = len(matched)
         points_earned = correct_count * POINTS_PER_CORRECT_GUESS
 
         _collect_miss_candidates(
             player_id=player_id,
             guesses=guesses,
-            matched_guesses=set(matched_guesses),
+            matched=matched,
             targets=targets,
             miss_candidates=miss_candidates,
             locale=locale,
@@ -356,13 +392,14 @@ async def score_round(room: GameRoom, db: AsyncSession) -> RoundCompleteServerEv
         results=results,
         scores=dict(room.metadata.player_scores),
         highlights=compute_highlights(results, room.metadata.guess_submissions, miss_candidates),
+        reveal=build_reveal(room, matches),
     )
 
 
 def no_points_round_event(room: GameRoom) -> RoundCompleteServerEvent:
     """End the round without new points, for when scoring itself failed."""
     room.metadata.game_phase = GamePhase.ROUND_RESULTS
-    return RoundCompleteServerEvent(results=[], scores=dict(room.metadata.player_scores))
+    return RoundCompleteServerEvent(results=[], scores=dict(room.metadata.player_scores), reveal=build_reveal(room, {}))
 
 
 def game_complete_event(room: GameRoom, *, reason: GameEndReason | None = None) -> GameCompleteServerEvent:
