@@ -22,8 +22,8 @@ function computeTimeLeft(startTime: number | null | undefined, duration: number,
 }
 
 export function useGameTimer({ startTime, duration, onExpire, warningThreshold = 10 }: UseGameTimerOptions) {
-  const { serverNow } = useGameStore();
-  const initialTimeLeft = computeTimeLeft(resolve(startTime), resolve(duration), serverNow());
+  const store = useGameStore();
+  const initialTimeLeft = computeTimeLeft(resolve(startTime), resolve(duration), store.serverNow());
   let timeLeft = $state(initialTimeLeft);
   let expired = false;
   let wasWarning = initialTimeLeft <= warningThreshold;
@@ -35,7 +35,7 @@ export function useGameTimer({ startTime, duration, onExpire, warningThreshold =
     interval = undefined;
   }
   function refresh() {
-    timeLeft = computeTimeLeft(resolve(startTime), resolve(duration), serverNow());
+    timeLeft = computeTimeLeft(resolve(startTime), resolve(duration), store.serverNow());
     const warning = timeLeft <= warningThreshold;
     if (warning && !wasWarning && timeLeft > 0) announce(t("phase.timeLow", { count: timeLeft }));
     wasWarning = warning;

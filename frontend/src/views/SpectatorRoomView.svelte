@@ -23,7 +23,7 @@ const canJoin = $derived(
 );
 
 function joinGame() {
-  store.setSpectatorMode(false);
+  store.isSpectatorMode = false;
   store.setLocalPlayer(getOrCreatePlayerId(), store.localPlayerName);
   // Show "Connecting" until the snapshot that includes us, not the spectator's copy.
   store.hydrated = false;

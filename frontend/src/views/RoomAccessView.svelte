@@ -140,13 +140,13 @@ function connectToRoom(observeOnly = false) {
 
   isSubmitting = true;
   store.localPlayerName = name;
-  store.setRoomCode(roomCode);
+  store.roomCode = roomCode;
 
   if (observeOnly) {
-    store.setSpectatorMode(true);
+    store.isSpectatorMode = true;
     connect(roomCode, { observeOnly: true });
   } else {
-    store.setSpectatorMode(false);
+    store.isSpectatorMode = false;
     store.setLocalPlayer(getOrCreatePlayerId(), name);
     connect(roomCode);
   }

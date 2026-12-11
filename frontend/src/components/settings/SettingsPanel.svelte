@@ -76,7 +76,7 @@ function onLocaleToggle(e: Event) {
   pop.style.left = "auto";
 }
 function selectLocale(code: string) {
-  store.setLocalPlayerLocale(code);
+  store.localPlayerLocale = code;
   localePopoverRef?.hidePopover();
 }
 
@@ -149,7 +149,7 @@ function selectTheme(value: Theme) {
         >
           <AvatarColorPicker
             modelValue={store.localAvatarColor}
-            onmodelValueChange={store.setLocalPlayerColor}
+            onmodelValueChange={(color) => store.setLocalPlayerColor(color)}
             {initial}
           ></AvatarColorPicker>
         </div>

@@ -111,7 +111,7 @@ $effect(() => {
     {/if}
     <HdToast />
     <div class="sr-only" role="status" aria-atomic="true">{announcer.message}</div>
-    <SettingsPanel bind:open={() => settings.isOpen, (value) => { settings.isOpen = value; }} />
+    <SettingsPanel bind:open={settings.isOpen} />
   </div>
 
 <style>

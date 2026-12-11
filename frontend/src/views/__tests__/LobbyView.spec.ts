@@ -45,7 +45,7 @@ function seedLobby({ host = true, alone = false } = {}) {
         ],
   );
   store.localPlayerId = host ? "p1" : "p2";
-  store.setHost("p1");
+  store.hostId = "p1";
   store.applySettingsUpdate({
     difficulty: "medium",
     rounds: 4,

@@ -195,7 +195,7 @@ describe("player locale state", () => {
     store.localPlayerId = "p1";
     store.addPlayer("p1", "Alice");
 
-    store.setLocalPlayerLocale("fr");
+    store.localPlayerLocale = "fr";
 
     expect(store.localPlayerLocale).toBe("fr");
   });
@@ -640,7 +640,7 @@ describe("reset", () => {
     store.addPlayer("p1", "Alice");
     store.gamePhase = "drawing";
     store.hostId = "p1";
-    store.setRoomCode("ABCDEF");
+    store.roomCode = "ABCDEF";
     store.applyPartialStroke("p1", { color: "#f00", width: 3, points: [] }, true);
     store.reset();
 
@@ -851,7 +851,7 @@ describe("reset", () => {
   it("keeps the player's chosen language", () => {
     const store = useGameStore();
     const chosen = store.localPlayerLocale === "nl" ? "fr" : "nl";
-    store.setLocalPlayerLocale(chosen);
+    store.localPlayerLocale = chosen;
     store.reset();
     expect(store.localPlayerLocale).toBe(chosen);
   });

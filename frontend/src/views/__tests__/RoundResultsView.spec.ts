@@ -126,7 +126,7 @@ describe("RoundResultsView", () => {
 
   it("gives the host Pause and Next, and Next alone once paused", async () => {
     const store = useGameStore();
-    store.setHost("p2");
+    store.hostId = "p2";
     store.onResultsTimer({ startTime: store.serverNow(), seconds: 15, held: false });
     const wrapper = render(RoundResultsView);
     const buttons = () => Array.from(wrapper.container.querySelectorAll(".round-results__actions button"));
@@ -145,7 +145,7 @@ describe("RoundResultsView", () => {
 
   it("tells everyone else who paused, and gives them no controls", async () => {
     const store = useGameStore();
-    store.setHost("p1");
+    store.hostId = "p1";
     store.onResultsTimer({ startTime: store.serverNow(), seconds: 120, held: true });
     const wrapper = render(RoundResultsView);
 
@@ -155,7 +155,7 @@ describe("RoundResultsView", () => {
 
   it("has no Pause or Next after the last round", () => {
     const store = useGameStore();
-    store.setHost("p2");
+    store.hostId = "p2";
     store.currentRound = 3;
     store.onResultsTimer({ startTime: store.serverNow(), seconds: 5, held: false });
 
@@ -166,7 +166,7 @@ describe("RoundResultsView", () => {
     const store = useGameStore();
     store.setPlayers([{ id: "p1", name: "Solo" }]);
     store.localPlayerId = "p1";
-    store.setHost("p1");
+    store.hostId = "p1";
 
     const wrapper = render(RoundResultsView);
     await fireEvent.click(wrapper.container.querySelector('[aria-label="Leave"]')!);
