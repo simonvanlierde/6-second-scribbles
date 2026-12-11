@@ -98,6 +98,7 @@
   "game.waitingForRound": "等待回合開始...",
   "drawing.finish": "完成",
   "drawing.waiting": "等待中…",
+  "drawingViewer.open": "放大 {name} 的圖畫",
   "drawing.color": "顏色",
   "drawing.size": "大小",
   "drawing.clear": "清除",

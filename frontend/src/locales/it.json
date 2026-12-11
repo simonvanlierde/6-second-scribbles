@@ -98,6 +98,7 @@
   "game.waitingForRound": "In attesa che inizi il turno...",
   "drawing.finish": "Fine",
   "drawing.waiting": "In attesa…",
+  "drawingViewer.open": "Ingrandisci il disegno di {name}",
   "drawing.color": "Colore",
   "drawing.size": "Dimensione",
   "drawing.clear": "Cancella",

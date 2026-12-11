@@ -61,4 +61,17 @@ describe("DrawingRevealGrid", () => {
     expect(badge !== null).toBe(true);
     expect(badge.textContent!).toContain("2");
   });
+
+  it("opens a tapped drawing full size and closes it again", async () => {
+    const wrapper = render(DrawingRevealGrid);
+    const dialog = () => wrapper.container.querySelector<HTMLDialogElement>("dialog.hd-viewer")!;
+    expect(dialog().open).toBe(false);
+
+    await fireEvent.click(wrapper.getByRole("button", { name: "Enlarge Alice's drawing" }));
+    expect(dialog().open).toBe(true);
+    expect(dialog().querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+
+    await fireEvent.click(dialog().querySelector('[data-testid="hd-dialog-close"]')!);
+    expect(dialog().open).toBe(false);
+  });
 });

@@ -98,6 +98,7 @@
   "game.waitingForRound": "Warte darauf, dass die Runde startet...",
   "drawing.finish": "Fertig",
   "drawing.waiting": "Warte…",
+  "drawingViewer.open": "{name}s Zeichnung vergrößern",
   "drawing.color": "Farbe",
   "drawing.size": "Größe",
   "drawing.clear": "Löschen",

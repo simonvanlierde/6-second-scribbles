@@ -98,6 +98,7 @@
   "game.waitingForRound": "Czekamy na start rundy...",
   "drawing.finish": "Zakończ",
   "drawing.waiting": "Czekam…",
+  "drawingViewer.open": "Powiększ rysunek gracza {name}",
   "drawing.color": "Kolor",
   "drawing.size": "Rozmiar",
   "drawing.clear": "Wyczyść",

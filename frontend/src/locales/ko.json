@@ -98,6 +98,7 @@
   "game.waitingForRound": "라운드가 시작되길 기다리는 중...",
   "drawing.finish": "완료",
   "drawing.waiting": "기다리는 중…",
+  "drawingViewer.open": "{name}님의 그림 크게 보기",
   "drawing.color": "색상",
   "drawing.size": "크기",
   "drawing.clear": "지우기",

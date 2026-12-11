@@ -98,6 +98,7 @@
   "game.waitingForRound": "Wachten tot de ronde begint...",
   "drawing.finish": "Klaar",
   "drawing.waiting": "Wachten…",
+  "drawingViewer.open": "Tekening van {name} vergroten",
   "drawing.color": "Kleur",
   "drawing.size": "Grootte",
   "drawing.clear": "Wissen",
