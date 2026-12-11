@@ -34,6 +34,12 @@ async def _session(room: GameRoom, player_id: str) -> RoomWebSocketSession:
     return session
 
 
+def _show_wall(room: GameRoom, drawer: str) -> None:
+    """Put the room on round results, with `drawer`'s drawing on the wall."""
+    room.round_drawings[drawer] = DRAWING_DATA_URL
+    room.metadata.game_phase = GamePhase.ROUND_RESULTS
+
+
 @pytest.mark.parametrize("phase", list(GamePhase))
 async def test_draw_stroke_relays_only_a_drawing_and_only_while_drawing(phase: GamePhase) -> None:
     """Extra keys never reach other players, and a drawing outside DRAWING is not relayed."""
@@ -102,6 +108,7 @@ async def test_non_draw_events_are_budgeted_per_connection(monkeypatch: pytest.M
     room = GameRoom("RELAY2")
     attacker = await _session(room, "a")
     victim = await _seat(room, "b")
+    _show_wall(room, "b")
     victim.sent_texts.clear()
 
     for _ in range(200):
@@ -116,11 +123,35 @@ async def test_reaction_to_someone_not_in_the_room_is_dropped() -> None:
     room = GameRoom("RELAY3")
     attacker = await _session(room, "a")
     victim = await _seat(room, "b")
+    _show_wall(room, "b")
     victim.sent_texts.clear()
 
     await attacker.handle(json.dumps({"type": "reaction_send", "drawingId": "nobody", "reactionKey": "laugh"}))
 
     assert victim.sent_texts == []
+
+
+@pytest.mark.parametrize("spectator", [False, True], ids=["player", "spectator"])
+@pytest.mark.parametrize("phase", list(GamePhase))
+async def test_reactions_relay_only_on_the_round_results_wall(phase: GamePhase, *, spectator: bool) -> None:
+    """A reaction outside round results, or to a drawing not on the wall, is not relayed."""
+    room = GameRoom("RELAY5")
+    victim = await _seat(room, "b")
+    await _seat(room, "c")  # in the room, but drew nothing this round
+    _show_wall(room, "b")
+    room.metadata.game_phase = phase
+    if spectator:
+        reactor = RoomWebSocketSession(room, as_websocket(TestWebSocket()))
+        await reactor.handle(json.dumps({"type": "watch"}))
+    else:
+        reactor = await _session(room, "a")
+    victim.sent_texts.clear()
+
+    for drawing_id in ("b", "c"):
+        await reactor.handle(json.dumps({"type": "reaction_send", "drawingId": drawing_id, "reactionKey": "laugh"}))
+
+    relayed = [json.loads(text)["drawingId"] for text in victim.sent_texts]
+    assert relayed == (["b"] if phase == GamePhase.ROUND_RESULTS else [])
 
 
 def test_join_with_empty_player_id_gets_no_seat(test_client: TestClient) -> None:
@@ -139,6 +170,7 @@ async def test_reaction_burst_does_not_starve_game_events(monkeypatch: pytest.Mo
     room = GameRoom("RELAY4")
     player = await _session(room, "a")
     await _seat(room, "b")
+    _show_wall(room, "b")
 
     for _ in range(200):
         await player.handle(json.dumps({"type": "reaction_send", "drawingId": "b", "reactionKey": "laugh"}))

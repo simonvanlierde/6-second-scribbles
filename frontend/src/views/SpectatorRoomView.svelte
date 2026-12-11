@@ -1,5 +1,6 @@
 <script lang="ts">
 import AllDrawingsGallery from "@/components/results/AllDrawingsGallery.svelte";
+import CrowdFavorite from "@/components/results/CrowdFavorite.svelte";
 import DrawingRevealGrid from "@/components/results/DrawingRevealGrid.svelte";
 import WinnerCard from "@/components/results/WinnerCard.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
@@ -77,12 +78,13 @@ const phaseLabel = $derived.by(() => {
       {:else}<p class="spectator-body">{t("spectator.noDrawingsYet")}</p>
     {/if}</HdCard>
     {:else if store.gamePhase === 'round_results'}<HdCard class="spectator-section">
-      <DrawingRevealGrid readonly />
+      <DrawingRevealGrid />
     </HdCard>
     {:else if store.gamePhase === 'final_results'}{#if store.gameEndReason === "not_enough_players"}<p class="spectator-body">
         {t("finalResults.notEnoughPlayers")}
       </p>{/if}
       <WinnerCard {winners} score={topScore} />
+      <CrowdFavorite favorites={store.crowdFavorites} drawings={store.drawingHistory} />
       <HdCard class="spectator-section"><AllDrawingsGallery drawings={store.drawingHistory} /></HdCard>
     {/if}
 

@@ -27,6 +27,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A reaction on the round results wall now floats up from that drawing on every screen. With reduced motion on, only the count goes up.
 - Final results name the crowd favourite: the drawing that got the most reactions over the game, shown with its reaction count. Tied drawings all win, and there is none when nobody reacted. A reaction counts once per person per emoji, drawings that more people reacted to rank first, and reactions to your own drawing do not count.
 - The host can pause round results to look at the drawings longer, and press Next round to move on. A pause lasts at most 2 minutes, then the next round starts anyway. Everyone sees one countdown, in the header, set by the server, so a rejoining player sees the time that is really left, and the last round's results no longer count down from 15 while the final results arrive after 5.
+- Spectators can react to the drawings on the round results wall, and everyone sees their reactions float up. Spectators also see the crowd favourite at the end of the game. Only players' reactions pick the crowd favourite.
 
 ### Changed
 

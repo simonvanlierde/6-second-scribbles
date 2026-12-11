@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import time
 from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
@@ -15,6 +14,7 @@ from app.rooms.actions import (
     dispatch_event,
     handle_disconnect,
 )
+from app.rooms.manager import RateWindow
 from app.rooms.protocol import (
     JOIN_EVENT_TYPE,
     ErrorEventType,
@@ -29,31 +29,15 @@ if TYPE_CHECKING:
 
     from app.core.types import LanguageCode
     from app.rooms.manager import GameRoom
+    from app.rooms.protocol import ClientEventModel
     from app.users.models import User
 
 logger = logging.getLogger(__name__)
 
-# A spectator only watches: anything else it sends is refused.
-OBSERVER_EVENT_TYPES = frozenset({"heartbeat", "leave", "request_game_state", "watch"})
+# A spectator watches and reacts to drawings: anything else it sends is refused.
+OBSERVER_EVENT_TYPES = frozenset({"heartbeat", "leave", "reaction_send", "request_game_state", "watch"})
 CONNECTION_JOIN_TIMEOUT_SECONDS = 10
 DRAW_EVENT_TYPES = frozenset({"draw_stroke", "draw_stroke_partial"})
-
-
-class _RateWindow:
-    """Count events in fixed windows; settings are read per call so tests can patch them."""
-
-    def __init__(self) -> None:
-        self._start = 0.0
-        self._count = 0
-
-    def allow(self, limit: int, seconds: float) -> bool:
-        """Count one event and return whether it fits the current window."""
-        now = time.monotonic()
-        if now - self._start >= seconds:
-            self._start = now
-            self._count = 0
-        self._count += 1
-        return self._count <= limit
 
 
 class RoomWebSocketSession:
@@ -65,10 +49,10 @@ class RoomWebSocketSession:
         self.player_id: str | None = None
         self.is_observer = False
         self.current_user = current_user
-        self._draw_window = _RateWindow()
-        self._event_window = _RateWindow()
-        self._reaction_window = _RateWindow()
-        self._state_window = _RateWindow()
+        self._draw_window = RateWindow()
+        self._event_window = RateWindow()
+        self._reaction_window = RateWindow()
+        self._state_window = RateWindow()
 
     def resolve_join_locale(self, preferred_locale: LanguageCode | None) -> LanguageCode:
         """Choose the effective locale for this websocket player."""
@@ -106,6 +90,24 @@ class RoomWebSocketSession:
         """
         return self._state_window.allow(settings.ws_state_requests_per_window, settings.ws_state_window_seconds)
 
+    def _within_budget(self, event: ClientEventModel) -> bool:
+        """Count the event against its rate window and return whether it may go on.
+
+        Every event a client sends may fan out to the whole room on this one worker, so
+        each connection gets a budget. Draw events have their own, larger one, and
+        reactions their own, so a burst of taps never drops a ready, guess or leave.
+        """
+        if event.type in DRAW_EVENT_TYPES:
+            return self._draw_window.allow(settings.ws_draw_messages_per_window, settings.ws_draw_window_seconds)
+        limit, seconds = settings.ws_event_messages_per_window, settings.ws_event_window_seconds
+        if not isinstance(event, ReactionSendEvent):
+            return self._event_window.allow(limit, seconds)
+        if not self._reaction_window.allow(limit, seconds):
+            return False
+        # One person can open max_observers spectator sockets, so a room's spectators
+        # also share one connection's reaction budget between them.
+        return not self.is_observer or self.room.observer_reaction_window.allow(limit, seconds)
+
     async def handle(self, payload: object) -> None:
         """Parse one inbound message and dispatch it."""
         try:
@@ -116,16 +118,8 @@ class RoomWebSocketSession:
             return
         # A fault past parsing is a server bug, not a bad payload: log it with its traceback.
         try:
-            # Every event a client sends may fan out to the whole room on this one worker,
-            # so each connection gets a budget. Draw events have their own, larger one, and
-            # reactions their own, so a burst of taps never drops a ready, guess or leave.
             # The excess is dropped silently: a legitimate fast client is never disconnected.
-            if event.type in DRAW_EVENT_TYPES:
-                allowed = self._draw_window.allow(settings.ws_draw_messages_per_window, settings.ws_draw_window_seconds)
-            else:
-                window = self._reaction_window if isinstance(event, ReactionSendEvent) else self._event_window
-                allowed = window.allow(settings.ws_event_messages_per_window, settings.ws_event_window_seconds)
-            if not allowed:
+            if not self._within_budget(event):
                 return
             if self.is_observer and event.type not in OBSERVER_EVENT_TYPES:
                 await self.send_error("permission_error", "spectator", "Spectators cannot take part in the game.")

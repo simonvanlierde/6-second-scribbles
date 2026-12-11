@@ -143,3 +143,16 @@ async def test_more_people_beat_one_person_tapping_every_reaction(sessions: dict
     await _react(sessions[ANNA], CLEO)
     await _react(sessions[BEN], CLEO)
     assert _favorites(room) == [{"playerId": CLEO, "round": 1, "reactions": 2}]
+
+
+async def test_spectator_reactions_do_not_vote(sessions: dict[str, RoomWebSocketSession]) -> None:
+    """Spectators react on the wall, but one person with many spectator tabs cannot pick the favorite."""
+    room = sessions[ANNA].room
+    _show_round(room, 1)
+    for _ in range(3):
+        spectator = RoomWebSocketSession(room, as_websocket(TestWebSocket()))
+        await spectator.handle(json.dumps({"type": "watch"}))
+        await _react(spectator, BEN)
+    await _react(sessions[CLEO], ANNA)
+
+    assert _favorites(room) == [{"playerId": ANNA, "round": 1, "reactions": 1}]

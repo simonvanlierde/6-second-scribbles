@@ -32,6 +32,8 @@ PROTOCOL_VERSION = 1
 # Client-chosen ids are echoed into every roster and relay, so bound them; "" would
 # pass for "not joined" in truthiness checks.
 PlayerId = Annotated[str, Field(min_length=1, max_length=64)]
+# The id that stands for every spectator, as the sender of their reactions.
+OBSERVER_ID = "observer"
 # A finished round drawing as the client encodes it (lib/drawingImage.ts). Anything
 # else would be stored and replayed to every viewer as an <img> source.
 DRAWING_DATA_URL_PATTERN = r"^data:image/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$"
