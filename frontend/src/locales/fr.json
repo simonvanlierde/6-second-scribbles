@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} joueur dans le salon} other {{count} joueurs dans le salon}}",
   "roomEntry.invalidCodeText": "Les codes de salon comportent 6 caractères utilisant A–Z et 0–9. Vérifie le code et réessaie.",
   "roomEntry.tryGoBack": "Essaie de retourner dans la salle d'attente et de ressaisir le code.",
-  "roomEntry.enterYourName": "Entre ton nom",
   "roomEntry.nameRequired": "Entre ton nom pour rejoindre",
   "roomEntry.yourName": "Ton nom",
   "roomEntry.back": "Retour",
@@ -255,5 +254,10 @@
   "about.madeBy": "Créé par Simon van Lierde",
   "about.source": "Code source",
   "about.license": "Licence MIT",
-  "settings.title": "Paramètres"
+  "settings.title": "Paramètres",
+  "common.loading": "Chargement…",
+  "roomAccess.title": "Rejoindre le salon {code}",
+  "roomAccess.nextLobby": "Choisis un nom et rejoins la partie. L’hôte la lance quand tout le monde est là.",
+  "roomAccess.nextRoundResults": "Une manche vient de se terminer. Rejoins maintenant pour jouer dès la suivante.",
+  "roomAccess.nextFinalResults": "Une partie vient de se terminer. Rejoins maintenant pour jouer la suivante."
 }

@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} jugador en la sala} other {{count} jugadores en la sala}}",
   "roomEntry.invalidCodeText": "Los códigos de sala tienen 6 caracteres usando A–Z y 0–9. Revisa el código e inténtalo de nuevo.",
   "roomEntry.tryGoBack": "Intenta volver al vestíbulo y volver a introducir el código.",
-  "roomEntry.enterYourName": "Ingresa tu nombre",
   "roomEntry.nameRequired": "Ingresa tu nombre para unirte",
   "roomEntry.yourName": "Tu nombre",
   "roomEntry.back": "Atrás",
@@ -255,5 +254,10 @@
   "about.madeBy": "Creado por Simon van Lierde",
   "about.source": "Código fuente",
   "about.license": "Licencia MIT",
-  "settings.title": "Configuración"
+  "settings.title": "Configuración",
+  "common.loading": "Cargando…",
+  "roomAccess.title": "Unirse a la sala {code}",
+  "roomAccess.nextLobby": "Elige un nombre y únete. El anfitrión empieza la partida cuando estén todos.",
+  "roomAccess.nextRoundResults": "Acaba de terminar una ronda. Únete ahora para jugar desde la siguiente.",
+  "roomAccess.nextFinalResults": "Acaba de terminar una partida. Únete ahora para jugar la siguiente."
 }

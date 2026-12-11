@@ -3,60 +3,20 @@ import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdInput from "@/components/ui/HdInput.svelte";
 import { showNotification } from "@/composables/notifications.svelte";
-import { useGameConnection } from "@/composables/useGameConnection.svelte";
-import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
-import { CreateRoomResponseSchema, QuickPlayResponseSchema, RoomStatusResponseSchema } from "@/generated/api";
+import { roomCreationError, useCreateRoom } from "@/composables/useCreateRoom";
+import { QuickPlayResponseSchema, RoomStatusResponseSchema } from "@/generated/api";
 import { t } from "@/i18n";
-import { ApiError, apiRequest } from "@/lib/api";
-import { useRouter } from "@/router";
+import { apiRequest } from "@/lib/api";
 import { generateRandomName } from "@/shared/nameGenerator";
-import { getOrCreatePlayerId } from "@/shared/playerIdentity";
 import { isValidRoomCode, normalizeRoomCode } from "@/shared/roomCode";
 import { useGameStore } from "@/stores/game.svelte";
 
-const router = useRouter();
 const store = useGameStore();
-const { connect } = useGameConnection();
-const { openForName } = useSettingsPanel();
+const { ensurePlayerName, enterRoom, createRoom } = useCreateRoom();
 
 let roomCodeModel = $state("");
 let isCheckingRoom = $state(false);
 let isQuickPlaying = $state(false);
-
-function ensurePlayerName(resume: () => void): boolean {
-  if (store.localPlayerName.trim()) return true;
-  // Open the name prompt and resume this action once a name is set, so the
-  // player's click isn't lost to the detour through Settings.
-  openForName(resume);
-  return false;
-}
-
-// 429 means the network's room cap or the creation rate limit; an immediate retry fails too.
-function roomCreationError(err: unknown, fallbackKey: string): string {
-  return t(err instanceof ApiError && err.status === 429 ? "notifications.tooManyRooms" : fallbackKey);
-}
-
-async function navigateToRoom(roomCode: string) {
-  const playerId = getOrCreatePlayerId();
-  store.setLocalPlayer(playerId, store.localPlayerName.trim());
-  store.setRoomCode(roomCode);
-  connect(roomCode);
-  await router.push({ name: "room", params: { roomCode } });
-}
-
-async function handleCreateRoom() {
-  if (!ensurePlayerName(handleCreateRoom)) return;
-  try {
-    // Trailing slash: the backend route is "/" under /rooms, so "/api/rooms" costs a 307 redirect.
-    const data = await apiRequest("/api/rooms/", {
-      method: "POST",
-      schema: CreateRoomResponseSchema,
-    });
-    await navigateToRoom(data.room_code);
-  } catch (err) {
-    showNotification(roomCreationError(err, "notifications.createRoomFailed"), "error");
-  }
-}
 
 async function handleJoinRoom() {
   if (!ensurePlayerName(handleJoinRoom)) return;
@@ -86,7 +46,7 @@ async function handleJoinRoom() {
     isCheckingRoom = false;
   }
 
-  await navigateToRoom(code);
+  await enterRoom(code);
 }
 
 async function handleQuickPlay() {
@@ -99,7 +59,7 @@ async function handleQuickPlay() {
       method: "POST",
       schema: QuickPlayResponseSchema,
     });
-    await navigateToRoom(data.room_code);
+    await enterRoom(data.room_code);
   } catch (err) {
     showNotification(roomCreationError(err, "notifications.connectFailed"), "error");
   } finally {
@@ -110,7 +70,7 @@ async function handleQuickPlay() {
 
 <HdCard class="home-cta">
   <div class="home-cta__primary">
-    <HdButton variant="primary" onclick={handleCreateRoom}> {t("home.createRoom")} </HdButton>
+    <HdButton variant="primary" onclick={createRoom}> {t("home.createRoom")} </HdButton>
   </div>
 
   <div class="home-cta__join">

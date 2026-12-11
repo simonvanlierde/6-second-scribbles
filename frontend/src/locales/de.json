@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} Spieler im Raum} other {{count} Spieler im Raum}}",
   "roomEntry.invalidCodeText": "Raumcodes bestehen aus 6 Zeichen mit A–Z und 0–9. Prüfe den Code und versuche es erneut.",
   "roomEntry.tryGoBack": "Geh zurück zur Lobby und gib den Code erneut ein.",
-  "roomEntry.enterYourName": "Gib deinen Namen ein",
   "roomEntry.nameRequired": "Gib deinen Namen ein, um beizutreten",
   "roomEntry.yourName": "Dein Name",
   "roomEntry.back": "Zurück",
@@ -255,5 +254,10 @@
   "about.madeBy": "Von Simon van Lierde",
   "about.source": "Quellcode",
   "about.license": "MIT-Lizenz",
-  "settings.title": "Einstellungen"
+  "settings.title": "Einstellungen",
+  "common.loading": "Wird geladen…",
+  "roomAccess.title": "Raum {code} betreten",
+  "roomAccess.nextLobby": "Wähle einen Namen und tritt bei. Der Host startet das Spiel, wenn alle da sind.",
+  "roomAccess.nextRoundResults": "Eine Runde ist gerade vorbei. Tritt jetzt bei und spiel ab der nächsten Runde mit.",
+  "roomAccess.nextFinalResults": "Ein Spiel ist gerade vorbei. Tritt jetzt bei und spiel das nächste mit."
 }

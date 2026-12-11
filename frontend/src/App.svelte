@@ -5,6 +5,7 @@ import { onMount } from "svelte";
 import { fade } from "svelte/transition";
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
 import HdIconButton from "@/components/ui/HdIconButton.svelte";
+import HdLogo from "@/components/ui/HdLogo.svelte";
 import HdToast from "@/components/ui/HdToast.svelte";
 import { useAnnouncer } from "@/composables/useAnnouncer.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
@@ -60,12 +61,22 @@ onMount(() => {
       </svg>
     </HdIconButton>
 
+    {#snippet viewLoading()}
+      <div class="view-loading" role="status">
+        <HdLogo class="view-loading__logo" />
+        <p>{t("common.loading")}</p>
+      </div>
+    {/snippet}
     {#if route.name === "room"}
-      {#await import("@/views/RoomView.svelte") then view}
+      {#await import("@/views/RoomView.svelte")}
+        {@render viewLoading()}
+      {:then view}
         <view.default />
       {/await}
     {:else if route.name === "design-system"}
-      {#await import("@/views/DesignSystemView.svelte") then view}
+      {#await import("@/views/DesignSystemView.svelte")}
+        {@render viewLoading()}
+      {:then view}
         <view.default />
       {/await}
     {:else}
@@ -94,6 +105,19 @@ onMount(() => {
 #app {
   width: 100%;
   min-height: 100vh;
+}
+:global(.view-loading) {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-md);
+  color: var(--color-ink);
+}
+:global(.view-loading) p {
+  margin: 0;
 }
 :global(.app-settings-btn) {
   position: fixed;

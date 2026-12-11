@@ -102,14 +102,13 @@ for (const size of SIZES) {
       await page.goto("/rooms/abc123");
       const join = page.getByRole("button", { name: /join room/i });
       await expect(join).toBeVisible();
-      await page.getByLabel(/enter your name/i).focus();
+      await page.getByLabel(/^your name$/i).focus();
       await expect(join).toBeDisabled();
       await expect(join).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-      // The reason is visible text tied to the button, not colour alone.
+      // The reason is tied to the button for screen readers; on screen the "Your name" label says it.
       const hint = page.locator("#join-hint");
-      await expect(hint).toBeVisible();
       await expect(hint).toHaveText(/name to join/i);
       await expect(join).toHaveAttribute("aria-describedby", "join-hint");
 
@@ -117,9 +116,9 @@ for (const size of SIZES) {
       expect(contrast(disabled.fg, disabled.bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
       expect(disabled.opacity).toBe(1);
 
-      await page.getByLabel(/enter your name/i).fill("Ann");
+      await page.getByLabel(/^your name$/i).fill("Ann");
       await expect(join).toBeEnabled();
-      await expect(hint).toBeHidden();
+      await expect(hint).toHaveCount(0);
       await expect(join).toBeInViewport({ ratio: 1 });
     });
 
@@ -130,3 +129,40 @@ for (const size of SIZES) {
     });
   });
 }
+
+test.describe("invite page fits a phone before any scrolling", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("320x568: Join is on screen with an empty name", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mockRoom(page);
+    await page.goto("/rooms/abc123");
+    const join = page.getByRole("button", { name: /join room/i });
+    await expect(join).toBeDisabled();
+    const box = (await join.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(568);
+  });
+
+  test("390x844: the name field sits in the top half", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockRoom(page);
+    await page.goto("/rooms/abc123");
+    const name = page.getByLabel(/^your name$/i);
+    await expect(name).toBeVisible();
+    expect((await name.boundingBox())!.y).toBeLessThanOrEqual(420);
+  });
+});
+
+test("a slow room view shows the logo and Loading, never a blank page", async ({ page }) => {
+  await mockRoom(page);
+  await page.route(/RoomView/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue();
+  });
+  await page.goto("/rooms/abc123", { waitUntil: "domcontentloaded" });
+  const loading = page.getByRole("status").filter({ hasText: /loading/i });
+  await expect(loading).toBeVisible({ timeout: 300 });
+  await expect(loading.locator(".hd-logo")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /join room ABC123/i })).toBeVisible({ timeout: 10_000 });
+  await expect(loading).toHaveCount(0);
+});
