@@ -1,9 +1,14 @@
 // cspell:ignore dans joueur joueurs salon gracz gracze graczy pokoju punkt punkty sekund sekunda sekundy Została Zostało Zostały
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { i18n, setLocale, t } from "@/i18n";
 import en from "@/locales/en.json";
 import { SUPPORTED_LOCALES } from "@/shared/locales";
+
+// The Korean chunk fails to load, as it does offline or after a deploy replaced it.
+vi.mock("@/locales/ko.json?lingui", () => {
+  throw new Error("chunk failed");
+});
 
 const localeFiles = import.meta.glob<{ default: Record<string, unknown> }>("@/locales/*.json", { eager: true });
 
@@ -43,6 +48,16 @@ describe("setLocale", () => {
     await setLocale("de");
     expect(i18n.locale).toBe("de");
     expect(document.documentElement.lang).toBe("de");
+  });
+
+  it("keeps the current language when the chunk fails to load", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await setLocale("de");
+    await expect(setLocale("ko")).resolves.toBeUndefined();
+    expect(i18n.locale).toBe("de");
+    expect(document.documentElement.lang).toBe("de");
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it("leaves the document language alone for an unsupported locale", async () => {

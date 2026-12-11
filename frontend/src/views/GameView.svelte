@@ -15,7 +15,8 @@ $effect.pre(() => {
 });
 </script>
 
-  {#if gamePhase === 'drawing'}<DrawingPhase bind:this={drawingPhase} />
+  <!-- A client that missed the phases in between goes from one drawing round to the next: start it fresh. -->
+  {#if gamePhase === 'drawing'}{#key store.currentRound}<DrawingPhase bind:this={drawingPhase} />{/key}
   {:else if gamePhase === 'guessing'}<GuessingPhase />
   {:else}<main class="flex min-h-screen items-center justify-center">
     <div class="container">

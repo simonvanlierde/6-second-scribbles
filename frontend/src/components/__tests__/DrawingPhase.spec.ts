@@ -267,6 +267,27 @@ describe("DrawingPhase", () => {
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
     expect(leaveRoomMock).not.toHaveBeenCalled();
   });
+  it("starts the next drawing round fresh when the client missed everything in between", async () => {
+    const store = useGameStore();
+    const wrapper = render(GameView);
+    await nextTick();
+    const finish = () => wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLButtonElement;
+    await fireEvent.click(finish());
+    expect(finish().disabled).toBe(true);
+
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 2,
+      drawings: {},
+    } as never);
+    await nextTick();
+
+    expect(store.players.get("p1")?.drawing).toBeUndefined();
+    expect(finish().disabled).toBe(false);
+  });
+
   it("submits the unfinished drawing when the server advances to guessing", async () => {
     const store = useGameStore();
     const wrapper = render(GameView);

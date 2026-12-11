@@ -638,3 +638,122 @@ describe("player presence", () => {
     expect(store.players.get("p1")?.connected).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// room_state is authoritative for round state
+// ---------------------------------------------------------------------------
+
+describe("applyRoomState round state", () => {
+  type Store = ReturnType<typeof useGameStore>;
+  const snapshot = (fields: Record<string, unknown>) =>
+    ({
+      type: "room_state",
+      hostId: "p1",
+      difficulty: "medium",
+      maxRounds: 3,
+      players: [
+        { id: "p1", name: "Alice", color: null, connected: true },
+        { id: "p2", name: "Bob", color: null, connected: true },
+      ],
+      ...fields,
+    }) as never;
+  const card = (category: string) => ({ category, items: ["x"] });
+  const gallery = (...rounds: number[]) =>
+    rounds.map((round) => ({ round, playerId: "p2", name: "Bob", color: null, drawing: `data:r${round}` }));
+
+  it.each<{ name: string; first: Record<string, unknown>; next: Record<string, unknown>; check: (s: Store) => void }>([
+    {
+      name: "a missed start_round drops the other player's previous drawing",
+      first: { gamePhase: "guessing", currentRound: 1, drawings: { p2: "data:r1" } },
+      next: { gamePhase: "guessing", currentRound: 2, drawings: {} },
+      check: (s) => expect(s.players.get("p2")?.drawing).toBeUndefined(),
+    },
+    {
+      name: "a snapshot that carries a drawing replaces it",
+      first: { gamePhase: "guessing", currentRound: 1, drawings: { p2: "data:r1" } },
+      next: { gamePhase: "guessing", currentRound: 2, drawings: { p2: "data:r2" } },
+      check: (s) => expect(s.players.get("p2")?.drawing).toBe("data:r2"),
+    },
+    {
+      name: "a missed start_round drops our own previous drawing and card",
+      first: { gamePhase: "drawing", currentRound: 1, drawings: { p1: "data:own1" }, card: card("A") },
+      next: { gamePhase: "drawing", currentRound: 2, drawings: {}, card: null },
+      check: (s) => {
+        expect(s.players.get("p1")?.drawing).toBeUndefined();
+        expect(s.localPlayerCard).toBeUndefined();
+      },
+    },
+    {
+      name: "our own drawing and card survive a snapshot of the same drawing round that lacks them",
+      first: { gamePhase: "drawing", currentRound: 2, drawings: { p1: "data:own2" }, card: card("A") },
+      next: { gamePhase: "drawing", currentRound: 2, drawings: {}, card: null },
+      check: (s) => {
+        expect(s.players.get("p1")?.drawing).toBe("data:own2");
+        expect(s.localPlayerCard?.category).toBe("A");
+      },
+    },
+    {
+      name: "a card-less snapshot after the drawing phase clears the card",
+      first: { gamePhase: "drawing", currentRound: 1, card: card("A") },
+      next: { gamePhase: "round_results", currentRound: 1, card: null },
+      check: (s) => expect(s.localPlayerCard).toBeUndefined(),
+    },
+    {
+      name: "a snapshot card replaces ours",
+      first: { gamePhase: "drawing", currentRound: 1, card: card("A") },
+      next: { gamePhase: "drawing", currentRound: 2, card: card("B") },
+      check: (s) => expect(s.localPlayerCard?.category).toBe("B"),
+    },
+    {
+      name: "a missed round_complete adds the round to the gallery",
+      first: { gamePhase: "round_results", currentRound: 1, drawingHistory: gallery(1) },
+      next: { gamePhase: "final_results", currentRound: 2, drawingHistory: gallery(1, 2) },
+      check: (s) => expect(s.drawingHistory.map((e) => e.round)).toEqual([1, 2]),
+    },
+    {
+      name: "a missed restart drops the earlier game's gallery",
+      first: { gamePhase: "final_results", currentRound: 2, drawingHistory: gallery(1, 2) },
+      next: { gamePhase: "drawing", currentRound: 1, drawingHistory: [] },
+      check: (s) => expect(s.drawingHistory).toEqual([]),
+    },
+    {
+      name: "an empty server gallery mid-game (a restarted server) keeps ours",
+      first: { gamePhase: "round_results", currentRound: 1, drawingHistory: gallery(1) },
+      next: { gamePhase: "drawing", currentRound: 2, drawingHistory: [] },
+      check: (s) => expect(s.drawingHistory.map((e) => e.round)).toEqual([1]),
+    },
+    {
+      name: "a lobby snapshot replaces the lobby doodle",
+      first: { gamePhase: "lobby", currentRound: 0, lobbyStrokes: [{ color: "#000", width: 4, points: [0, 0, 1, 1] }] },
+      next: { gamePhase: "lobby", currentRound: 0, lobbyStrokes: [] },
+      check: (s) => expect(s.currentStrokes).toEqual([]),
+    },
+  ])("$name", ({ first, next, check }) => {
+    const store = useGameStore();
+    store.localPlayerId = "p1";
+    store.applyRoomState(snapshot(first));
+    store.applyRoomState(snapshot(next));
+    check(store);
+  });
+
+  it("a missed restart also resets the guess total", () => {
+    const store = useGameStore();
+    store.localPlayerId = "p1";
+    store.setPlayers([{ id: "p1", name: "Alice" }]);
+    completeRound(store, 1, [
+      { playerId: "p1", targetPlayerId: "p2", correctGuesses: 2, totalItems: 5, pointsEarned: 20 },
+    ]);
+    store.applyRoomState(snapshot({ gamePhase: "lobby", currentRound: 0 }));
+    expect(store.totalGuessesMade).toBe(0);
+  });
+});
+
+describe("reset", () => {
+  it("keeps the player's chosen language", () => {
+    const store = useGameStore();
+    const chosen = store.localPlayerLocale === "nl" ? "fr" : "nl";
+    store.setLocalPlayerLocale(chosen);
+    store.reset();
+    expect(store.localPlayerLocale).toBe(chosen);
+  });
+});
