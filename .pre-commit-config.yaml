@@ -29,7 +29,7 @@ repos:
 
   # Tolerates JSONC configs (tsconfig, VS Code settings).
   - repo: https://github.com/simonvanlierde/jsonvet
-    rev: b56355ba1b7dd807944177a126592f8cb2cd3255 # frozen: v3.5.1
+    rev: bcbb9c3eb6199f81d430fbf5643a6b774103e631 # frozen: v4.1.1
     hooks:
       - id: jsonvet
 
@@ -55,7 +55,7 @@ repos:
   # and impostor commits. Set GH_TOKEN to enable the audits that need the API;
   # without it only the offline subset runs.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7 # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
 
@@ -73,7 +73,7 @@ repos:
       - id: hadolint-docker
 
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: 539ea2e1c5a0eb8adeb5fe0b1e2eb66fa5827042 # frozen: v0.3.5
+    rev: bbae6c7d03f733058116f922c835a7fd500ce30a # frozen: v0.3.10
     hooks:
       - id: rumdl
         args: [--fix]
