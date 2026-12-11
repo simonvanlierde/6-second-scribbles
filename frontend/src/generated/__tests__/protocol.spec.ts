@@ -42,10 +42,10 @@ describe("server event schema", () => {
         },
       ],
       scores: { p1: 10 },
-      reveal: [{ playerId: "p2", category: "Animals" }],
+      futureField: [{ playerId: "p2", label: "x" }],
     });
 
-    expect(result).not.toHaveProperty("reveal");
+    expect(result).not.toHaveProperty("futureField");
     expect(result.type === "round_complete" && result.results[0]).not.toHaveProperty("guessedAt");
   });
 });
