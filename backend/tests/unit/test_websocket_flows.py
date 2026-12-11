@@ -11,7 +11,7 @@ import pytest
 
 from app.core.config import settings
 from app.core.types import GamePhase
-from app.rooms.player_lifecycle import IDENTITY_CONFLICT_ERROR, MAX_ABSENT_BINDINGS
+from app.rooms.player_lifecycle import MAX_ABSENT_BINDINGS
 from tests.constants import (
     ALICE,
     BOB,
@@ -19,6 +19,7 @@ from tests.constants import (
     DRAWING_DATA_URL,
     GAME_IN_PROGRESS,
     HOST_CANNOT_BE_VOTE_KICKED_ERROR,
+    IDENTITY_CONFLICT,
     JOIN_ERROR,
     KICK_ERROR,
     KICK_VOTE_STARTED,
@@ -261,7 +262,7 @@ def test_guest_seat_needs_its_rejoin_key(test_client: TestClient) -> None:
             with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
                 reply = join_player(intruder, PLAYER_1, "Mallory", rejoin_key=key)
                 assert reply["type"] == JOIN_ERROR
-                assert reply["error"] == IDENTITY_CONFLICT_ERROR
+                assert reply["error"] == IDENTITY_CONFLICT
 
     with test_client.websocket_connect(f"/ws/{room_id}") as owner_again:
         assert join_player(owner_again, PLAYER_1, ALICE, rejoin_key="owner-key")["type"] == PLAYER_JOINED
@@ -281,7 +282,7 @@ def test_lobby_refresh_keeps_the_seat_bound_to_its_key(test_client: TestClient) 
         with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
             reply = join_player(intruder, PLAYER_2, "Mallory", rejoin_key="other-key")
             assert reply["type"] == JOIN_ERROR
-            assert reply["error"] == IDENTITY_CONFLICT_ERROR
+            assert reply["error"] == IDENTITY_CONFLICT
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest_again:
             assert join_player(guest_again, PLAYER_2, BOB, rejoin_key="guest-key")["type"] == PLAYER_JOINED
@@ -312,7 +313,7 @@ def test_drop_flood_cannot_free_a_refreshing_guest_seat(test_client: TestClient)
         with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
             reply = join_player(intruder, PLAYER_2, "Mallory", rejoin_key="other-key")
             assert reply["type"] == JOIN_ERROR
-            assert reply["error"] == IDENTITY_CONFLICT_ERROR
+            assert reply["error"] == IDENTITY_CONFLICT
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest_again:
             assert join_player(guest_again, PLAYER_2, BOB, rejoin_key="guest-key")["type"] == PLAYER_JOINED

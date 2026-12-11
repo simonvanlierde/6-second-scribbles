@@ -36,6 +36,10 @@ POINTS_PER_CORRECT_GUESS = 10
 SCORING_TIMEOUT_BUFFER_SECONDS = 3
 # Each player guesses someone else's drawing, so a game needs two to go on.
 MIN_PLAYERS = 2
+# Phase lengths when start_game leaves them out; the lobby's defaults
+# (GAME_SETTINGS in frontend/src/config/gameConfig.ts, checked by tests/unit/test_room_defaults.py).
+DEFAULT_DRAWING_SECONDS = 60
+DEFAULT_GUESSING_SECONDS = 60
 
 
 def configure_game(
@@ -47,8 +51,8 @@ def configure_game(
     max_rounds: int | None,
 ) -> None:
     """Initialize a new game from the lobby state."""
-    room.metadata.drawing_time_limit = drawing_time_limit
-    room.metadata.guessing_time_limit = guessing_time_limit or 60
+    room.metadata.drawing_time_limit = drawing_time_limit or DEFAULT_DRAWING_SECONDS
+    room.metadata.guessing_time_limit = guessing_time_limit or DEFAULT_GUESSING_SECONDS
     room.metadata.difficulty = difficulty or room.metadata.difficulty
     room.metadata.max_rounds = max_rounds or 5
     reset_game(room)
@@ -80,14 +84,14 @@ def start_guessing(room: GameRoom) -> int:
     or reset counters — doing so would invalidate in-flight submissions.
     """
     if room.metadata.game_phase == GamePhase.GUESSING:
-        return room.metadata.guessing_time_limit or 60
+        return room.metadata.guessing_time_limit or DEFAULT_GUESSING_SECONDS
     # Only connected players take part in guessing; a disconnected player should
     # not be assigned a (possibly blank) drawing to guess, nor be expected to submit.
     room.metadata.start_guessing(
         assign_guess_targets([player_id for player_id, player in room.players.items() if player.connected]),
         started_at=int(time.time() * 1000),
     )
-    return room.metadata.guessing_time_limit or 60
+    return room.metadata.guessing_time_limit or DEFAULT_GUESSING_SECONDS
 
 
 def expected_guessers(room: GameRoom) -> list[str]:
@@ -157,7 +161,7 @@ def record_guess_submission(room: GameRoom, *, player_id: str, target_player_id:
     if metadata.game_phase != GamePhase.GUESSING or metadata.guessing_start_time is None:
         return False
     if time.time() * 1000 >= metadata.guessing_start_time + 1000 * (
-        (metadata.guessing_time_limit or 60) + SCORING_TIMEOUT_BUFFER_SECONDS
+        (metadata.guessing_time_limit or DEFAULT_GUESSING_SECONDS) + SCORING_TIMEOUT_BUFFER_SECONDS
     ):
         return False
     if player_id in room.metadata.submitted_players:

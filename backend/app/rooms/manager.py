@@ -246,7 +246,7 @@ class GameRoom:
             round_start_time,
         )
         await self.persist()
-        self.scheduler.schedule_guessing_start(self.metadata.drawing_time_limit or 30)
+        self.scheduler.schedule_guessing_start(self.metadata.drawing_time_limit or rounds.DEFAULT_DRAWING_SECONDS)
 
     async def _abandon_round_start(self, *, reason: GameEndReason | None) -> None:
         """Show final results for the rounds played, or stay in the lobby before round 1."""

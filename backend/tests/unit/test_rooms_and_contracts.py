@@ -165,7 +165,7 @@ async def test_settings_broadcasts_carry_stored_room_settings(
         type="start_game",
         difficulty="hard",
         rounds=5,
-        drawingTimeLimit=None,
+        drawingTimeLimit=60,
         guessingTimeLimit=60,
     )
 

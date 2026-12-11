@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import kick_vote, player_lifecycle, rounds
-from app.rooms.player_lifecycle import IDENTITY_CONFLICT_ERROR, KICKED_ERROR, SEATS_BUSY_ERROR
+from app.rooms.player_lifecycle import JoinRefusedError
 from app.rooms.protocol import (
     DefaultLocaleUpdateServerEvent,
     DrawStrokePartialEvent,
@@ -112,21 +112,13 @@ async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
             preferred_color=event.preferred_color,
             rejoin_key=event.rejoin_key,
         )
-    except ValueError as exc:
-        logger.warning("[Server] Player %s (%s) cannot join: %s", event.name, event.player_id, exc)
-        if str(exc) == IDENTITY_CONFLICT_ERROR:
-            error, message = IDENTITY_CONFLICT_ERROR, "This player is already in use in another browser or account."
-        elif str(exc) == KICKED_ERROR:
-            error, message = KICKED_ERROR, "You were removed from this room."
-        elif str(exc) == SEATS_BUSY_ERROR:
-            error, message = SEATS_BUSY_ERROR, "Too many players left this room just now. Try again in a few minutes."
-        else:
-            error, message = "room_full", str(exc)
+    except JoinRefusedError as exc:
+        logger.warning("[Server] Player %s (%s) cannot join: %s", event.name, event.player_id, exc.code)
         await send_ws_message(
             session.websocket,
-            JoinErrorEvent(error=error, message=message),
+            JoinErrorEvent(error=exc.code, message=exc.message),
         )
-        await session.websocket.close(code=1008, reason=message)
+        await session.websocket.close(code=1008, reason=exc.message)
         return
 
     session.player_id = event.player_id
@@ -321,7 +313,7 @@ async def handle_draw_stroke(session: RoomWebSocketSession, event: DrawStrokeEve
     if metadata.game_phase != GamePhase.DRAWING or session.player_id in metadata.ready_players:
         return
     if metadata.round_start_time is None or time.time() * 1000 >= metadata.round_start_time + 1000 * (
-        (metadata.drawing_time_limit or 30) + settings.drawing_to_guessing_buffer_seconds
+        (metadata.drawing_time_limit or rounds.DEFAULT_DRAWING_SECONDS) + settings.drawing_to_guessing_buffer_seconds
     ):
         return
     session.room.round_drawings[session.player_id] = event.drawing

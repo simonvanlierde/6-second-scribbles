@@ -8,8 +8,9 @@ import pytest
 from app.core.types import GamePhase
 from app.rooms import player_lifecycle, rounds
 from app.rooms.manager import GameRoom
-from app.rooms.player_lifecycle import IDENTITY_CONFLICT_ERROR
+from app.rooms.player_lifecycle import JoinRefusedError
 from app.rooms.state import RoomState
+from tests.constants import IDENTITY_CONFLICT
 from tests.support import as_websocket
 
 if TYPE_CHECKING:
@@ -148,8 +149,9 @@ async def test_saved_room_restores_and_plays(make_ws: Callable[..., TestWebSocke
     assert room.metadata.player_scores == {}
 
     await player_lifecycle.add_player(room, HOST, "Al", as_websocket(make_ws()), user_id="user-1", rejoin_key="key-p1")
-    with pytest.raises(ValueError, match=IDENTITY_CONFLICT_ERROR):
+    with pytest.raises(JoinRefusedError) as refused:
         await player_lifecycle.add_player(room, GUEST, "Bo", as_websocket(make_ws()), rejoin_key="wrong")
+    assert refused.value.code == IDENTITY_CONFLICT
     await player_lifecycle.add_player(room, GUEST, "Bo", as_websocket(make_ws()), rejoin_key="key-p2")
     assert room.host_id == HOST
     assert room.metadata.player_seats == {HOST: 0, GUEST: 1}

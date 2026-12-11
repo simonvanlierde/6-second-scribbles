@@ -8,7 +8,7 @@ import hmac
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from app.core.avatar import AVATAR_COLOR_TOKENS, pick_avatar_color
 from app.core.config import settings
@@ -24,17 +24,24 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Sentinels raised by add_player; handle_join matches on them to send the right join error.
-IDENTITY_CONFLICT_ERROR = "identity_conflict"
-KICKED_ERROR = "kicked"
-SEATS_BUSY_ERROR = "seats_busy"
+type JoinRefusalCode = Literal["room_full", "kicked", "identity_conflict", "seats_busy"]
 # Identity bindings kept for players who dropped without leaving. Each visitor who
 # closes the tab leaves one, and every persist() writes them all, so past this many
 # the earliest departures go, once they are older than the grace period.
 MAX_ABSENT_BINDINGS = 40
+_IDENTITY_CONFLICT_MESSAGE = "This player is already in use in another browser or account."
 # How long a dropped player's binding is safe from trimming, so they can refresh
 # or reconnect without anyone claiming their player_id.
 ABSENT_BINDING_GRACE_SECONDS = 600
+
+
+class JoinRefusedError(Exception):
+    """A join the room refuses; handle_join sends `code` and `message` as the join_error."""
+
+    def __init__(self, *, code: JoinRefusalCode, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
 
 
 @dataclass
@@ -62,11 +69,10 @@ async def add_player(
 ) -> tuple[PlayerInfo, bool]:
     """Add or replace a player connection and report whether this restored the host.
 
-    Raises ValueError when the room is full or the player may not take this player_id.
+    Raises JoinRefusedError when the room is full or the player may not take this player_id.
     """
     if player_id not in room.players and len(room.players) >= settings.max_players:
-        msg = f"Room is full (maximum {settings.max_players} players)"
-        raise ValueError(msg)
+        raise JoinRefusedError(code="room_full", message=f"Room is full (maximum {settings.max_players} players)")
 
     key_hash = _check_identity(room, player_id, user_id, rejoin_key)
 
@@ -117,27 +123,29 @@ async def add_player(
 def _check_identity(room: GameRoom, player_id: str, user_id: str | None, rejoin_key: str | None) -> str | None:
     """Refuse a join that may not take this player_id, and return the rejoin key's hash."""
     if player_id in room.kicked_ids or (user_id is not None and user_id in room.kicked_ids):
-        raise ValueError(KICKED_ERROR)
+        raise JoinRefusedError(code="kicked", message="You were removed from this room.")
 
     # Bind player identity to the authenticated session: a player_id already
     # owned by one user cannot be claimed by a connection authenticated as a
     # different user. This blocks seat/host takeover via a spoofed player_id.
     existing_owner = room.metadata.player_user_ids.get(player_id)
     if existing_owner is not None and existing_owner != user_id:
-        raise ValueError(IDENTITY_CONFLICT_ERROR)
+        raise JoinRefusedError(code="identity_conflict", message=_IDENTITY_CONFLICT_MESSAGE)
 
     # Guests have no user_id, so the rejoin key is what stops a seat takeover:
     # a join for a known player_id must present the key its first join used.
     key_hash = hashlib.sha256(rejoin_key.encode()).hexdigest() if rejoin_key else None
     stored_hash = room.metadata.player_rejoin_keys.get(player_id)
     if stored_hash is not None and (key_hash is None or not hmac.compare_digest(stored_hash, key_hash)):
-        raise ValueError(IDENTITY_CONFLICT_ERROR)
+        raise JoinRefusedError(code="identity_conflict", message=_IDENTITY_CONFLICT_MESSAGE)
 
     # A new player_id adds a binding once it drops. While the absent bindings are
     # all recent, refuse newcomers rather than evict one, so a flood of throwaway
     # ids cannot free a real player's seat; the room opens again once they expire.
     if player_id not in room.players and existing_owner is None and stored_hash is None and seats_busy(room):
-        raise ValueError(SEATS_BUSY_ERROR)
+        raise JoinRefusedError(
+            code="seats_busy", message="Too many players left this room just now. Try again in a few minutes."
+        )
     return key_hash
 
 
