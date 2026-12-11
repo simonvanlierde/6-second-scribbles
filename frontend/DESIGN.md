@@ -279,7 +279,9 @@ Reveal wall (step 2): all drawings of the round on one wall, first in the page o
 results, above highlights, performance and standings. One drawing per row on phones (at least
 15.5 rem wide, so the reaction buttons keep one row), up to three or four per row on a laptop.
 Tap to enlarge. Tiles enter with a short stagger (360 ms each, all in place by 600 ms), none
-under reduced motion.
+under reduced motion. Each reaction floats its emoji up from the drawing for everyone (900 ms,
+at most 12 at once on the wall, hidden from screen readers); under reduced motion only the count
+changes.
 
 ## Elevation & Depth
 
