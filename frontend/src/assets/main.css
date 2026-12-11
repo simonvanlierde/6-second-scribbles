@@ -55,11 +55,14 @@
   h4 {
     font-size: var(--text-heading-sm);
   }
-  /* Universal focus ring */
+  /* Universal focus ring; the outline follows each control's own wobbly radius. */
   *:focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
-    border-radius: 4px;
+  }
+  /* A modal dialog holds the page behind it still, also on touch screens. */
+  html:has(dialog:modal) {
+    overflow: hidden;
   }
   body::before {
     content: "";

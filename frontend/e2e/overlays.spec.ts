@@ -14,6 +14,19 @@ test.describe("overlays", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 
+  test("an open dialog holds the page behind it still", async ({ page }) => {
+    const scrollY = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(3, 3);
+    await page.mouse.wheel(0, 600);
+    // Give a scroll that should not happen time to land before reading the position.
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("visible");
+  });
+
   test("a click on the backdrop closes the dialog", async ({ page }) => {
     await page.mouse.click(3, 3);
     await expect(page.getByRole("dialog")).toBeHidden();
@@ -41,4 +54,16 @@ test.describe("overlays", () => {
     }, shot.toString("base64"));
     expect(red).toBeGreaterThan(200);
   });
+});
+
+test("the focus ring follows a button's own corners", async ({ page }) => {
+  await page.goto("/__ds");
+  const button = page.getByRole("button", { name: "Open dialog" });
+  const radius = await button.evaluate((el) => getComputedStyle(el).borderRadius);
+  await button.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  expect(await button.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+  expect(await button.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(radius);
 });
