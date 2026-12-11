@@ -78,7 +78,6 @@ def joined_players(
 
         for player in players:
             websocket = stack.enter_context(test_client.websocket_connect(f"/ws/{room_id}"))
-            receive_json(websocket)  # initial room_state
 
             send_json(
                 websocket,

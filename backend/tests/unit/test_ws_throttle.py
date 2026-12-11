@@ -14,7 +14,16 @@ from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import player_lifecycle
 from app.rooms.manager import MAX_LOBBY_POINTS
-from app.rooms.protocol import PAD_SCALE, StrokeDelta, encode_ws_message, parse_client_event
+from app.rooms.protocol import (
+    PAD_SCALE,
+    DrawStrokeBatchServerEvent,
+    DrawStrokePayload,
+    GalleryDrawingPayload,
+    StrokeDelta,
+    StrokeFragment,
+    encode_ws_message,
+    parse_client_event,
+)
 from app.rooms.session import RoomWebSocketSession
 from tests.constants import DRAWING_DATA_URL, PLAYER_ONE_ID, PLAYER_TWO_ID
 from tests.support import as_websocket
@@ -149,3 +158,23 @@ def test_trimming_the_doodle_keeps_in_progress_strokes_attached(game_room: GameR
 
     assert game_room.lobby_strokes[-1] is own
     assert len(own.points) == len(big.points) + 2 * len(dot.points)
+
+
+@pytest.mark.parametrize("kind", ["room_state", "draw_stroke_batch", "draw_stroke"])
+def test_encoder_sends_the_text_json_dumps_sent(game_room: GameRoom, kind: str) -> None:
+    """Models skip the intermediate dict, but the wire text stays compact, unescaped and in field order."""
+    stroke = StrokeDelta(color="#0072b2", width=2.5, points=[0, PAD_SCALE, 17, 42])
+    game_room.lobby_strokes.append(DrawStrokePayload(color=stroke.color, width=stroke.width, points=stroke.points))
+    game_room.drawing_history.append(
+        GalleryDrawingPayload(round=1, playerId=PLAYER_ONE_ID, name="Zoë 🎨", color=None, drawing=DRAWING_DATA_URL)
+    )
+    message = {
+        "room_state": lambda: game_room.room_state_event(for_player_id=PLAYER_ONE_ID),
+        "draw_stroke_batch": lambda: DrawStrokeBatchServerEvent(
+            fragments=[StrokeFragment(playerId=PLAYER_ONE_ID, stroke=stroke, strokeStart=True)]
+        ),
+        "draw_stroke": lambda: parse_client_event(DRAW_PAYLOAD),
+    }[kind]()
+
+    dumped = message.model_dump(by_alias=True, exclude_none=True, mode="json")
+    assert encode_ws_message(message) == json.dumps(dumped, separators=(",", ":"), ensure_ascii=False)

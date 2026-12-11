@@ -603,16 +603,15 @@ def make_error_event(event_type: ErrorEventType, *, error: str, message: str | N
     return ERROR_EVENT_MODELS[event_type](error=error, message=message)
 
 
-def dump_ws_message(message: WebSocketMessage) -> object:
-    """Serialize a websocket message into JSON-compatible data."""
-    if isinstance(message, BaseModel):
-        return message.model_dump(by_alias=True, exclude_none=True, mode="json")
-    return message
-
-
 def encode_ws_message(message: WebSocketMessage) -> str:
-    """Serialize a websocket message to the JSON text Starlette's ``send_json`` would send."""
-    return json.dumps(dump_ws_message(message), separators=(",", ":"), ensure_ascii=False)
+    """Serialize a websocket message to compact JSON text.
+
+    Models go through pydantic's Rust serializer in one step, without building the
+    intermediate dict; plain dicts still go through ``json.dumps``.
+    """
+    if isinstance(message, BaseModel):
+        return message.model_dump_json(by_alias=True, exclude_none=True)
+    return json.dumps(message, separators=(",", ":"), ensure_ascii=False)
 
 
 async def send_ws_message(websocket: WebSocket, message: WebSocketMessage) -> None:

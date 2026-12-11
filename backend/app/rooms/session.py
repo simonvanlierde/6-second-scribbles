@@ -79,12 +79,13 @@ class RoomWebSocketSession:
         return self.room.metadata.default_locale
 
     async def run(self) -> None:
-        """Send the initial snapshot, then process messages until disconnect."""
+        """Process messages until disconnect.
+
+        Nothing is sent on connect: the room snapshot is the reply to the
+        ``request_game_state`` or ``watch`` a client sends first, so it arrives once.
+        """
         join_deadline = asyncio.get_running_loop().time() + CONNECTION_JOIN_TIMEOUT_SECONDS
         try:
-            async with asyncio.timeout(settings.ws_send_timeout_seconds):
-                await send_ws_message(self.websocket, self.room.room_state_event())
-
             while True:
                 deadline = None if self.player_id is not None or self.is_observer else join_deadline
                 async with asyncio.timeout_at(deadline):

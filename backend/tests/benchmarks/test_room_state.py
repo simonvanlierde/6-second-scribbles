@@ -1,10 +1,12 @@
-"""Benchmarks of the room snapshot that every Redis save writes and every restore reads."""
+"""Benchmarks of the room snapshots: the Redis save and restore, and the websocket room_state."""
 # spell-checker: ignore elefant, tigger
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from app.rooms.manager import MAX_LOBBY_STROKES, GameRoom
+from app.rooms.protocol import DrawStrokePayload, GalleryDrawingPayload, encode_ws_message
 from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState, RoomMetadataState, RoomState
 
 if TYPE_CHECKING:
@@ -64,3 +66,22 @@ def test_load_room_state(benchmark: BenchmarkFixture) -> None:
     restored = benchmark(RoomState.model_validate_json, room.model_dump_json())
 
     assert restored == room
+
+
+def test_room_state_event_max_gallery(benchmark: BenchmarkFixture) -> None:
+    """Build and encode the room_state of a finished 10-player, 10-round game, the largest one a room sends."""
+    room = GameRoom("ABCD")
+    drawing = "data:image/webp;base64," + "A" * 56 * 1024
+    room.drawing_history = [
+        GalleryDrawingPayload(round=r, playerId=f"player-{p}", name=f"Player {p}", color="#d55e00", drawing=drawing)
+        for r in range(10)
+        for p in range(10)
+    ]
+    room.round_drawings = {f"player-{p}": drawing for p in range(10)}
+    room.lobby_strokes = [
+        DrawStrokePayload(color="#0072b2", width=4.5, points=list(range(80))) for _ in range(MAX_LOBBY_STROKES)
+    ]
+
+    text = benchmark(lambda: encode_ws_message(room.room_state_event()))
+
+    assert len(text) > 110 * len(drawing)
