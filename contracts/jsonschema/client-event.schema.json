@@ -33,6 +33,7 @@
         },
         "playerId": {
           "maxLength": 64,
+          "minLength": 1,
           "title": "Playerid",
           "type": "string"
         },
@@ -148,6 +149,7 @@
         },
         "playerId": {
           "maxLength": 64,
+          "minLength": 1,
           "title": "Playerid",
           "type": "string"
         }
@@ -164,11 +166,14 @@
           "type": "string"
         },
         "targetPlayerId": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Targetplayerid",
           "type": "string"
         },
         "playerId": {
           "maxLength": 64,
+          "minLength": 1,
           "title": "Playerid",
           "type": "string"
         },
@@ -316,7 +321,7 @@
       "type": "object"
     },
     {
-      "additionalProperties": true,
+      "description": "A player's finished round drawing; the server relays it with the sender's id.",
       "properties": {
         "type": {
           "const": "draw_stroke",
@@ -326,6 +331,8 @@
         "playerId": {
           "anyOf": [
             {
+              "maxLength": 64,
+              "minLength": 1,
               "type": "string"
             },
             {
@@ -334,9 +341,15 @@
           ],
           "default": null,
           "title": "Playerid"
+        },
+        "drawing": {
+          "maxLength": 65536,
+          "pattern": "^data:image/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$",
+          "title": "Drawing",
+          "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["drawing", "type"],
       "title": "DrawStrokeEvent",
       "type": "object"
     },
@@ -350,6 +363,8 @@
         "playerId": {
           "anyOf": [
             {
+              "maxLength": 64,
+              "minLength": 1,
               "type": "string"
             },
             {
@@ -459,6 +474,8 @@
           "type": "string"
         },
         "targetPlayerId": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Targetplayerid",
           "type": "string"
         }
@@ -475,6 +492,8 @@
           "type": "string"
         },
         "targetPlayerId": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Targetplayerid",
           "type": "string"
         }
@@ -493,6 +512,8 @@
         "playerId": {
           "anyOf": [
             {
+              "maxLength": 64,
+              "minLength": 1,
               "type": "string"
             },
             {
@@ -515,6 +536,8 @@
           "type": "string"
         },
         "drawingId": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Drawingid",
           "type": "string"
         },

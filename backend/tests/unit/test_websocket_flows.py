@@ -16,6 +16,7 @@ from tests.constants import (
     ALICE,
     BOB,
     CHARLIE,
+    DRAWING_DATA_URL,
     GAME_IN_PROGRESS,
     HOST_CANNOT_BE_VOTE_KICKED_ERROR,
     JOIN_ERROR,
@@ -65,15 +66,10 @@ def test_full_game_flow(test_client: TestClient) -> None:
         assert list(cast("dict[str, object]", round_messages[0]["cards"])) == [PLAYER_1]
         assert list(cast("dict[str, object]", round_messages[1]["cards"])) == [PLAYER_2]
 
-        send_json(
-            ws1,
-            {
-                "type": "draw_stroke",
-                "playerId": "p1",
-                "stroke": {"color": "#000", "width": 2, "points": [{"x": 10, "y": 20}]},
-            },
-        )
-        assert [receive_json(ws1)["type"], receive_json(ws2)["type"]] == ["draw_stroke", "draw_stroke"]
+        # A forged sender id: the relay must carry the real one, and nothing but the drawing.
+        send_json(ws1, {"type": "draw_stroke", "playerId": PLAYER_2, "drawing": DRAWING_DATA_URL})
+        expected = {"type": "draw_stroke", "playerId": PLAYER_1, "drawing": DRAWING_DATA_URL}
+        assert [receive_json(ws1), receive_json(ws2)] == [expected, expected]
 
         send_json(ws1, {"type": "player_ready", "playerId": PLAYER_1})
         ready_messages = (receive_json(ws1), receive_json(ws2))
@@ -140,19 +136,17 @@ def test_waiting_room_drawpad_controls_are_shared(test_client: TestClient) -> No
         send_json(
             ws1,
             {
-                "type": "draw_stroke",
+                "type": "draw_stroke_partial",
                 # A forged sender id: the relay must carry the real one.
                 "playerId": PLAYER_2,
-                "stroke": {
-                    "color": "#FF0000",
-                    "width": 3,
-                    "points": [{"x": 50, "y": 50}, {"x": 100, "y": 100}],
-                },
+                "stroke": {"color": "#FF0000", "width": 3, "points": [50, 50, 100, 100]},
+                "strokeStart": True,
             },
         )
         relays = [receive_json(ws1), receive_json(ws2)]
-        assert [r["type"] for r in relays] == ["draw_stroke", "draw_stroke"]
-        assert [r["playerId"] for r in relays] == [PLAYER_1, PLAYER_1]
+        assert [r["type"] for r in relays] == ["draw_stroke_batch", "draw_stroke_batch"]
+        fragments = [cast("list[dict[str, object]]", r["fragments"]) for r in relays]
+        assert [[f["playerId"] for f in batch] for batch in fragments] == [[PLAYER_1], [PLAYER_1]]
 
         send_json(ws1, {"type": "drawpad_clear", "playerId": PLAYER_1})
         assert [receive_json(ws1)["type"], receive_json(ws2)["type"]] == ["drawpad_clear", "drawpad_clear"]
