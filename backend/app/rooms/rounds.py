@@ -441,15 +441,23 @@ def record_reaction(room: GameRoom, *, sender_id: str, drawing_id: str, key: Rea
 
 
 def crowd_favorites(room: GameRoom) -> list[CrowdFavorite]:
-    """Every drawing tied for the most counted reactions, in round then seat order; none if nobody reacted."""
-    top = max((len(senders) for senders in room.reaction_tally.values()), default=0)
-    if top == 0:
+    """Every drawing tied for the most counted reactions, in round then seat order; none if nobody reacted.
+
+    Drawings rank by how many people reacted first, then by counted reactions, so one
+    player tapping every reaction key cannot outvote several people who laughed once.
+    """
+
+    def rank(pairs: set[tuple[str, ReactionKey]]) -> tuple[int, int]:
+        return len({sender for sender, _ in pairs}), len(pairs)
+
+    top = max((rank(pairs) for pairs in room.reaction_tally.values()), default=(0, 0))
+    if top == (0, 0):
         return []
     seats = room.metadata.player_seats
     return [
-        CrowdFavorite(playerId=player_id, round=round_number, reactions=top)
-        for (round_number, player_id), senders in sorted(
+        CrowdFavorite(playerId=player_id, round=round_number, reactions=len(pairs))
+        for (round_number, player_id), pairs in sorted(
             room.reaction_tally.items(), key=lambda item: (item[0][0], seats.get(item[0][1], len(seats)))
         )
-        if len(senders) == top
+        if rank(pairs) == top
     ]

@@ -132,3 +132,14 @@ async def test_a_new_game_starts_a_fresh_tally(sessions: dict[str, RoomWebSocket
     rounds.reset_game(room)
 
     assert _favorites(room) == []
+
+
+async def test_more_people_beat_one_person_tapping_every_reaction(sessions: dict[str, RoomWebSocketSession]) -> None:
+    """Two people reacting once outrank one person sending all five reaction keys."""
+    room = sessions[ANNA].room
+    _show_round(room, 1)
+    for key in ("laugh", "shock", "art", "mind-blown", "think"):
+        await _react(sessions[BEN], ANNA, key)
+    await _react(sessions[ANNA], CLEO)
+    await _react(sessions[BEN], CLEO)
+    assert _favorites(room) == [{"playerId": CLEO, "round": 1, "reactions": 2}]
