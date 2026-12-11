@@ -1,8 +1,11 @@
 import { onDestroy, onMount } from "svelte";
 
 interface RoundDraftOptions<T> {
-  /** The round the draft belongs to; a restore only applies when this matches. */
-  round: () => number;
+  /**
+   * The round the draft belongs to; a restore only applies to a draft of this round. A number, not a
+   * getter: a phase that unmounts after the next round started must not save under that round.
+   */
+  round: number;
   /** Build the payload to persist. */
   collect: () => T;
   /** Apply a restored payload back into component state. */
@@ -21,10 +24,11 @@ interface RoundDraftOptions<T> {
  * setup, e.g. after a canvas is initialised) and `clear()` on submit.
  */
 export function useRoundDraft<T>(key: string, options: RoundDraftOptions<T>) {
+  const { round } = options;
   function persist() {
     if (!options.active()) return;
     try {
-      localStorage.setItem(key, JSON.stringify({ round: options.round(), data: options.collect() }));
+      localStorage.setItem(key, JSON.stringify({ round, data: options.collect() }));
     } catch {
       /* localStorage unavailable */
     }
@@ -35,7 +39,7 @@ export function useRoundDraft<T>(key: string, options: RoundDraftOptions<T>) {
       const saved = localStorage.getItem(key);
       if (!saved) return false;
       const parsed = JSON.parse(saved) as { round?: number; data?: T };
-      if (parsed.round !== options.round() || parsed.data === undefined) {
+      if (parsed.round !== round || parsed.data === undefined) {
         localStorage.removeItem(key);
         return false;
       }

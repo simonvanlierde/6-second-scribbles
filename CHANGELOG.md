@@ -49,6 +49,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - For contributors: the end-to-end axe check now also scans the invite page, the room-not-found page, the spectator screens and the final results, on a phone in dark mode as well as on a desktop in light mode.
 - A friend who opens the room link just as a round starts now watches that round, then gets a Join room button when it ends. Before, they were stuck on "Connecting…".
 - The browser's Back button now leaves the room, as the Leave button does. Before, you stayed in the room in the background, so the others waited on your drawing and you kept the host role.
+- A player who lost the connection across the end of a round now gets that round's drawings in the final gallery, and no longer sees the previous round's drawing or prompt when they come back in a later round.
+- Leaving a room or being kicked no longer switches the game back to the browser's language. If a language fails to load, the game stays in the current one instead of failing silently.
 
 ### Security
 

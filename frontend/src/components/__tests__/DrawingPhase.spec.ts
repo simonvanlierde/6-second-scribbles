@@ -267,6 +267,55 @@ describe("DrawingPhase", () => {
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
     expect(leaveRoomMock).not.toHaveBeenCalled();
   });
+  it("starts the next drawing round fresh when the client missed everything in between", async () => {
+    const store = useGameStore();
+    const wrapper = render(GameView);
+    await nextTick();
+    const finish = () => wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLButtonElement;
+    await fireEvent.click(finish());
+    expect(finish().disabled).toBe(true);
+
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 2,
+      drawings: {},
+    } as never);
+    await nextTick();
+
+    expect(store.players.get("p1")?.drawing).toBeUndefined();
+    expect(finish().disabled).toBe(false);
+  });
+
+  it("starts the next guessing round fresh when the client missed everything in between", async () => {
+    const store = useGameStore();
+    const guessing = (round: number) =>
+      ({
+        type: "room_state",
+        players: [
+          { id: "p1", name: "Alice" },
+          { id: "p2", name: "Bob" },
+        ],
+        gamePhase: "guessing",
+        currentRound: round,
+        guessTargets: { p1: "p2" },
+        drawings: { p2: `data:r${round}` },
+      }) as never;
+    store.applyRoomState(guessing(1));
+    const wrapper = render(GameView);
+    await nextTick();
+    const firstGuess = () =>
+      wrapper.container.querySelector(".guess-input input, input.guess-input") as HTMLInputElement;
+    await fireEvent.input(firstGuess(), { target: { value: "cat" } });
+    expect(firstGuess().value).toBe("cat");
+
+    store.applyRoomState(guessing(2));
+    await nextTick();
+
+    expect(firstGuess().value).toBe("");
+  });
+
   it("submits the unfinished drawing when the server advances to guessing", async () => {
     const store = useGameStore();
     const wrapper = render(GameView);

@@ -22,7 +22,14 @@ export async function setLocale(code: string): Promise<void> {
   const locale = code as AppLocale;
   requestedLocale = locale;
   if (!loaded.has(locale)) {
-    const catalog = await localeLoaders[`./locales/${locale}.json`]?.();
+    let catalog: { messages: Messages } | undefined;
+    try {
+      catalog = await localeLoaders[`./locales/${locale}.json`]?.();
+    } catch (error) {
+      // A chunk that fails to load (offline, a deploy replaced it) keeps the current language.
+      console.error(`Could not load the ${locale} translations`, error);
+      return;
+    }
     if (!catalog) return;
     i18n.load(locale, catalog.messages);
     loaded.add(locale);

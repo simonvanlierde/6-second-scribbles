@@ -52,7 +52,7 @@ const timer = useGameTimer({
 // Typed guesses are client-only until submitted, so they're drafted locally and
 // restored on reconnect — mirroring the drawing-phase stroke recovery.
 const draft = useRoundDraft<Record<string, string[]>>(STORAGE_KEYS.GUESSING_STATE, {
-  round: () => store.currentRound,
+  round: store.currentRound,
   collect: () => playerGuesses,
   apply: (data) => {
     playerGuesses = data;

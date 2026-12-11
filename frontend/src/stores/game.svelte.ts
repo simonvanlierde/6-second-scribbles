@@ -403,6 +403,13 @@ function createGameStore() {
   }
 
   function applyRoomState(roomState: ServerEventOf<"room_state">) {
+    // The snapshot is authoritative for round state. The one exception: our own drawing
+    // and card for the drawing round we are still in, which a pre-join snapshot omits and
+    // which DrawingPhase may still be resending. A client that missed start_round sees a
+    // new round number here and drops its previous round's drawing and card.
+    const keepOwnRound = roomState.gamePhase === "drawing" && roomState.currentRound === currentRound;
+    const ownDrawing = keepOwnRound ? players.get(localPlayerId)?.drawing : undefined;
+    const ownCard = keepOwnRound ? localPlayerCard : undefined;
     setPlayers(roomState.players);
     hostId = roomState.hostId ?? null;
     enterPhase(roomState.gamePhase, roomState.readyCount ?? readyCount, roomState.totalPlayers ?? totalPlayers);
@@ -417,41 +424,39 @@ function createGameStore() {
     roundStartTime = roomState.roundStartTime ?? undefined;
     guessingStartTime = roomState.guessingStartTime ?? undefined;
     guessTargets = roomState.guessTargets ?? {};
-    for (const [playerId, playerDrawing] of Object.entries(roomState.drawings ?? {})) {
-      setPlayerDrawing(playerId, playerDrawing);
+    for (const player of players.values()) {
+      player.drawing = roomState.drawings?.[player.id] ?? (player.id === localPlayerId ? ownDrawing : undefined);
     }
-    // Server is authoritative for the round prompt and progress counters, so a
-    // mid-round reconnect rehydrates them here rather than from localStorage.
-    if (roomState.card) localPlayerCard = roomState.card;
-    // Rebuild the end-of-game gallery from the server only when we don't already
-    // have it (a freshly reconnected client that missed the round_complete
-    // events). A fully-connected client builds it incrementally instead.
-    if (drawingHistory.length === 0 && roomState.drawingHistory?.length) {
-      drawingHistory = roomState.drawingHistory.map((entry) => ({
+    localPlayerCard = roomState.card ?? ownCard;
+    // Rebuild the end-of-game gallery when the server holds a round we never captured
+    // (a missed round_complete) or we hold rounds of an earlier game (a missed restart).
+    // The server keeps the gallery in memory only, so an empty one after a deploy does not
+    // wipe ours.
+    const history = roomState.drawingHistory ?? [];
+    const serverLastRound = Math.max(0, ...history.map((e) => e.round));
+    if (serverLastRound > lastCapturedRound || (roomState.currentRound ?? 0) < lastCapturedRound) {
+      if ((roomState.currentRound ?? 0) < lastCapturedRound) totalGuessesMade = 0;
+      drawingHistory = history.map((entry) => ({
         round: entry.round,
         playerId: entry.playerId,
         name: entry.name,
         color: entry.color ?? getAvatarColor(entry.playerId),
         drawing: entry.drawing,
       }));
-      // Keep the dedupe cursor in step so a re-delivered round_complete for a
-      // round already in the rebuilt gallery isn't folded in a second time.
-      lastCapturedRound = Math.max(...roomState.drawingHistory.map((e) => e.round), lastCapturedRound);
+      lastCapturedRound = serverLastRound;
     }
-    // Hydrate the shared lobby doodle so a late joiner/reconnect sees the strokes
-    // drawn before they arrived, not a blank canvas. Only when we hold none yet,
-    // so we never clobber strokes already applied from live partials.
-    if (currentStrokes.length === 0 && roomState.lobbyStrokes?.length) {
-      currentStrokes = roomState.lobbyStrokes.map((s) => ({
-        color: s.color,
-        width: s.width,
-        points: [...(s.points ?? [])],
-      }));
-      partialStroke.clear();
-      strokePoints = currentStrokes.reduce((sum, s) => sum + s.points.length / 2, 0);
-      trimStrokes();
-      strokesVersion++;
-    }
+    // The shared lobby doodle: a late joiner or reconnect sees the strokes drawn before it
+    // arrived. Outside the lobby the server's list is empty, so a client that missed the
+    // game start drops the doodle instead of showing it again after the game.
+    currentStrokes = (roomState.lobbyStrokes ?? []).map((s) => ({
+      color: s.color,
+      width: s.width,
+      points: [...(s.points ?? [])],
+    }));
+    partialStroke.clear();
+    strokePoints = currentStrokes.reduce((sum, s) => sum + s.points.length / 2, 0);
+    trimStrokes();
+    strokesVersion++;
     if (roomState.padVisibility !== undefined) setRoomPadVisible(roomState.padVisibility);
     if (roomState.defaultLocale) defaultLocale = roomState.defaultLocale;
     if (roomState.isPrivate !== undefined) isPrivateRoom = roomState.isPrivate;
@@ -510,7 +515,7 @@ function createGameStore() {
     setLocalPadVisible(true);
     setRoomPadVisible(true);
     defaultLocale = "en";
-    localPlayerLocale = getBrowserLocale();
+    // localPlayerLocale is the player's own choice, like their name: leaving a room keeps it.
     isPrivateRoom = false;
   }
 
