@@ -344,6 +344,27 @@ describe("game end reason", () => {
   });
 });
 
+describe("crowd favorites", () => {
+  const favorites = [{ playerId: "p2", round: 1, reactions: 2 }];
+
+  it("keeps the server's award from game_complete until the next game", () => {
+    const store = useGameStore();
+    store.onGameComplete({ finalScores: { p1: 10 }, crowdFavorites: favorites });
+    expect(store.crowdFavorites).toEqual(favorites);
+    store.onRestartGame();
+    expect(store.crowdFavorites).toEqual([]);
+  });
+
+  it("restores the award from room_state after a reconnect on final results", () => {
+    const store = useGameStore();
+    const snapshot = { type: "room_state", players: [], hostId: null, difficulty: "medium", maxRounds: 3 };
+    store.applyRoomState({ ...snapshot, gamePhase: "final_results", crowdFavorites: favorites } as never);
+    expect(store.crowdFavorites).toEqual(favorites);
+    store.applyRoomState({ ...snapshot, gamePhase: "lobby" } as never);
+    expect(store.crowdFavorites).toEqual([]);
+  });
+});
+
 describe("onRestartGame", () => {
   it("returns to the lobby and resets round counter and all scores to 0", () => {
     const store = useGameStore();

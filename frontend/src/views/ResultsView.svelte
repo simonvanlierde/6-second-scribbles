@@ -3,6 +3,7 @@ import { onMount } from "svelte";
 import GameHeader from "@/components/game/GameHeader.svelte";
 import LeaveRoomDialog from "@/components/LeaveRoomDialog.svelte";
 import AllDrawingsGallery from "@/components/results/AllDrawingsGallery.svelte";
+import CrowdFavorite from "@/components/results/CrowdFavorite.svelte";
 import WinnerCard from "@/components/results/WinnerCard.svelte";
 import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
@@ -90,6 +91,7 @@ onMount(() => {
         <p class="final-results__notice">{t("finalResults.notEnoughPlayers")}</p>
       {/if}
       <WinnerCard winners={winnerCards} score={winnerScore} />
+      <CrowdFavorite favorites={store.crowdFavorites} drawings={store.drawingHistory} />
 
       <div class="final-results__columns">
         <section class="final-results__col">

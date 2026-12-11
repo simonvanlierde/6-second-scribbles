@@ -175,6 +175,7 @@ async def test_last_other_player_leaving_during_guessing_scores_and_ends(
         "finalScores": {guesser: 10, drawer: 0, "c": 0},
         "winner": guesser,
         "reason": NOT_ENOUGH,
+        "crowdFavorites": [],
     }
 
 

@@ -7,6 +7,7 @@ import type { ServerEventOf } from "@/generated/protocol";
 import { getBrowserLocale } from "@/shared/locales";
 import type {
   Card,
+  CrowdFavorite,
   Difficulty,
   DrawingReveal,
   DrawStroke,
@@ -137,6 +138,8 @@ function createGameStore() {
   let totalGuessesMade = $state<number>(0);
   // Why the server ended the game before its last round (null when every round was played).
   let gameEndReason = $state<ServerEventOf<"game_complete">["reason"]>(null);
+  // The server's crowd-favorite award for the finished game; empty until then.
+  let crowdFavorites = $state<CrowdFavorite[]>([]);
   // Highest round already folded into the gallery/stats. Rounds arrive in order,
   // so this dedupes a resent round_complete even for a round that produced no
   // drawings (where drawingHistory alone would stay empty and re-count).
@@ -324,10 +327,11 @@ function createGameStore() {
 
   function onGameComplete(
     event: Pick<ServerEventOf<"game_complete">, "finalScores"> &
-      Partial<Pick<ServerEventOf<"game_complete">, "reason">>,
+      Partial<Pick<ServerEventOf<"game_complete">, "reason" | "crowdFavorites">>,
   ) {
     updateScores(event.finalScores);
     gameEndReason = event.reason ?? null;
+    crowdFavorites = event.crowdFavorites ?? [];
     enterPhase("final_results");
   }
 
@@ -339,6 +343,7 @@ function createGameStore() {
     drawingHistory = [];
     totalGuessesMade = 0;
     gameEndReason = null;
+    crowdFavorites = [];
     lastCapturedRound = 0;
   }
 
@@ -445,6 +450,8 @@ function createGameStore() {
       player.drawing = roomState.drawings?.[player.id] ?? (player.id === localPlayerId ? ownDrawing : undefined);
     }
     localPlayerCard = roomState.card ?? ownCard;
+    // Sent only while the room shows final results, so a reconnect there sees the award.
+    crowdFavorites = roomState.crowdFavorites ?? [];
     // Only sent while the room shows round results: a reconnect there gets the same screen.
     if (roomState.roundComplete) {
       lastRoundResults = roomState.roundComplete.results;
@@ -528,6 +535,7 @@ function createGameStore() {
     drawingHistory = [];
     totalGuessesMade = 0;
     gameEndReason = null;
+    crowdFavorites = [];
     lastCapturedRound = 0;
     readyCount = 0;
     totalPlayers = 0;
@@ -691,6 +699,9 @@ function createGameStore() {
     },
     get gameEndReason() {
       return gameEndReason;
+    },
+    get crowdFavorites() {
+      return crowdFavorites;
     },
     set totalGuessesMade(value) {
       totalGuessesMade = value;

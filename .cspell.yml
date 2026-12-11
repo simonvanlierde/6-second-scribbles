@@ -31,6 +31,9 @@ ignorePaths:
   - "frontend/src/generated/**"
 
 ignoreWords:
+  # British spelling in reader-facing English (the UI says "Crowd favourite")
+  - favourite
+  - favourites
   - lingui
   - onclear
   - onleave

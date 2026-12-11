@@ -362,6 +362,17 @@ class GalleryDrawingPayload(DrawingReveal):
     drawing: str
 
 
+class CrowdFavorite(BaseModel):
+    """A drawing that drew the most reactions over the whole game."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    player_id: str = Field(alias="playerId")
+    round: int
+    # Reactions counted for the award: one per sender per reaction key, never the drawer's own.
+    reactions: int
+
+
 class RoomStateEvent(ServerEventModel):
     type: Literal["room_state"] = "room_state"
     players: list[PlayerSnapshot]
@@ -390,6 +401,8 @@ class RoomStateEvent(ServerEventModel):
     # The last round_complete, while the room shows round results, so a reconnect
     # restores the results screen. None in every other phase.
     round_complete: RoundCompleteServerEvent | None = Field(default=None, alias="roundComplete")
+    # The game's crowd favorites, while the room shows final results; empty in every other phase.
+    crowd_favorites: list[CrowdFavorite] = Field(default_factory=list, alias="crowdFavorites")
     ready_count: int = Field(default=0, alias="readyCount")
     total_players: int = Field(default=0, alias="totalPlayers")
     pad_visibility: bool = Field(alias="padVisibility")
@@ -546,6 +559,8 @@ class GameCompleteServerEvent(ServerEventModel):
     winner: str
     # Set when the game ended before its last round; absent when every round was played.
     reason: GameEndReason | None = None
+    # Every drawing tied for the most reactions; empty when nobody reacted.
+    crowd_favorites: list[CrowdFavorite] = Field(default_factory=list, alias="crowdFavorites")
 
 
 class StrokeFragment(BaseModel):

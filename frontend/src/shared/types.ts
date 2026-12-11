@@ -38,3 +38,5 @@ export type DrawStroke = Required<NonNullable<RoomState["lobbyStrokes"]>[number]
 
 /** One drawing in the end-of-game gallery; the store fills in a colour the server left out. */
 export type GalleryDrawing = Omit<NonNullable<RoomState["drawingHistory"]>[number], "color"> & { color: string };
+/** A drawing the server named crowd favorite: the most reactions over the game. */
+export type CrowdFavorite = NonNullable<RoomState["crowdFavorites"]>[number];
