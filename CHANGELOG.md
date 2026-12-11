@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a room link right after a new version goes live no longer risks a blank page. The browser now checks for a fresh copy of the page on room links too, not only on the home page.
+
 ## [0.4.0] - 2026-11-11
 
 ### Upgrade notes

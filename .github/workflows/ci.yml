@@ -395,6 +395,11 @@ jobs:
           curl -sS --fail-with-body http://127.0.0.1/api/health | jq -e '.status == "ok"'
           # A missing hashed chunk must 404, not fall back to index.html.
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/assets/missing-0000.js)" = 404
+          # A room link serves the app shell, which must revalidate after a deploy;
+          # hashed assets stay cached for a year.
+          curl -fsS -o /dev/null -D - http://127.0.0.1/rooms/ABCD | tr -d '\r' | grep -qix 'cache-control: no-cache'
+          asset="$(curl -fsS http://127.0.0.1/ | grep -o '/assets/[^"]*\.js' | head -n1)"
+          curl -fsS -o /dev/null -D - "http://127.0.0.1$asset" | tr -d '\r' | grep -qix 'cache-control: public, max-age=31536000, immutable'
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
