@@ -62,7 +62,7 @@ $effect(() => {
 const draft = useRoundDraft<{ localPlayerCard: typeof store.localPlayerCard; strokes: typeof canvas.strokes }>(
   STORAGE_KEYS.DRAWING_STATE,
   {
-    round: () => store.currentRound,
+    round: store.currentRound,
     collect: () => ({ localPlayerCard: store.localPlayerCard, strokes: canvas.strokes }),
     apply: (data) => {
       if (!store.localPlayerCard && data.localPlayerCard) store.localPlayerCard = data.localPlayerCard;

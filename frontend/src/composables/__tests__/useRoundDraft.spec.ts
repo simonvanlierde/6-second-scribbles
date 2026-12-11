@@ -23,7 +23,7 @@ const wrappers: Array<ReturnType<typeof mount>> = [];
 type DraftApi = ReturnType<typeof useRoundDraft<string[]>>;
 
 function mountDraft(opts: {
-  round: () => number;
+  round: number;
   apply: (d: string[]) => void;
   collect: () => string[];
   active: () => boolean;
@@ -62,7 +62,7 @@ describe("useRoundDraft", () => {
     localStorage.setItem(KEY, JSON.stringify({ round: 2, data: ["cat"] }));
     let applied: string[] | null = null;
     const { api } = mountDraft({
-      round: () => 2,
+      round: 2,
       apply: (d) => {
         applied = d;
       },
@@ -77,7 +77,7 @@ describe("useRoundDraft", () => {
   it("discards (and removes) a draft from a different round", () => {
     localStorage.setItem(KEY, JSON.stringify({ round: 1, data: ["cat"] }));
     const { api } = mountDraft({
-      round: () => 2,
+      round: 2,
       apply: () => {
         throw new Error("should not apply");
       },
@@ -92,7 +92,7 @@ describe("useRoundDraft", () => {
   it("persists on pagehide only while active, and clear() removes it", () => {
     let active = true;
     const { api } = mountDraft({
-      round: () => 3,
+      round: 3,
       apply: () => {},
       collect: () => ["dog"],
       active: () => active,
