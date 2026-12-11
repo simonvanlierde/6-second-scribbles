@@ -57,6 +57,12 @@ function react(drawingId: string, key: ReactionKey): void {
                 {/each}
               </ul>
             {/if}
+            {#each reactions.burstsFor(player.id) as burst (burst.id)}
+              <!-- Decoration only: the badge count above already says what changed. -->
+              <span class="reveal__burst" aria-hidden="true" style:--burst-x={`${15 + ((burst.id * 37) % 70)}%`}
+                >{REACTION_EMOJI[burst.key]}</span
+              >
+            {/each}
           </DrawingThumbnail>
           <RevealCaption {reveal} id={`${captionIdPrefix}-${player.id}`} />
           {#if !readonly}
@@ -145,6 +151,37 @@ function react(drawingId: string, key: ReactionKey): void {
   border: 1.5px solid var(--color-ink);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-pill);
+}
+/* A reaction floats up from the bottom of the drawing. Absolute and clipped by the stage, so it
+   never shifts layout; it lets taps through to the drawing behind it. */
+.reveal__burst {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--burst-x);
+  font-size: 2rem;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  animation: reaction-burst 900ms var(--ease-out) forwards;
+}
+@keyframes reaction-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -1rem) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -7rem) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal__burst {
+    display: none;
+  }
 }
 .reveal__empty {
   margin: 0;

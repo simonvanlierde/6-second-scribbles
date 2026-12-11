@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import DrawingRevealGrid from "@/components/results/DrawingRevealGrid.svelte";
-import { useReactions } from "@/composables/useReactions.svelte";
+import { BURST_MS, MAX_BURSTS, useReactions } from "@/composables/useReactions.svelte";
 import { useGameStore } from "@/stores/game.svelte";
 
 const sendMock = vi.fn();
@@ -162,5 +162,63 @@ describe("DrawingRevealGrid", () => {
 
     await fireEvent.click(dialog().querySelector('[data-testid="hd-dialog-close"]')!);
     expect(dialog().open).toBe(false);
+  });
+
+  describe("reaction bursts", () => {
+    function setReducedMotion(reduce: boolean) {
+      vi.spyOn(window, "matchMedia").mockImplementation(
+        (query: string) =>
+          ({ matches: reduce && query.includes("prefers-reduced-motion"), media: query }) as MediaQueryList,
+      );
+    }
+    const burstsIn = (cell: Element | undefined) => cell?.querySelectorAll(".reveal__burst") ?? [];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it("floats one hidden emoji up from the drawing per reaction, then removes it", async () => {
+      setReducedMotion(false);
+      const wrapper = render(DrawingRevealGrid);
+      const [alice, bob] = wrapper.container.querySelectorAll(".reveal__cell");
+
+      useReactions().add("p1", "laugh");
+      useReactions().add("p1", "shock");
+      await tick();
+
+      expect(burstsIn(alice)).toHaveLength(2);
+      expect(burstsIn(bob)).toHaveLength(0);
+      expect(Array.from(burstsIn(alice), (el) => el.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
+
+      vi.advanceTimersByTime(BURST_MS);
+      await tick();
+      expect(burstsIn(alice)).toHaveLength(0);
+    });
+
+    it("caps the bursts on the wall but still counts every reaction", async () => {
+      setReducedMotion(false);
+      const wrapper = render(DrawingRevealGrid);
+
+      for (let i = 0; i < MAX_BURSTS + 5; i++) useReactions().add(i % 2 ? "p1" : "p2", "laugh");
+      await tick();
+
+      expect(wrapper.container.querySelectorAll(".reveal__burst")).toHaveLength(MAX_BURSTS);
+      expect(useReactions().countsFor("p1").laugh + useReactions().countsFor("p2").laugh).toBe(MAX_BURSTS + 5);
+    });
+
+    it("shows only the count under reduced motion", async () => {
+      setReducedMotion(true);
+      const wrapper = render(DrawingRevealGrid);
+
+      useReactions().add("p1", "laugh");
+      await tick();
+
+      expect(wrapper.container.querySelectorAll(".reveal__burst")).toHaveLength(0);
+      expect(wrapper.container.querySelector(".reveal__badge")?.textContent).toContain("1");
+    });
   });
 });
