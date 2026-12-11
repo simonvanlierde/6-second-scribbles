@@ -66,7 +66,8 @@ const schemaSpecs = [
 ];
 
 const [serverSpec, clientSpec] = schemaSpecs;
-const serverSchema = read(serverSpec.filename);
+const { "x-protocol-version": protocolVersion, ...serverSchema } = read(serverSpec.filename);
+if (!Number.isInteger(protocolVersion)) throw new Error("server-event schema has no x-protocol-version");
 const clientSchema = read(clientSpec.filename);
 const serverModule = jsonSchemaToZod(serverSchema, {
   name: serverSpec.name,
@@ -83,6 +84,9 @@ const output = [
   serverModule,
   `export type ${serverSpec.typeName} = z.infer<typeof ${serverSpec.name}>;`,
   `export type ${serverSpec.typeName}Of<TType extends ${serverSpec.typeName}["type"]> = Extract<${serverSpec.typeName}, { type: TType }>;`,
+  "",
+  "// The server sends its own in room_state; a different one means this page predates a breaking deploy.",
+  `export const PROTOCOL_VERSION = ${protocolVersion};`,
   "",
   `export const ${clientSpec.name} = ${clientExpression};`,
   `export type ${clientSpec.typeName} = z.infer<typeof ${clientSpec.name}>;`,

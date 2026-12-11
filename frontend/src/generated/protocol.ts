@@ -148,6 +148,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
     padVisibility: z.boolean(),
     isPrivate: z.boolean(),
     defaultLocale: z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/),
+    protocolVersion: z.number().int(),
   }),
   z.object({
     type: z.literal("player_joined"),
@@ -363,6 +364,9 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
 
 export type ServerEvent = z.infer<typeof ServerEventSchema>;
 export type ServerEventOf<TType extends ServerEvent["type"]> = Extract<ServerEvent, { type: TType }>;
+
+// The server sends its own in room_state; a different one means this page predates a breaking deploy.
+export const PROTOCOL_VERSION = 1;
 
 export const ClientEventSchema = z.discriminatedUnion("type", [
   z.object({

@@ -13,6 +13,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- After an update that changes how the game talks to the server, an open page shows "A new version is ready" with a Reload button, instead of quietly missing updates. It never reloads by itself, so a drawing in progress is safe.
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
 - The About dialog now starts with links to the maker's site, the source code and the MIT licence.
 - Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.

@@ -109,6 +109,13 @@ onMount(() => {
         <button type="button" class="reconnect-banner__retry" onclick={() => connection.retry()}>{t("common.retry")}</button>
       </div>
     {/if}
+    <!-- A deploy changed the protocol under this page. Reload only on tap: never mid-drawing. -->
+    {#if connection.updateAvailable && connection.connectionStatus === "connected"}
+      <div class="reconnect-banner" role="status">
+        {t("common.updateReady")}
+        <button type="button" class="reconnect-banner__retry" onclick={() => location.reload()}>{t("common.reload")}</button>
+      </div>
+    {/if}
     <HdToast />
     <div class="sr-only" role="status" aria-atomic="true">{announcer.message}</div>
     <SettingsPanel bind:open={() => settings.isOpen, (value) => { settings.isOpen = value; }} />

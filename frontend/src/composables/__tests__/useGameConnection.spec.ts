@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNotifications } from "@/composables/notifications.svelte";
 import { AVATAR_COLORS } from "@/composables/useAvatar";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
+import { PROTOCOL_VERSION } from "@/generated/protocol";
 import { useGameStore } from "@/stores/game.svelte";
 
 class MockWebSocket {
@@ -339,6 +340,23 @@ describe("client message handlers", () => {
     expect(notifications.length).toBe(before);
     expect(warn).toHaveBeenCalledWith(expect.anything(), "Server rejected a message:", "invalid_payload");
     warn.mockRestore();
+  });
+
+  it("offers a reload once the server speaks a newer protocol, even if it cannot parse the message", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const connection = useGameConnection();
+    connection.connect("ROOM01");
+    const receive = (payload: object) =>
+      MockWebSocket.instances.at(-1)?.onmessage?.({ data: JSON.stringify(payload) } as MessageEvent);
+
+    receive({ type: "room_state", protocolVersion: PROTOCOL_VERSION, gamePhase: "lobby" });
+    expect(connection.updateAvailable).toBe(false);
+
+    // A breaking deploy: a game phase this bundle does not know makes the schema reject the message.
+    receive({ type: "room_state", protocolVersion: PROTOCOL_VERSION + 1, gamePhase: "sketching" });
+    expect(connection.updateAvailable).toBe(true);
+    connection.disconnect();
+    vi.restoreAllMocks();
   });
 
   it("validates outbound client events before sending them", () => {
