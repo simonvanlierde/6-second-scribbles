@@ -18,3 +18,18 @@ vulnerabilities:
       cli-utils/usage, which renders CLI help), and this Caddyfile runs no PKI, ACME
       server or TLS. reverse_proxy and file_server pass bodies through unparsed.
     expired_at: 2027-01-31
+
+  # github.com/klauspost/compress 1.20.1 in Caddy v2.11.9; fixed in 1.20.2. Checked 2026-12-11:
+  # caddy:2.11-alpine is still v2.11.9 and v2.11.9 is still the latest release.
+  # In Caddy v2.11.9 only modules/caddypki/acmeserver (smallstep nosql -> badger/v2) opens a
+  # zstd decoder. encode/zstd and timberjack only create writers, and the encoder calls
+  # huff0.ReadTable only under its compile-time debugEncoder flag.
+  - id: CVE-2026-116591
+    paths:
+      - usr/bin/caddy
+    statement: >-
+      Panic on a crafted zstd frame in the klauspost/compress zstd decoder. Not reachable
+      here: this Caddyfile never decodes zstd. `encode zstd gzip` compresses responses
+      with the encoder, which reads no untrusted zstd input, and the only decoder
+      user is the ACME server's badger database, which this Caddyfile does not run.
+    expired_at: 2027-01-31
