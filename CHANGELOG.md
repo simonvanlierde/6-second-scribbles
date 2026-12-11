@@ -14,6 +14,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
 - The About dialog now starts with links to the maker's site, the source code and the MIT licence.
+- Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.
 
 ### Changed
 

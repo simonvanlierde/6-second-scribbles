@@ -159,4 +159,45 @@ describe("GameSettingsPanel", () => {
     expect(!!wrapper.container.querySelector(".settings-flash")).toBe(false);
     expect(sendMock).not.toHaveBeenCalledWith(expect.objectContaining({ type: "settings_update" }));
   });
+
+  it("a preset sets all four settings and stays selected until a stepper changes", async () => {
+    vi.useFakeTimers();
+    const store = useGameStore();
+    store.setPlayers([{ id: "p1", name: "Host" }]);
+    store.setHost("p1");
+    store.localPlayerId = "p1";
+    const wrapper = mountPanel();
+    sendMock.mockReset();
+
+    const classic = wrapper.getByRole("radio", { name: "Classic" }) as HTMLInputElement;
+    const relaxed = wrapper.getByRole("radio", { name: "Relaxed" }) as HTMLInputElement;
+    expect(classic.checked).toBe(true);
+    // Selection shows by a check mark too, not by colour alone.
+    expect(classic.closest("label")?.textContent).toContain("✓");
+
+    await fireEvent.click(relaxed);
+    vi.advanceTimersByTime(300);
+
+    expect(relaxed.checked).toBe(true);
+    expect(classic.checked).toBe(false);
+    expect(store.difficulty).toBe("easy");
+    expect(store.maxRounds).toBe(3);
+    expect(store.drawingTimeLimit).toBe(90);
+    expect(store.guessingTimeLimit).toBe(90);
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(sendMock).toHaveBeenCalledWith({
+      type: "settings_update",
+      difficulty: "easy",
+      rounds: 3,
+      drawingTimeLimit: 90,
+      guessingTimeLimit: 90,
+    });
+
+    await fireEvent.click(wrapper.getByRole("button", { name: "Increase Rounds", exact: true }));
+
+    expect(store.maxRounds).toBe(4);
+    for (const radio of wrapper.getAllByRole("radio", { name: /Quick|Classic|Relaxed/ })) {
+      expect((radio as HTMLInputElement).checked).toBe(false);
+    }
+  });
 });

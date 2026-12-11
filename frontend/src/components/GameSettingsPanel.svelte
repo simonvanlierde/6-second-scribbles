@@ -70,6 +70,50 @@ $effect(() => {
   });
 });
 
+// Values stay inside the backend bounds (rounds 1–10, times 15–180 s; backend/app/core/types.py).
+const PRESETS = [
+  { id: "quick", difficulty: "medium", rounds: 3, drawing: 45, guessing: 45 },
+  {
+    id: "classic",
+    difficulty: GAME_SETTINGS.difficulty.DEFAULT,
+    rounds: GAME_SETTINGS.rounds.DEFAULT,
+    drawing: GAME_SETTINGS.drawingTimeLimitSeconds.DEFAULT,
+    guessing: GAME_SETTINGS.guessingTimeLimitSeconds.DEFAULT,
+  },
+  { id: "relaxed", difficulty: "easy", rounds: 3, drawing: 90, guessing: 90 },
+] as const satisfies readonly {
+  id: string;
+  difficulty: Difficulty;
+  rounds: number;
+  drawing: number;
+  guessing: number;
+}[];
+type Preset = (typeof PRESETS)[number];
+const PRESET_LABELS: Record<Preset["id"], string> = {
+  quick: "settings.presetQuick",
+  classic: "settings.presetClassic",
+  relaxed: "settings.presetRelaxed",
+};
+const presetGroupName = $props.id();
+
+// A preset shows as selected only while every setting still matches it.
+let activePreset = $derived(
+  PRESETS.find(
+    (p) =>
+      p.difficulty === difficulty &&
+      p.rounds === rounds &&
+      p.drawing === drawingTimeLimit &&
+      p.guessing === guessingTimeLimit,
+  )?.id,
+);
+
+function applyPreset(p: Preset) {
+  difficulty = p.difficulty;
+  rounds = p.rounds;
+  drawingTimeLimit = p.drawing;
+  guessingTimeLimit = p.guessing;
+}
+
 function setDifficulty(d: string) {
   difficulty = d as Difficulty;
 }
@@ -184,6 +228,28 @@ $effect(() => {
   <!-- Host: editable settings -->
 {:else}
   <div class="settings">
+    <div class="field">
+      <span class="field__label" id="{presetGroupName}-label">{t("settings.presets")}</span>
+      <div class="presets" role="radiogroup" aria-labelledby="{presetGroupName}-label">
+        {#each PRESETS as preset (preset.id)}
+          <label class={["preset", { "preset--active": activePreset === preset.id }]}>
+            <input
+              class="preset__input"
+              type="radio"
+              name={presetGroupName}
+              value={preset.id}
+              checked={activePreset === preset.id}
+              onchange={() => {
+                applyPreset(preset);
+              }}
+            >
+            {#if activePreset === preset.id}<span aria-hidden="true">✓</span>{/if}
+            {t(PRESET_LABELS[preset.id])}
+          </label>
+        {/each}
+      </div>
+    </div>
+
     <!-- Difficulty + rounds sit side by side, stacking when space is tight -->
     <div class="settings__row">
       <div class="field">
@@ -339,6 +405,45 @@ $effect(() => {
 .chip--accent {
   background: var(--color-highlighter-yellow);
   color: var(--color-ink-fixed);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--r-pill);
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-pill);
+  cursor: pointer;
+}
+.preset__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Selected shows by weight, border and a check mark, not colour alone. */
+.preset--active {
+  border-width: 3px;
+  padding: 6.5px 12.5px;
+  font-weight: 700;
+  background: var(--color-highlighter-yellow);
+  color: var(--color-ink-fixed);
+}
+.preset:focus-within {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
 }
 
 .field {
