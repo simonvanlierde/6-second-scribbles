@@ -35,6 +35,7 @@ from app.core.types import (
 from app.rooms import kick_vote, player_lifecycle, rounds
 from app.rooms.player_lifecycle import PlayerInfo
 from app.rooms.protocol import (
+    OBSERVER_ID,
     PROTOCOL_VERSION,
     DrawpadClearEvent,
     DrawStrokeBatchServerEvent,
@@ -367,7 +368,7 @@ class GameRoom:
         """Register a spectator socket; return False when the room has no spectator seats left."""
         if len(self.observers) >= settings.max_observers:
             return False
-        self.observers.append(PlayerInfo(id="observer", name="observer", websocket=websocket))
+        self.observers.append(PlayerInfo(id=OBSERVER_ID, name=OBSERVER_ID, websocket=websocket))
         return True
 
     def remove_observer(self, websocket: WebSocket) -> None:

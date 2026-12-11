@@ -33,8 +33,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# A spectator only watches: anything else it sends is refused.
-OBSERVER_EVENT_TYPES = frozenset({"heartbeat", "leave", "request_game_state", "watch"})
+# A spectator watches and reacts to drawings: anything else it sends is refused.
+OBSERVER_EVENT_TYPES = frozenset({"heartbeat", "leave", "reaction_send", "request_game_state", "watch"})
 CONNECTION_JOIN_TIMEOUT_SECONDS = 10
 DRAW_EVENT_TYPES = frozenset({"draw_stroke", "draw_stroke_partial"})
 

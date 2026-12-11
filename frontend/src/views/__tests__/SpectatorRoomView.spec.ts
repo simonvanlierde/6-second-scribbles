@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SpectatorRoomView from "@/views/SpectatorRoomView.svelte";
 
 const connectMock = vi.fn();
+const sendMock = vi.fn();
 const disconnectMock = vi.fn();
 const resetMock = vi.fn();
 const routerPushMock = vi.fn();
@@ -12,6 +13,7 @@ vi.mock("@/composables/useGameConnection.svelte", () => ({
   useGameConnection: () => ({
     connect: connectMock,
     disconnect: disconnectMock,
+    send: sendMock,
   }),
 }));
 
@@ -39,6 +41,7 @@ const store = vi.hoisted(() => ({
   totalPlayers: 2,
   gameEndReason: null as "not_enough_players" | null,
   drawingHistory: [] as { round: number; playerId: string; name: string; color: string; drawing: string }[],
+  crowdFavorites: [] as { playerId: string; round: number; reactions: number }[],
   lastReveal: [],
   getFinalScores: () => [
     { playerId: "p1", playerName: "Alice", score: 12, color: "#ffb4a2" },
@@ -56,6 +59,7 @@ beforeEach(() => {
   store.gamePhase = "drawing";
   store.hydrated = true;
   store.drawingHistory = [];
+  store.crowdFavorites = [];
   store.gameEndReason = null;
 });
 
@@ -100,13 +104,29 @@ describe("SpectatorRoomView", () => {
     expect(wrapper.container.querySelectorAll("img")).toHaveLength(1);
   });
 
-  it("reveals each submitted drawing at round results without reaction buttons", () => {
+  it("reveals each submitted drawing at round results and lets the spectator react", async () => {
     store.gamePhase = "round_results";
     const wrapper = render(SpectatorRoomView);
 
     expect(wrapper.container.querySelectorAll(".thumb__img")).toHaveLength(1);
-    expect(wrapper.queryAllByRole("group", { name: /reactions to/i })).toHaveLength(0);
-    expect(wrapper.queryAllByRole("button", { name: /for alice's drawing/i })).toHaveLength(0);
+    const buttons = wrapper.getAllByRole("button", { name: /for alice's drawing/i });
+    expect(buttons).toHaveLength(5);
+
+    await fireEvent.click(buttons[0]);
+
+    expect(sendMock).toHaveBeenCalledWith({ type: "reaction_send", drawingId: "p1", reactionKey: "laugh" });
+  });
+
+  it("shows the crowd favourite at final results", () => {
+    store.gamePhase = "final_results";
+    store.drawingHistory = [
+      { round: 1, playerId: "p1", name: "Alice", color: "#ffb4a2", drawing: "data:image/png;base64,r1" },
+    ];
+    store.crowdFavorites = [{ playerId: "p1", round: 1, reactions: 3 }];
+    const wrapper = render(SpectatorRoomView);
+
+    const award = wrapper.getByRole("region", { name: "Crowd favourite" });
+    expect(award.querySelectorAll(".thumb__img")).toHaveLength(1);
   });
 
   it.each([

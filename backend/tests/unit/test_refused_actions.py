@@ -47,9 +47,12 @@ JOINED_ONLY: dict[str, tuple[GamePhase, dict[str, object]]] = {
     "leave": (GamePhase.LOBBY, {}),
     "draw_stroke": (GamePhase.DRAWING, {"drawing": DRAWING_DATA_URL}),
     "draw_stroke_partial": (GamePhase.LOBBY, {"stroke": STROKE, "strokeStart": True}),
-    "reaction_send": (GamePhase.LOBBY, {"drawingId": HOST, "reactionKey": "laugh"}),
     "initiate_kick": (GamePhase.LOBBY, {"targetPlayerId": NEWCOMER}),
     "cast_kick_vote": (GamePhase.LOBBY, {"targetPlayerId": OTHER}),
+}
+# Spectators may react to drawings too; a socket that has not joined or watched may not.
+JOINED_OR_WATCHING: dict[str, tuple[GamePhase, dict[str, object]]] = {
+    "reaction_send": (GamePhase.LOBBY, {"drawingId": HOST, "reactionKey": "laugh"}),
 }
 OWN_PLAYER_ID: dict[str, tuple[GamePhase, dict[str, object]]] = {
     "player_ready": (GamePhase.DRAWING, {"playerId": HOST}),
@@ -61,9 +64,10 @@ OPEN = {"join", "watch", "request_game_state"}
 REFUSED_CASES = [
     *((event, role) for event in HOST_ONLY for role in (NON_HOST, SPECTATOR, NOT_JOINED)),
     *((event, role) for event in JOINED_ONLY for role in (SPECTATOR, NOT_JOINED)),
+    *((event, NOT_JOINED) for event in JOINED_OR_WATCHING),
     *((event, role) for event in OWN_PLAYER_ID for role in (NON_HOST, SPECTATOR, NOT_JOINED)),
 ]
-EVENTS = {**HOST_ONLY, **JOINED_ONLY, **OWN_PLAYER_ID}
+EVENTS = {**HOST_ONLY, **JOINED_ONLY, **JOINED_OR_WATCHING, **OWN_PLAYER_ID}
 
 
 async def _seat(room: GameRoom, player_id: str) -> TestWebSocket:

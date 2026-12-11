@@ -7,9 +7,6 @@ import { REACTION_EMOJI, REACTION_KEYS, type ReactionKey, useReactions } from "@
 import { t } from "@/i18n";
 import { useGameStore } from "@/stores/game.svelte";
 
-// Readonly hides the reaction pad: spectators watch the reveal but cannot react.
-let { readonly = false }: { readonly?: boolean } = $props();
-
 const store = useGameStore();
 const { send } = useGameConnection();
 const reactions = useReactions();
@@ -65,14 +62,12 @@ function react(drawingId: string, key: ReactionKey): void {
             {/each}
           </DrawingThumbnail>
           <RevealCaption {reveal} id={`${captionIdPrefix}-${player.id}`} />
-          {#if !readonly}
-            <HdReactionPad
-              name={player.name}
-              onreact={(event) => {
-                react(player.id, event);
-              }}
-            ></HdReactionPad>
-          {/if}
+          <HdReactionPad
+            name={player.name}
+            onreact={(event) => {
+              react(player.id, event);
+            }}
+          ></HdReactionPad>
         </div>
       {/each}
     </div>

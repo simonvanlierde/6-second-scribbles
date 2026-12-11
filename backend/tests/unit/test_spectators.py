@@ -96,6 +96,54 @@ async def test_observer_cannot_play(room_with_players: GameRoom) -> None:
     assert room_with_players.metadata.game_phase == GamePhase.LOBBY
 
 
+@pytest.mark.parametrize(
+    "event",
+    [
+        {"type": "draw_stroke", "drawing": "data:image/png;base64,AAAA"},
+        {"type": "submit_guess", "playerId": PLAYER_ONE_ID, "targetPlayerId": PLAYER_TWO_ID, "guesses": ["cat"]},
+        {"type": "player_ready", "playerId": PLAYER_ONE_ID},
+    ],
+)
+async def test_observer_cannot_draw_guess_or_ready(room_with_players: GameRoom, event: dict[str, object]) -> None:
+    """Opening reactions to spectators leaves drawing and guessing closed to them."""
+    session, websocket = await _watching(room_with_players)
+
+    await session.handle(json.dumps(event))
+
+    assert _types(websocket)[1:] == ["permission_error"]
+
+
+async def test_observer_reactions_reach_the_room(room_with_players: GameRoom) -> None:
+    """A spectator's reaction is relayed to everyone, sent as from the shared spectator id."""
+    session, websocket = await _watching(room_with_players)
+
+    await session.handle(json.dumps({"type": "reaction_send", "drawingId": PLAYER_ONE_ID, "reactionKey": "laugh"}))
+
+    relayed = json.loads(websocket.sent_texts[-1])
+    assert relayed == {
+        "type": "reaction_received",
+        "drawingId": PLAYER_ONE_ID,
+        "reactionKey": "laugh",
+        "senderId": "observer",
+    }
+    player_socket = cast("TestWebSocket", room_with_players.players[PLAYER_TWO_ID].websocket)
+    assert json.loads(player_socket.sent_texts[-1]) == relayed
+
+
+async def test_observer_reactions_are_rate_limited(
+    room_with_players: GameRoom, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Spectator reactions share the per-connection reaction budget players have."""
+    monkeypatch.setattr(settings, "ws_event_messages_per_window", 2)
+    monkeypatch.setattr(settings, "ws_event_window_seconds", 60)
+    session, websocket = await _watching(room_with_players)
+
+    for _ in range(5):
+        await session.handle(json.dumps({"type": "reaction_send", "drawingId": PLAYER_ONE_ID, "reactionKey": "laugh"}))
+
+    assert _types(websocket)[1:] == ["reaction_received", "reaction_received"]
+
+
 async def test_observer_removed_on_disconnect(room_with_players: GameRoom) -> None:
     """A dropped spectator socket is forgotten and nobody is told."""
     session, _websocket = await _watching(room_with_players)
