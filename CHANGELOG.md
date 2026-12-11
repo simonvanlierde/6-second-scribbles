@@ -8,7 +8,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Upgrade notes
 
-- Before deploying, check that `POSTGRES_PASSWORD` in `backend/.env.prod` is not `password`, or the backend will not start. Recreate the cache container (`just up-prod` does) so it picks up the memory cap.
+- Before deploying, check that `POSTGRES_PASSWORD` in `backend/.env.prod` is not `password`, or the backend will not start. If it is, change the password in the running database first, because Postgres reads `POSTGRES_PASSWORD` only when it creates its volume: run `docker compose exec database psql -U postgres -c '\password postgres'` (with your `POSTGRES_USER` if it is not `postgres`), then put the same password in `backend/.env.prod`. Recreate the cache container (`just up-prod` does) so it picks up the memory cap; Redis saves its snapshot on shutdown, so saved rooms and sessions come back.
 - Deploy the frontend and backend together. Refresh any open game tabs. The WebSocket contract changed: a join must carry a rejoin key, and the room state carries the server's clock. The word decks and the database have no changes, so no reseed or migration is needed.
 
 ### Added
