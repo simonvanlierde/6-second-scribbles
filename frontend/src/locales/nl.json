@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} speler in de kamer} other {{count} spelers in de kamer}}",
   "roomEntry.invalidCodeText": "Kamercodes zijn 6 tekens met A-Z en 0-9. Controleer de code en probeer opnieuw.",
   "roomEntry.tryGoBack": "Probeer terug te gaan naar de lobby en de code opnieuw in te voeren.",
-  "roomEntry.enterYourName": "Voer je naam in",
   "roomEntry.nameRequired": "Voer je naam in om mee te doen",
   "roomEntry.yourName": "Jouw naam",
   "roomEntry.back": "Terug",
@@ -257,5 +256,10 @@
   "about.madeBy": "Gemaakt door Simon van Lierde",
   "about.source": "Broncode",
   "about.license": "MIT-licentie",
-  "settings.title": "Instellingen"
+  "settings.title": "Instellingen",
+  "common.loading": "Laden…",
+  "roomAccess.title": "Doe mee in kamer {code}",
+  "roomAccess.nextLobby": "Kies een naam en doe mee. De host start het spel als iedereen er is.",
+  "roomAccess.nextRoundResults": "Er is net een ronde afgelopen. Doe nu mee en speel vanaf de volgende ronde.",
+  "roomAccess.nextFinalResults": "Er is net een spel afgelopen. Doe nu mee voor het volgende."
 }

@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} giocatore nella stanza} other {{count} giocatori nella stanza}}",
   "roomEntry.invalidCodeText": "I codici stanza sono lunghi 6 caratteri e usano A–Z e 0–9. Controlla il codice e riprova.",
   "roomEntry.tryGoBack": "Prova a tornare alla lobby e reinserire il codice.",
-  "roomEntry.enterYourName": "Inserisci il tuo nome",
   "roomEntry.nameRequired": "Inserisci il tuo nome per entrare",
   "roomEntry.yourName": "Il tuo nome",
   "roomEntry.back": "Indietro",
@@ -257,5 +256,10 @@
   "about.madeBy": "Creato da Simon van Lierde",
   "about.source": "Codice sorgente",
   "about.license": "Licenza MIT",
-  "settings.title": "Impostazioni"
+  "settings.title": "Impostazioni",
+  "common.loading": "Caricamento…",
+  "roomAccess.title": "Entra nella stanza {code}",
+  "roomAccess.nextLobby": "Scegli un nome ed entra. L’host avvia la partita quando ci sono tutti.",
+  "roomAccess.nextRoundResults": "Un round è appena finito. Entra ora per giocare dal prossimo.",
+  "roomAccess.nextFinalResults": "Una partita è appena finita. Entra ora per giocare la prossima."
 }

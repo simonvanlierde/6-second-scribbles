@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {{count} gracz w pokoju} few {{count} gracze w pokoju} other {{count} graczy w pokoju}}",
   "roomEntry.invalidCodeText": "Kody pokoju mają 6 znaków z A–Z i 0–9. Sprawdź kod i spróbuj ponownie.",
   "roomEntry.tryGoBack": "Spróbuj wrócić do lobby i ponownie wpisać kod.",
-  "roomEntry.enterYourName": "Wpisz swoje imię",
   "roomEntry.nameRequired": "Wpisz swoje imię, aby dołączyć",
   "roomEntry.yourName": "Twoje imię",
   "roomEntry.back": "Wstecz",
@@ -257,5 +256,10 @@
   "about.madeBy": "Autor: Simon van Lierde",
   "about.source": "Kod źródłowy",
   "about.license": "Licencja MIT",
-  "settings.title": "Ustawienia"
+  "settings.title": "Ustawienia",
+  "common.loading": "Ładowanie…",
+  "roomAccess.title": "Dołącz do pokoju {code}",
+  "roomAccess.nextLobby": "Wybierz imię i dołącz. Gospodarz zacznie grę, gdy wszyscy będą na miejscu.",
+  "roomAccess.nextRoundResults": "Runda właśnie się skończyła. Dołącz teraz, aby grać od następnej.",
+  "roomAccess.nextFinalResults": "Gra właśnie się skończyła. Dołącz teraz, aby zagrać w następną."
 }

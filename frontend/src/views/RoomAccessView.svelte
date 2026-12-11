@@ -4,8 +4,10 @@ import HowToPlayDialog from "@/components/home/HowToPlayDialog.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdInput from "@/components/ui/HdInput.svelte";
+import HdLogo from "@/components/ui/HdLogo.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
 import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
+import { useCreateRoom } from "@/composables/useCreateRoom";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { RoomStatusResponseSchema } from "@/generated/api";
 import { t } from "@/i18n";
@@ -20,6 +22,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useGameStore();
 const { connect } = useGameConnection();
+const { createRoom } = useCreateRoom();
 
 const rawRoomCode = $derived(String(route.params.roomCode || ""));
 const roomCode = $derived(normalizeRoomCode(rawRoomCode));
@@ -33,9 +36,13 @@ let isLoadingRoom = $state(false);
 let statusError = $state<string | null>(null);
 let playerNameDraft = $state(store.localPlayerName);
 let isSubmitting = $state(false);
+// Set by a Join attempt with an empty name; the hint stays hidden until then.
+let nameMissing = $state(false);
 let requestVersion = 0;
 
 const hasName = $derived(playerNameDraft.trim().length > 0);
+const joinable = $derived(roomExists && !isInvalidCode && !statusError && !isLoadingRoom);
+let nameInput = $state<HdInput>();
 const isInProgress = $derived(roomPhase === "drawing" || roomPhase === "guessing");
 const phaseLabel = $derived.by(() => {
   switch (roomPhase) {
@@ -51,6 +58,24 @@ const phaseLabel = $derived.by(() => {
     default:
       return t("roomEntry.checkingRoom");
   }
+});
+const nextStep = $derived.by(() => {
+  switch (roomPhase) {
+    case "drawing":
+    case "guessing":
+      return t("roomEntry.roomInProgress");
+    case "round_results":
+      return t("roomAccess.nextRoundResults");
+    case "final_results":
+      return t("roomAccess.nextFinalResults");
+    default:
+      return t("roomAccess.nextLobby");
+  }
+});
+// Focus the name on load for a mouse or trackpad only: on a touch screen it
+// would open the keyboard over the page before the visitor has read it.
+$effect(() => {
+  if (nameInput && window.matchMedia("(pointer: fine)").matches) nameInput.focus();
 });
 // Body copy for terminal states (invalid / missing / failed) — the joinable
 // state renders its own pieces (player count pill, in-progress note) instead.
@@ -130,6 +155,11 @@ function connectToRoom(observeOnly = false) {
 }
 
 function handlePrimaryAction() {
+  if (!hasName) {
+    nameMissing = true;
+    nameInput?.focus();
+    return;
+  }
   connectToRoom(isInProgress);
 }
 
@@ -140,58 +170,65 @@ onDestroy(() => {
 
   <main class="access-page">
     <HdCard class="access-card">
-      <RoomCodeChip code={roomCode} />
+      <div class="access-brand">
+        <HdLogo class="access-brand__logo" />
+        <span class="access-brand__name">{t("home.title")}</span>
+      </div>
 
-      {#if isLoadingRoom}<h1 class="access-title">{t('roomEntry.checkingRoom')}</h1>
-      {:else if statusError}<h1 class="access-title">{statusError}</h1>
-      {:else if isInvalidCode}<h1 class="access-title">{t('roomEntry.invalidCode')}</h1>
-      {:else if roomExists}<h1 class="access-title">{phaseLabel}</h1>
-      {:else}<h1 class="access-title">{t('roomEntry.roomNotFound')}</h1>
+      {#if joinable}
+        <h1 class="access-title">{t("roomAccess.title", { code: roomCode })}</h1>
+        <div class="access-pills">
+          <HdPill class="access-phase">{phaseLabel}</HdPill>
+          <HdPill class="access-players">{t("roomEntry.playersInRoom", { count: roomPlayerCount })}</HdPill>
+        </div>
 
-      {/if}{#if roomExists && !isInvalidCode && !statusError}
-        <HdPill class="access-players">{t('roomEntry.playersInRoom', { count: roomPlayerCount })}</HdPill>
-
-        {#if isInProgress}<HdCard variant="postit" class="access-note"> {t('roomEntry.roomInProgress')} </HdCard>
+        {#if isInProgress}<HdCard variant="postit" class="access-note">{nextStep}</HdCard>
+        {:else}<p class="access-body">{nextStep}</p>{/if}
 
         <!-- biome-ignore lint/a11y/noLabelWithoutControl: wraps HdInput, which renders the text input, plus its visible label text -->
-        {/if}<label class="access-name">
-          <span class="access-name__label">{t('roomEntry.enterYourName')}</span>
+        <label class="access-name">
+          <span class="access-name__label">{t("roomEntry.yourName")}</span>
           <HdInput
+            bind:this={nameInput}
             bind:modelValue={playerNameDraft}
             class="name-input"
             maxlength={20}
             autocorrect="off"
             spellcheck={false}
-            placeholder={t('roomEntry.yourName')}
+            aria-invalid={nameMissing && !hasName ? true : undefined}
+            aria-describedby={nameMissing && !hasName ? "join-hint" : undefined}
             onkeyup={(event: KeyboardEvent) => { if (event.key === "Enter") handlePrimaryAction(); }}
           />
         </label>
 
-        {#if !hasName}<p id="join-hint" class="access-hint">{t('roomEntry.nameRequired')}</p>{/if}
+        {#if nameMissing && !hasName}<p id="join-hint" class="access-hint">{t("roomEntry.nameRequired")}</p>{/if}
 
         <div class="access-actions">
-          <HdButton variant="secondary" onclick={leaveRoom}>{t('roomEntry.back')}</HdButton>
+          <HdButton variant="secondary" onclick={leaveRoom}>{t("roomEntry.back")}</HdButton>
           <HdButton
             variant="primary"
-            aria-describedby={hasName ? undefined : "join-hint"}
-            disabled={!hasName || isLoadingRoom || !!statusError || isSubmitting}
+            disabled={isSubmitting}
             onclick={handlePrimaryAction}
           >
             {primaryActionLabel}
           </HdButton>
         </div>
 
-        <HdButton variant="ghost" class="access-howto" onclick={() => { howOpen = true; }}>{t('home.howToPlay')}</HdButton>
+        <HdButton variant="ghost" class="access-howto" onclick={() => { howOpen = true; }}>{t("home.howToPlay")}</HdButton>
         <HowToPlayDialog bind:open={howOpen} time={roomDrawingTime} />
-
-
-      {:else if !isLoadingRoom}
-        <p class="access-body">{terminalBody}</p>
-        <div class="access-actions">
-          <HdButton variant="secondary" onclick={leaveRoom}>{t('roomEntry.backToHome')}</HdButton>
-        </div>
-
-    {/if}</HdCard>
+      {:else}
+        <RoomCodeChip code={roomCode} />
+        {#if isLoadingRoom}<h1 class="access-title">{t("roomEntry.checkingRoom")}</h1>
+        {:else}
+          <h1 class="access-title">{statusError ?? (isInvalidCode ? t("roomEntry.invalidCode") : t("roomEntry.roomNotFound"))}</h1>
+          <p class="access-body">{terminalBody}</p>
+          <div class="access-actions">
+            <HdButton variant="secondary" onclick={leaveRoom}>{t("roomEntry.backToHome")}</HdButton>
+            <HdButton variant="primary" onclick={createRoom}>{t("home.createRoom")}</HdButton>
+          </div>
+        {/if}
+      {/if}
+    </HdCard>
   </main>
 
 <style>
@@ -219,8 +256,34 @@ onDestroy(() => {
   margin: 0;
   color: var(--color-ink);
 }
-:global(.access-players) {
-  align-self: flex-start;
+/* Phones: start at the top, so the name field and Join sit above where the keyboard
+   opens; the top padding clears the fixed Settings button. */
+@media (max-width: 600px) {
+  :global(.access-page) {
+    align-items: start;
+    padding-top: 72px;
+  }
+  :global(.access-title) {
+    font-size: var(--text-heading-lg);
+  }
+}
+:global(.access-brand) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  --logo-size: 40px;
+}
+:global(.access-brand__name) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-heading-md);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+:global(.access-pills) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 :global(.access-note) {
   margin: 0;
@@ -237,7 +300,7 @@ onDestroy(() => {
 :global(.access-hint) {
   font-family: var(--font-body);
   font-size: var(--text-label-md);
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   margin: 0;
 }
 :global(.access-body) {

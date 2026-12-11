@@ -97,30 +97,36 @@ for (const size of SIZES) {
       await expect(page).toHaveURL(/\/$/);
     });
 
-    test("name field focused: Join stays visible, no overflow, disabled reason is shown", async ({ page }) => {
+    test("name field focused: Join stays visible, no overflow, an empty name is explained on Join", async ({
+      page,
+    }) => {
       await mockRoom(page);
       await page.goto("/rooms/abc123");
       const join = page.getByRole("button", { name: /join room/i });
-      await expect(join).toBeVisible();
-      await page.getByLabel(/enter your name/i).focus();
-      await expect(join).toBeDisabled();
+      const name = page.getByRole("textbox", { name: "Your name", exact: true });
+      await name.focus();
+      await expect(join).toBeEnabled();
       await expect(join).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-      // The reason is visible text tied to the button, not colour alone.
       const hint = page.locator("#join-hint");
-      await expect(hint).toBeVisible();
+      await expect(hint).toHaveCount(0);
+      await join.click();
+      await expect(hint).toBeInViewport();
       await expect(hint).toHaveText(/name to join/i);
-      await expect(join).toHaveAttribute("aria-describedby", "join-hint");
+      await expect(name).toBeFocused();
+      await expect(name).toHaveAttribute("aria-describedby", "join-hint");
 
-      const disabled = await colours(page, ".access-actions .hd-btn--primary");
+      await name.fill("Ann");
+      await expect(hint).toHaveCount(0);
+      await expect(join).toBeInViewport({ ratio: 1 });
+    });
+
+    test("a disabled button keeps a readable label", async ({ page }) => {
+      await page.goto("/__ds");
+      const disabled = await colours(page, ".hd-btn--primary:disabled");
       expect(contrast(disabled.fg, disabled.bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
       expect(disabled.opacity).toBe(1);
-
-      await page.getByLabel(/enter your name/i).fill("Ann");
-      await expect(join).toBeEnabled();
-      await expect(hint).toBeHidden();
-      await expect(join).toBeInViewport({ ratio: 1 });
     });
 
     test("an invalid code shows no join form", async ({ page }) => {
@@ -130,3 +136,38 @@ for (const size of SIZES) {
     });
   });
 }
+
+test.describe("invite page fits a phone before any scrolling", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("320x568: Join is on screen with an empty name", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mockRoom(page);
+    await page.goto("/rooms/abc123");
+    await expect(page.getByRole("button", { name: /join room/i })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("390x844: the name field sits in the top half", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockRoom(page);
+    await page.goto("/rooms/abc123");
+    // By role: the closed Settings panel holds a hidden input with the same aria-label.
+    const name = page.getByRole("textbox", { name: "Your name", exact: true });
+    await expect(name).toBeVisible();
+    expect((await name.boundingBox())!.y).toBeLessThanOrEqual(420);
+  });
+});
+
+test("a slow room view shows the logo and Loading, never a blank page", async ({ page }) => {
+  await mockRoom(page);
+  await page.route(/RoomView/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue();
+  });
+  await page.goto("/rooms/abc123", { waitUntil: "domcontentloaded" });
+  const loading = page.getByRole("status").filter({ hasText: /loading/i });
+  await expect(loading).toBeVisible({ timeout: 300 });
+  await expect(loading.locator(".hd-logo")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /join room ABC123/i })).toBeVisible({ timeout: 10_000 });
+  await expect(loading).toHaveCount(0);
+});

@@ -94,7 +94,6 @@
   "roomEntry.playersInRoom": "{count, plural, one {房间内有 {count} 名玩家} other {房间内有 {count} 名玩家}}",
   "roomEntry.invalidCodeText": "房间代码为 6 位，使用 A–Z 和 0–9。请检查代码后再试。",
   "roomEntry.tryGoBack": "试着返回大厅并重新输入代码。",
-  "roomEntry.enterYourName": "输入你的名字",
   "roomEntry.nameRequired": "输入你的名字才能加入",
   "roomEntry.yourName": "你的名字",
   "roomEntry.back": "返回",
@@ -257,5 +256,10 @@
   "about.madeBy": "作者：Simon van Lierde",
   "about.source": "源代码",
   "about.license": "MIT 许可证",
-  "settings.title": "设置"
+  "settings.title": "设置",
+  "common.loading": "加载中…",
+  "roomAccess.title": "加入房间 {code}",
+  "roomAccess.nextLobby": "取个名字加入吧。人到齐后，房主会开始游戏。",
+  "roomAccess.nextRoundResults": "一轮刚刚结束。现在加入，从下一轮开始玩。",
+  "roomAccess.nextFinalResults": "一局刚刚结束。现在加入，玩下一局。"
 }
