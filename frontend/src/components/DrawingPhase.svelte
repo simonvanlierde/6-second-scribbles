@@ -157,6 +157,13 @@ function toggleItem(index: number) {
                 onclick={() => {
                   toggleItem(index);
                 }}
+                onfocus={(event) => {
+                  // Browsers leave a chip that is partly in view where it is, so Tab could land on a
+                  // chip cut off at the edge of the sideways row on short phones.
+                  if (event.currentTarget.matches(":focus-visible")) {
+                    event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  }
+                }}
               >
                 <span class="category-card__num">{index + 1}</span>
                 <span class="category-card__text">{item}</span>

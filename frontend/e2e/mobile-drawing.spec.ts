@@ -254,6 +254,15 @@ for (const { screen, whole } of IN_VIEW) {
       await host.keyboard.press("Space");
       await expect(items.nth(1)).toHaveAttribute("aria-pressed", "true");
       await expect(host.locator(".category-card__item--done")).toHaveCount(2);
+
+      // Tab brings each prompt fully into view, also one that peeks in at the edge of the row.
+      await host.locator(".category-card__list").evaluate((list) => list.scrollTo(0, 0));
+      await items.first().focus();
+      for (let index = 1; index < 10; index++) {
+        await host.keyboard.press("Tab");
+        await expect(items.nth(index)).toBeFocused();
+        await expect(items.nth(index)).toBeInViewport({ ratio: 0.99 });
+      }
     });
   }
 }
