@@ -567,6 +567,10 @@ class GameRoom:
         room = cls(state.room_id)
         room.host_id = state.host_id
         room.last_host_id = state.last_host_id
+        # Not saved: the host's identity binding holds the same account, and a new
+        # RoomState field would stop the previous release from loading the room.
+        if state.last_host_id is not None:
+            room.last_host_user_id = state.metadata.player_user_ids.get(state.last_host_id)
         room.created_at = state.created_at
         # Restored rooms have no connected players yet; start their empty clock now
         # if the saved state had players, or the room would never expire.
@@ -661,8 +665,9 @@ class RoomManager:
             with contextlib.suppress(asyncio.CancelledError):
                 await self._cleanup_task
 
-        # Shutdown keeps persisted rooms for startup; only expiry removes their keys.
+        # Save every room for startup, including lobbies idle past their TTL; only expiry removes their keys.
         for room in list(self.rooms.values()):
+            await room.persist()
             await room.scheduler.shutdown()
         self.rooms.clear()
 
@@ -689,6 +694,11 @@ class RoomManager:
 
         for room in to_hibernate:
             room.hibernate()
+        # Events that change nothing saved (doodles, reactions) don't persist, so
+        # refresh the Redis TTL of every room still in use.
+        for room in list(self.rooms.values()):
+            if not room.is_empty():
+                await room.persist()
         for room_id in to_remove:
             await self.remove_room(room_id)
 

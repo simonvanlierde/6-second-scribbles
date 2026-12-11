@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 HOST = "p1"
 GUEST = "p2"
+HOST_ACCOUNT = "user-1"
 
 # Saved with RoomState.model_dump_json() by the code before the change. Rooms
 # outlive deploys and rollbacks, so this exact JSON must keep loading.
@@ -131,6 +132,12 @@ def test_saved_room_round_trips_to_the_same_json() -> None:
     """Loading and saving again gives back the same JSON, so a rollback can read it."""
     state = RoomState.model_validate_json(SAVED_ROOM)
     assert json.loads(state.model_dump_json()) == json.loads(SAVED_ROOM)
+
+
+def test_restored_room_knows_its_host_account() -> None:
+    """The host's account comes back from the identity bindings, with no new saved field."""
+    room = GameRoom.from_state(RoomState.model_validate_json(SAVED_ROOM))
+    assert room.last_host_user_id == HOST_ACCOUNT
 
 
 async def test_saved_room_restores_and_plays(make_ws: Callable[..., TestWebSocket]) -> None:
