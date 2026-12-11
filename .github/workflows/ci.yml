@@ -388,12 +388,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # Throwaway values: the stack only lives for this job. The password is random so
-      # no literal credential sits in the repo for the secret scan to flag.
       # Tag plus digest, bumped by Dependabot in ci/images.Dockerfile.
       - name: Pick the Trivy image
         run: echo "TRIVY_IMAGE=$(awk '$NF == "trivy" {print $2}' ci/images.Dockerfile)" >>"$GITHUB_ENV"
 
+      # Throwaway values: the stack only lives for this job. The password is random so
+      # no literal credential sits in the repo for the secret scan to flag.
       - name: Write a throwaway backend/.env.prod
         run: |
           cat > backend/.env.prod <<EOF

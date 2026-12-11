@@ -1,11 +1,12 @@
 name: benchmarks
 
 # CodSpeed measures the stroke-path benchmarks in backend/tests/benchmarks on every PR
-# that touches the backend and compares them with main. Simulation mode counts CPU instructions, so a noisy
-# runner does not move the result. Every push to main runs, not only backend changes:
-# a PR is compared with its base commit, which needs a result of its own. The upload
-# signs in with the job's OIDC token, so there is no secret; the tokenless upload for
-# public repos was refused with 401 "Repository not found".
+# that touches the backend and compares them with main. Simulation mode counts CPU
+# instructions, so a noisy runner does not move the result. Every push to main runs,
+# not only backend changes: a PR is compared with its base commit, which needs a
+# result of its own. The upload signs in with the job's OIDC token, so there is no
+# secret; the tokenless upload for public repos was refused with 401 "Repository not
+# found".
 
 on:
   push:
