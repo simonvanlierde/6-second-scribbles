@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "보여줄 그림이 없어요",
   "roundResults.drawingAlt": "{name}님의 그림",
   "roundResults.guessedBy": "{name}의 추측:",
+  "roundResults.itWas": "제시어:",
   "roundResults.guessMatched": "정답",
   "roundResults.guessMissed": "오답",
   "spectator.drawingRound": "그리기 라운드",

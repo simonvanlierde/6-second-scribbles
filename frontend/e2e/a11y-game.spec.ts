@@ -27,6 +27,24 @@ async function expectDrawingOnFirstScreen(page: Page): Promise<void> {
   expect(box?.y ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
 }
 
+// Round results open on the wall: the first drawing near the top, whole within the first screen,
+// and a phone's reaction buttons on one row.
+async function expectWallFirst(page: Page): Promise<void> {
+  // Let the entrance finish first: a tile caught mid-fade fails axe's contrast check.
+  await page
+    .locator(".reveal__cell")
+    .evaluateAll((cells) => Promise.all(cells.flatMap((cell) => cell.getAnimations().map((a) => a.finished))));
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  const first = await page.locator(".reveal .thumb__stage").first().boundingBox();
+  expect(first?.y ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(viewport.width < 600 ? 300 : 400);
+  expect((first?.y ?? 0) + (first?.height ?? Number.POSITIVE_INFINITY)).toBeLessThanOrEqual(viewport.height);
+  const pad = await page
+    .getByRole("group", { name: /reactions to/i })
+    .first()
+    .boundingBox();
+  expect(pad?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(52);
+}
+
 async function openPlayer(browser: Browser, options: BrowserContextOptions, name: string): Promise<Page> {
   const page = await openPage(browser, options, "/");
   await page.getByRole("button", { name: /^settings$/i }).click();
@@ -116,6 +134,7 @@ for (const { label, options } of SETUPS) {
     await test.step("round results", async () => {
       for (const page of [host, guest]) {
         await expect(page.getByRole("heading", { name: /round 1 results/i })).toBeVisible({ timeout: 15_000 });
+        await expectWallFirst(page);
         await expectNoViolations(page);
       }
       await expect(spectator.getByRole("heading", { name: /round results/i })).toBeVisible({ timeout: 10_000 });

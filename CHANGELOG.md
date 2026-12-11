@@ -26,6 +26,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Round results open on the drawings: each one big, with what was on the card next to what its guesser typed. Highlights, points and standings follow below. On a phone each drawing gets the full width.
 - Shared game links show a new preview card: a cat scribbled on the game's own canvas, with the timer at 6. Chat apps pick up the new card instead of a cached old one.
 - Guessing fits short phones. Submit and the field you type in stay on screen, the drawing keeps a usable height, and each field shows its number. Placeholder text has more contrast.
 - Joining a room is easier on a phone. The room code field types capitals and no longer autocorrects, and its placeholder fits on a 320 px screen. The name field has one label. Join stays active with an empty name: pressing it says "Enter your name to join" under the field and puts the cursor there.

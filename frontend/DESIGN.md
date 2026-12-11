@@ -275,8 +275,11 @@ Phones (target of roadmap step 1): the prompt list, toolbar, canvas and Finish s
 The canvas keeps at least 260 px of height, Finish stays in view, and the guess list scrolls inside
 its panel while Submit stays outside it.
 
-Reveal wall (target of step 2): all drawings of the round on one wall, first in the page order
-of round results, tap-to-enlarge on phones, short staggered entrance.
+Reveal wall (step 2): all drawings of the round on one wall, first in the page order of round
+results, above highlights, performance and standings. One drawing per row on phones (at least
+15.5 rem wide, so the reaction buttons keep one row), up to three or four per row on a laptop.
+Tap to enlarge. Tiles enter with a short stagger (360 ms each, all in place by 600 ms), none
+under reduced motion.
 
 ## Elevation & Depth
 
@@ -346,9 +349,11 @@ ballpoint-blue outline with a 2 px offset.
 
 ### Drawing thumbnail and gallery
 
-- 4:3 drawing-paper tile, card shadow, avatar tag at the top left, a yellow name label below and
-  a download button over the image. Used for the round reveal and the final gallery today; the
-  base of the step 2 wall.
+- 4:3 drawing-paper tile, card shadow, avatar tag at the top left and the name below. Tap opens
+  the drawing full size. Under it the caption: "It was:" with the category and the card's items,
+  next to what the guesser typed, ticks on what scored. The caption is the tile's accessible
+  description. Used for the round reveal wall and the final gallery, where the save button sits
+  below the tile.
 
 ## Do's and Don'ts
 

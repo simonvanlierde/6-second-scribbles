@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "Aucun dessin à afficher",
   "roundResults.drawingAlt": "Dessin de {name}",
   "roundResults.guessedBy": "{name} a proposé :",
+  "roundResults.itWas": "C’était :",
   "roundResults.guessMatched": "juste",
   "roundResults.guessMissed": "raté",
   "spectator.drawingRound": "Manche de dessin",

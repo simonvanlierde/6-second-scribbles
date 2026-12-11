@@ -9,6 +9,7 @@ import type { GalleryDrawing } from "@/shared/types";
 let { drawings }: { drawings: GalleryDrawing[] } = $props();
 
 const { exportDrawing } = useDrawingExport();
+const captionIdPrefix = $props.id();
 
 function slug(value: string): string {
   return (
@@ -35,8 +36,9 @@ function save(d: GalleryDrawing): void {
             name={d.name}
             color={d.color}
             alt={t("roundResults.drawingAlt", { name: d.name })}
+            describedby={d.category ? `${captionIdPrefix}-${d.playerId}-${d.round}` : undefined}
           />
-          <RevealCaption reveal={d} />
+          <RevealCaption reveal={d} id={`${captionIdPrefix}-${d.playerId}-${d.round}`} />
           <div class="gallery__meta">
             <span class="gallery__tag">{t("finalResults.roundTag", { round: d.round })}</span>
             <HdIconButton
@@ -108,8 +110,9 @@ function save(d: GalleryDrawing): void {
 }
 @media (max-width: 768px) {
   .gallery__grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
+    /* Two drawings per row on a 390 px phone, one on a 320 px phone: never under 150 px. */
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4) var(--space-3);
   }
 }
 </style>

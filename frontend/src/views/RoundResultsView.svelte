@@ -76,6 +76,8 @@ onDestroy(() => {
         </p>
       </div>
 
+      <DrawingRevealGrid />
+
       <RoundHighlights highlights={store.lastHighlights} />
 
       <div class="round-results__columns">
@@ -126,8 +128,6 @@ onDestroy(() => {
           </HdCard>
         </section>
       </div>
-
-      <DrawingRevealGrid />
     </div>
 
     <LeaveRoomDialog bind:this={leaveDialog} />

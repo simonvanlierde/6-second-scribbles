@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "Geen tekeningen om te tonen",
   "roundResults.drawingAlt": "Tekening van {name}",
   "roundResults.guessedBy": "{name} raadde:",
+  "roundResults.itWas": "Het was:",
   "roundResults.guessMatched": "goed",
   "roundResults.guessMissed": "mis",
   "spectator.drawingRound": "Tekenronde",

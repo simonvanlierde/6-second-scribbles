@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "Brak rysunków do pokazania",
   "roundResults.drawingAlt": "Rysunek gracza {name}",
   "roundResults.guessedBy": "Typy gracza {name}:",
+  "roundResults.itWas": "To było:",
   "roundResults.guessMatched": "trafiony",
   "roundResults.guessMissed": "pudło",
   "spectator.drawingRound": "Runda rysowania",

@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "Nenhum desenho para mostrar",
   "roundResults.drawingAlt": "Desenho de {name}",
   "roundResults.guessedBy": "{name} palpitou:",
+  "roundResults.itWas": "Era:",
   "roundResults.guessMatched": "certo",
   "roundResults.guessMissed": "errado",
   "spectator.drawingRound": "Rodada de desenho",

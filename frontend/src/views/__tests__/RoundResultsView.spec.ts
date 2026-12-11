@@ -85,6 +85,21 @@ describe("RoundResultsView", () => {
     expect(standings[2]).toContain("Carol");
   });
 
+  it("puts the drawings before the highlights and the scores", () => {
+    const wrapper = render(RoundResultsView);
+    const headings = Array.from(wrapper.container.querySelectorAll("h1, h2"))
+      .filter((h) => !h.closest("dialog"))
+      .map((h) => `${h.tagName} ${h.textContent}`);
+
+    expect(headings).toEqual([
+      "H1 Round 2 Results",
+      "H2 All drawings",
+      "H2 Round highlights",
+      "H2 Round Performance",
+      "H2 Current Standings",
+    ]);
+  });
+
   it("counts down once per second", async () => {
     const wrapper = render(RoundResultsView);
 

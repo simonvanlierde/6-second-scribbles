@@ -70,8 +70,54 @@ describe("DrawingRevealGrid", () => {
 
     const caption = render(DrawingRevealGrid).container.querySelector(".caption")!;
 
-    expect(caption.querySelector(".caption__by")).toBeNull();
+    expect(caption.textContent).not.toContain("guessed");
     expect(caption.querySelectorAll("li")).toHaveLength(1);
+  });
+
+  it("shows what the drawing was next to the guesses and ties it to the drawing", () => {
+    useGameStore().onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: [
+        {
+          playerId: "p1",
+          category: "Kitchen",
+          items: [
+            { text: "whisk", matched: true },
+            { text: "kettle", matched: false },
+          ],
+          guesserId: "p2",
+          guesses: [{ text: "whisk", matched: true }],
+        },
+      ],
+    });
+
+    const wrapper = render(DrawingRevealGrid);
+    const caption = wrapper.container.querySelector<HTMLElement>(".caption")!;
+    const [prompt] = caption.querySelectorAll(".caption__side");
+
+    expect(prompt.textContent).toContain("It was:");
+    expect(Array.from(prompt.querySelectorAll("li"), (li) => li.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+      "✓ whisk (correct)",
+      "kettle",
+    ]);
+    const open = wrapper.getByRole("button", { name: "Enlarge Alice's drawing" });
+    expect(caption.id).not.toBe("");
+    expect(open.getAttribute("aria-describedby")).toBe(caption.id);
+    // Bob's drawing has no reveal, so it points at no caption.
+    expect(wrapper.getByRole("button", { name: "Enlarge Bob's drawing" }).hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("says so when the guesser typed nothing", () => {
+    useGameStore().onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: [{ playerId: "p1", category: "Kitchen", guesserId: "p2", guesses: [] }],
+    });
+
+    expect(render(DrawingRevealGrid).container.querySelector(".caption")?.textContent).toContain(
+      "No guesses submitted",
+    );
   });
 
   it("renders one cell per drawing", () => {
