@@ -54,7 +54,7 @@ describe("GameSettingsPanel", () => {
       { id: "p1", name: "Host" },
       { id: "p2", name: "Player" },
     ]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p2";
     store.applySettingsUpdate({
       difficulty: "hard",
@@ -79,7 +79,7 @@ describe("GameSettingsPanel", () => {
       { id: "p1", name: "Host" },
       { id: "p2", name: "Player" },
     ]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p1";
 
     const wrapper = mountPanel();
@@ -100,9 +100,9 @@ describe("GameSettingsPanel", () => {
       { id: "p1", name: "Host" },
       { id: "p2", name: "Player" },
     ]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p1";
-    store.setLocalPlayerLocale("nl");
+    store.localPlayerLocale = "nl";
 
     mountPanel();
 
@@ -116,7 +116,7 @@ describe("GameSettingsPanel", () => {
     vi.useFakeTimers();
     const store = useGameStore();
     store.setPlayers([{ id: "p1", name: "Host" }]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p1";
     const wrapper = mountPanel();
     sendMock.mockReset();
@@ -143,7 +143,7 @@ describe("GameSettingsPanel", () => {
       { id: "p1", name: "Host" },
       { id: "p2", name: "Player" },
     ]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p2";
     const wrapper = mountPanel();
 
@@ -164,7 +164,7 @@ describe("GameSettingsPanel", () => {
     vi.useFakeTimers();
     const store = useGameStore();
     store.setPlayers([{ id: "p1", name: "Host" }]);
-    store.setHost("p1");
+    store.hostId = "p1";
     store.localPlayerId = "p1";
     const wrapper = mountPanel();
     sendMock.mockReset();

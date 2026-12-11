@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
-
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
+import { AVATAR_COLORS } from "@/composables/useAvatar";
 import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
 import { useGameStore } from "@/stores/game.svelte";
 
@@ -52,6 +52,14 @@ describe("SettingsPanel", () => {
     const picker = w.container.querySelector('[role="radiogroup"][aria-label="Avatar color"]')!;
     expect(picker !== null).toBe(true);
     expect(picker.querySelectorAll("button")).toHaveLength(6);
+  });
+
+  it("saves the avatar colour the player picks", async () => {
+    const w = mountPanel({ localPlayerName: "Simon" });
+    await fireEvent.click(w.container.querySelector(".avatar-btn")!);
+    const swatches = w.container.querySelectorAll('[role="radiogroup"][aria-label="Avatar color"] button');
+    await fireEvent.click(swatches[2]!);
+    expect(useGameStore().localPlayerColor).toBe(AVATAR_COLORS[2]);
   });
 
   it("renders a sound toggle", () => {

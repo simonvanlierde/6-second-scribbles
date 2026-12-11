@@ -48,7 +48,7 @@ const store = vi.hoisted(() => ({
     { playerId: "p2", playerName: "Bob", score: 9, color: "#b5e6b5" },
   ],
   reset: vi.fn(),
-  setSpectatorMode: vi.fn(),
+  isSpectatorMode: true,
   setLocalPlayer: vi.fn(),
 }));
 vi.mock("@/stores/game.svelte", () => ({ useGameStore: () => store }));
@@ -89,7 +89,7 @@ describe("SpectatorRoomView", () => {
 
     await fireEvent.click(wrapper.getByRole("button", { name: "Join room" }));
 
-    expect(store.setSpectatorMode).toHaveBeenCalledWith(false);
+    expect(store.isSpectatorMode).toBe(false);
     expect(store.setLocalPlayer).toHaveBeenCalledWith("p9", "Ann");
     expect(store.hydrated).toBe(false);
     expect(connectMock).toHaveBeenCalledWith("ROOM1");

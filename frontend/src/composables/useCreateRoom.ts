@@ -18,19 +18,19 @@ export function useCreateRoom() {
   const router = useRouter();
   const store = useGameStore();
   const { connect } = useGameConnection();
-  const { openForName } = useSettingsPanel();
+  const settingsPanel = useSettingsPanel();
 
   function ensurePlayerName(resume: () => void): boolean {
     if (store.localPlayerName.trim()) return true;
     // Open the name prompt and resume this action once a name is set, so the
     // player's click isn't lost to the detour through Settings.
-    openForName(resume);
+    settingsPanel.openForName(resume);
     return false;
   }
 
   async function enterRoom(roomCode: string) {
     store.setLocalPlayer(getOrCreatePlayerId(), store.localPlayerName.trim());
-    store.setRoomCode(roomCode);
+    store.roomCode = roomCode;
     connect(roomCode);
     await router.push({ name: "room", params: { roomCode } });
   }

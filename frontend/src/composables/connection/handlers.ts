@@ -66,7 +66,7 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
 
     case "player_joined":
       store.setPlayers(message.players);
-      if (message.isHost) store.setHost(message.playerId);
+      if (message.isHost) store.hostId = message.playerId;
       break;
 
     case "player_left":
@@ -81,7 +81,7 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
       break;
 
     case "host_changed":
-      store.setHost(message.newHostId);
+      store.hostId = message.newHostId;
       if (message.newHostId === store.localPlayerId) {
         showNotification(t("notifications.youAreNowHost"), "success");
       } else {
@@ -144,7 +144,7 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
 
     case "default_locale_update":
       if (message.locale) {
-        store.setDefaultLocale(message.locale);
+        store.defaultLocale = message.locale;
         if (!store.isHost) {
           showNotification(
             t("notifications.roomLanguageChanged", {
@@ -182,7 +182,7 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
       break;
 
     case "pad_visibility":
-      store.setRoomPadVisible(message.visible);
+      store.roomPadVisible = message.visible;
       if (!store.isHost) {
         showNotification(t(message.visible ? "notifications.drawpadShown" : "notifications.drawpadHidden"));
       }

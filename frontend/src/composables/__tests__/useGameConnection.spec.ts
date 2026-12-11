@@ -70,7 +70,7 @@ describe("client message handlers", () => {
 
   it("applies pad_visibility to the store", () => {
     const store = useGameStore();
-    store.setLocalPadVisible(true);
+    store.localPadVisible = true;
     const { handleMessage } = useGameConnection();
 
     handleMessage({ type: "pad_visibility", visible: false });

@@ -46,7 +46,7 @@ function handleClear() {
 }
 
 function toggleDrawpad() {
-  store.setLocalPadVisible(!localPadVisible);
+  store.localPadVisible = !localPadVisible;
 }
 
 function startGame() {
@@ -83,7 +83,7 @@ async function invite() {
 
 function toggleRoomPadVisibility() {
   const visible = !store.roomPadVisible;
-  store.setRoomPadVisible(visible);
+  store.roomPadVisible = visible;
   send({ type: "pad_visibility", visible });
 }
 </script>
@@ -104,7 +104,7 @@ function toggleRoomPadVisibility() {
         <div class="lobby-main__head">
           <h2 class="lobby-main__title">{t('lobby.players', { count: playerCount })}</h2>
           {#if store.isHost}<HdToggle
-            bind:modelValue={() => store.isPrivateRoom, (value) => store.setPrivacy(value)}
+            bind:modelValue={store.isPrivateRoom}
             label={t('settings.privateRoom')}
             help={t('settings.privateRoomHelp')}
             onchange={togglePrivacy}

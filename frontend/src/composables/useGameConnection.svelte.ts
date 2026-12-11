@@ -81,7 +81,7 @@ export function useGameConnection() {
     if (ws) {
       ws.close();
     }
-    store.setSpectatorMode(observeOnly);
+    store.isSpectatorMode = observeOnly;
     isObserverConnection = observeOnly;
 
     const url = `${BACKEND_HOST}/ws/${normalizedRoomCode}`;
@@ -108,7 +108,7 @@ export function useGameConnection() {
           playerId: store.localPlayerId || null,
         });
       } else {
-        store.setSpectatorMode(true);
+        store.isSpectatorMode = true;
         // The server answers with a fresh room_state, then pushes every room event.
         send({ type: "watch" });
       }
@@ -234,7 +234,7 @@ export function useGameConnection() {
     connectionStatus = "disconnected";
     connectionLost = false;
     isObserverConnection = false;
-    store.setSpectatorMode(false);
+    store.isSpectatorMode = false;
   }
 
   return {

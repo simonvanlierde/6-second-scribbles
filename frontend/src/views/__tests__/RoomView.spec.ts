@@ -200,7 +200,9 @@ describe("RoomView", () => {
       router: { push: vi.fn() } as never,
       showNotification: vi.fn(),
       send: vi.fn(),
-      watch: () => store.setSpectatorMode(true), // what connect(roomCode, { observeOnly: true }) does
+      watch: () => {
+        store.isSpectatorMode = true;
+      }, // what connect(roomCode, { observeOnly: true }) does
     };
     const snapshot = {
       type: "room_state",

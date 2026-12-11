@@ -27,7 +27,7 @@ describe("PlayerListPanel", () => {
       { id: "p2", name: "Player Two" },
       { id: "p3", name: "Player Three" },
     ]);
-    store.setHost("p1");
+    store.hostId = "p1";
     return store;
   }
 
@@ -63,7 +63,7 @@ describe("PlayerListPanel", () => {
   it("shows Vote kick for non-host players in public rooms only", async () => {
     const store = seedPlayers();
     store.localPlayerId = "p2";
-    store.setPrivacy(false);
+    store.isPrivateRoom = false;
 
     const wrapper = render(PlayerListPanel);
     const voteButtons = Array.from(wrapper.container.querySelectorAll("button")).filter(
@@ -80,7 +80,7 @@ describe("PlayerListPanel", () => {
   it("hides Vote kick for non-host players in private rooms", async () => {
     const store = seedPlayers();
     store.localPlayerId = "p2";
-    store.setPrivacy(true);
+    store.isPrivateRoom = true;
 
     const wrapper = render(PlayerListPanel);
 
@@ -103,7 +103,7 @@ describe("PlayerListPanel", () => {
     useGameStore().setLocalPlayer("", "");
     const playerStore = seedPlayers();
     playerStore.localPlayerId = "p2";
-    playerStore.setPrivacy(false);
+    playerStore.isPrivateRoom = false;
 
     const playerWrapper = render(PlayerListPanel);
     await fireEvent.click(
