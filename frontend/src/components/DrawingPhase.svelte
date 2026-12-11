@@ -466,8 +466,16 @@ function toggleItem(index: number) {
   .category-card__text {
     hyphens: auto;
   }
-  .drawing-phase__canvas-panel :global(.toolbar) {
-    row-gap: var(--space-2);
+  /* Two toolbar rows, not three, at 320px: the four brush sizes and Undo and Clear share the
+   * second row once the divider (which would start that row) goes and the gaps tighten. */
+  .drawing-phase__canvas-panel :global(div.toolbar) {
+    gap: var(--space-2);
+  }
+  .drawing-phase__canvas-panel :global(span.toolbar__divider) {
+    display: none;
+  }
+  .drawing-phase__canvas-panel :global(.toolbar__group:has(.brush)) {
+    gap: var(--space-1);
   }
   :global(button.hd-btn.drawing-phase__finish-mobile) {
     margin-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
