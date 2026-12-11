@@ -10,6 +10,12 @@ they are committed.
 The backend exports these from its route, schema, and room protocol code. The
 frontend generates TypeScript and Zod types from them.
 
+Server messages may gain fields without breaking a page that was open before a
+deploy: the server-event schemas leave objects open, so the frontend drops a
+field it does not know. Removing or renaming a field, or changing what one
+means, still breaks such pages until they reload. Client messages work the same
+way in the other direction: the backend drops fields it does not know.
+
 From the repository root:
 
 ```bash

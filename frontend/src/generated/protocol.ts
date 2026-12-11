@@ -7,233 +7,71 @@
 import { z } from "zod";
 
 export const ServerEventSchema = z.discriminatedUnion("type", [
-  z
-    .object({
-      type: z.literal("room_state"),
-      players: z.array(
+  z.object({
+    type: z.literal("room_state"),
+    players: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        score: z.number().int().default(0),
+        color: z.union([z.string(), z.null()]).default(null),
+        connected: z.boolean().default(true),
+      }),
+    ),
+    hostId: z.union([z.string(), z.null()]).default(null),
+    gamePhase: z
+      .enum(["lobby", "drawing", "guessing", "round_results", "final_results"])
+      .describe("Valid room lifecycle phases for game flow state."),
+    difficulty: z.enum(["easy", "medium", "hard"]),
+    currentRound: z.number().int().default(0),
+    maxRounds: z.number().int(),
+    roundStartTime: z.union([z.number().int(), z.null()]).default(null),
+    guessingStartTime: z.union([z.number().int(), z.null()]).default(null),
+    drawingTimeLimit: z.union([z.number().int().gte(1), z.null()]).default(null),
+    guessingTimeLimit: z.union([z.number().int().gte(1), z.null()]).default(null),
+    serverTime: z.union([z.number().int(), z.null()]).default(null),
+    guessTargets: z.record(z.string(), z.string()).optional(),
+    drawings: z.record(z.string(), z.string()).optional(),
+    drawingHistory: z
+      .array(
         z
           .object({
-            id: z.string(),
-            name: z.string(),
-            score: z.number().int().default(0),
-            color: z.union([z.string(), z.null()]).default(null),
-            connected: z.boolean().default(true),
-          })
-          .strict(),
-      ),
-      hostId: z.union([z.string(), z.null()]).default(null),
-      gamePhase: z
-        .enum(["lobby", "drawing", "guessing", "round_results", "final_results"])
-        .describe("Valid room lifecycle phases for game flow state."),
-      difficulty: z.enum(["easy", "medium", "hard"]),
-      currentRound: z.number().int().default(0),
-      maxRounds: z.number().int(),
-      roundStartTime: z.union([z.number().int(), z.null()]).default(null),
-      guessingStartTime: z.union([z.number().int(), z.null()]).default(null),
-      drawingTimeLimit: z.union([z.number().int().gte(1), z.null()]).default(null),
-      guessingTimeLimit: z.union([z.number().int().gte(1), z.null()]).default(null),
-      serverTime: z.union([z.number().int(), z.null()]).default(null),
-      guessTargets: z.record(z.string(), z.string()).optional(),
-      drawings: z.record(z.string(), z.string()).optional(),
-      drawingHistory: z
-        .array(
-          z
-            .object({
-              playerId: z.string(),
-              category: z.string().default(""),
-              items: z
-                .array(
-                  z
-                    .object({ text: z.string(), matched: z.boolean().default(false) })
-                    .strict()
-                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                )
-                .optional(),
-              guesserId: z.union([z.string(), z.null()]).default(null),
-              guesses: z
-                .array(
-                  z
-                    .object({ text: z.string(), matched: z.boolean().default(false) })
-                    .strict()
-                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                )
-                .optional(),
-              round: z.number().int(),
-              name: z.string(),
-              color: z.union([z.string(), z.null()]).default(null),
-              drawing: z.string(),
-            })
-            .strict()
-            .describe("One completed drawing retained for the end-of-game gallery, with its reveal."),
-        )
-        .optional(),
-      lobbyStrokes: z
-        .array(
-          z
-            .object({ color: z.string(), width: z.number(), points: z.array(z.number().int()).optional() })
-            .strict()
-            .describe(
-              "A full shared-drawpad stroke the server reconstructs from partial fragments.\n\nUnlike ``StrokeDelta`` (a per-frame fragment, capped at 1000 points), this is a\nwhole completed/in-progress stroke, so late joiners can hydrate the collective\ndoodle from ``room_state`` instead of only seeing strokes drawn after they join.",
-            ),
-        )
-        .optional(),
-      card: z
-        .union([
-          z.object({
-            categoryId: z.union([z.number().int(), z.null()]).default(null),
-            category: z.string(),
-            itemIds: z.union([z.array(z.number().int()), z.null()]).default(null),
-            items: z.array(z.string()),
-            alternatives: z.union([z.record(z.string(), z.array(z.string())), z.null()]).default(null),
-          }),
-          z.null(),
-        ])
-        .default(null),
-      roundComplete: z
-        .union([
-          z
-            .object({
-              type: z.literal("round_complete"),
-              results: z.array(
+            playerId: z.string(),
+            category: z.string().default(""),
+            items: z
+              .array(
                 z
-                  .object({
-                    playerId: z.string(),
-                    targetPlayerId: z.string(),
-                    correctGuesses: z.number().int(),
-                    totalItems: z.number().int(),
-                    pointsEarned: z.number().int(),
-                  })
-                  .strict(),
-              ),
-              scores: z.record(z.string(), z.number().int()),
-              highlights: z
-                .union([
-                  z
-                    .object({
-                      bestGuesser: z
-                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                        .default(null),
-                      speedDemon: z
-                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                        .default(null),
-                      wildestMiss: z
-                        .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                        .default(null),
-                    })
-                    .strict(),
-                  z.null(),
-                ])
-                .default(null),
-              reveal: z
-                .array(
-                  z
-                    .object({
-                      playerId: z.string(),
-                      category: z.string().default(""),
-                      items: z
-                        .array(
-                          z
-                            .object({ text: z.string(), matched: z.boolean().default(false) })
-                            .strict()
-                            .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                        )
-                        .optional(),
-                      guesserId: z.union([z.string(), z.null()]).default(null),
-                      guesses: z
-                        .array(
-                          z
-                            .object({ text: z.string(), matched: z.boolean().default(false) })
-                            .strict()
-                            .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                        )
-                        .optional(),
-                    })
-                    .strict()
-                    .describe(
-                      "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
-                    ),
-                )
-                .optional(),
-            })
-            .strict(),
-          z.null(),
-        ])
-        .default(null),
-      readyCount: z.number().int().default(0),
-      totalPlayers: z.number().int().default(0),
-      padVisibility: z.boolean(),
-      isPrivate: z.boolean(),
-      defaultLocale: z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("player_joined"),
-      playerId: z.string(),
-      name: z.string(),
-      players: z.array(
-        z
-          .object({
-            id: z.string(),
+                  .object({ text: z.string(), matched: z.boolean().default(false) })
+                  .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+              )
+              .optional(),
+            guesserId: z.union([z.string(), z.null()]).default(null),
+            guesses: z
+              .array(
+                z
+                  .object({ text: z.string(), matched: z.boolean().default(false) })
+                  .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+              )
+              .optional(),
+            round: z.number().int(),
             name: z.string(),
-            score: z.number().int().default(0),
             color: z.union([z.string(), z.null()]).default(null),
-            connected: z.boolean().default(true),
+            drawing: z.string(),
           })
-          .strict(),
-      ),
-      isHost: z.boolean(),
-    })
-    .strict(),
-  z.object({ type: z.literal("host_restored"), message: z.string() }).strict(),
-  z
-    .object({
-      type: z.literal("protocol_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("permission_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("player_ready_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("submit_guess_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("join_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("kick_error"),
-      error: z.string(),
-      message: z.union([z.string(), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("start_round"),
-      round: z.union([z.number().int(), z.null()]).default(null),
-      cards: z.record(
-        z.string(),
+          .describe("One completed drawing retained for the end-of-game gallery, with its reveal."),
+      )
+      .optional(),
+    lobbyStrokes: z
+      .array(
+        z
+          .object({ color: z.string(), width: z.number(), points: z.array(z.number().int()).optional() })
+          .describe(
+            "A full shared-drawpad stroke the server reconstructs from partial fragments.\n\nUnlike ``StrokeDelta`` (a per-frame fragment, capped at 1000 points), this is a\nwhole completed/in-progress stroke, so late joiners can hydrate the collective\ndoodle from ``room_state`` instead of only seeing strokes drawn after they join.",
+          ),
+      )
+      .optional(),
+    card: z
+      .union([
         z.object({
           categoryId: z.union([z.number().int(), z.null()]).default(null),
           category: z.string(),
@@ -241,127 +79,232 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
           items: z.array(z.string()),
           alternatives: z.union([z.record(z.string(), z.array(z.string())), z.null()]).default(null),
         }),
-      ),
-      roundStartTime: z.number().int(),
-    })
-    .strict(),
-  z.object({ type: z.literal("ready_status"), readyCount: z.number().int(), totalPlayers: z.number().int() }).strict(),
-  z.object({ type: z.literal("host_changed"), newHostId: z.string() }).strict(),
-  z
-    .object({
-      type: z.literal("default_locale_update"),
-      locale: z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/),
-    })
-    .strict(),
-  z.object({ type: z.literal("player_left"), playerId: z.string() }).strict(),
+        z.null(),
+      ])
+      .default(null),
+    roundComplete: z
+      .union([
+        z.object({
+          type: z.literal("round_complete"),
+          results: z.array(
+            z.object({
+              playerId: z.string(),
+              targetPlayerId: z.string(),
+              correctGuesses: z.number().int(),
+              totalItems: z.number().int(),
+              pointsEarned: z.number().int(),
+            }),
+          ),
+          scores: z.record(z.string(), z.number().int()),
+          highlights: z
+            .union([
+              z.object({
+                bestGuesser: z
+                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .default(null),
+                speedDemon: z
+                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .default(null),
+                wildestMiss: z
+                  .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+                  .default(null),
+              }),
+              z.null(),
+            ])
+            .default(null),
+          reveal: z
+            .array(
+              z
+                .object({
+                  playerId: z.string(),
+                  category: z.string().default(""),
+                  items: z
+                    .array(
+                      z
+                        .object({ text: z.string(), matched: z.boolean().default(false) })
+                        .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                    )
+                    .optional(),
+                  guesserId: z.union([z.string(), z.null()]).default(null),
+                  guesses: z
+                    .array(
+                      z
+                        .object({ text: z.string(), matched: z.boolean().default(false) })
+                        .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+                    )
+                    .optional(),
+                })
+                .describe(
+                  "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+                ),
+            )
+            .optional(),
+        }),
+        z.null(),
+      ])
+      .default(null),
+    readyCount: z.number().int().default(0),
+    totalPlayers: z.number().int().default(0),
+    padVisibility: z.boolean(),
+    isPrivate: z.boolean(),
+    defaultLocale: z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/),
+  }),
+  z.object({
+    type: z.literal("player_joined"),
+    playerId: z.string(),
+    name: z.string(),
+    players: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        score: z.number().int().default(0),
+        color: z.union([z.string(), z.null()]).default(null),
+        connected: z.boolean().default(true),
+      }),
+    ),
+    isHost: z.boolean(),
+  }),
+  z.object({ type: z.literal("host_restored"), message: z.string() }),
+  z.object({
+    type: z.literal("protocol_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("permission_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("player_ready_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("submit_guess_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("join_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("kick_error"),
+    error: z.string(),
+    message: z.union([z.string(), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("start_round"),
+    round: z.union([z.number().int(), z.null()]).default(null),
+    cards: z.record(
+      z.string(),
+      z.object({
+        categoryId: z.union([z.number().int(), z.null()]).default(null),
+        category: z.string(),
+        itemIds: z.union([z.array(z.number().int()), z.null()]).default(null),
+        items: z.array(z.string()),
+        alternatives: z.union([z.record(z.string(), z.array(z.string())), z.null()]).default(null),
+      }),
+    ),
+    roundStartTime: z.number().int(),
+  }),
+  z.object({ type: z.literal("ready_status"), readyCount: z.number().int(), totalPlayers: z.number().int() }),
+  z.object({ type: z.literal("host_changed"), newHostId: z.string() }),
+  z.object({
+    type: z.literal("default_locale_update"),
+    locale: z.string().regex(/^[a-z]{2,5}(?:-[A-Za-z0-9]{2,8})?$/),
+  }),
+  z.object({ type: z.literal("player_left"), playerId: z.string() }),
   z
     .object({ type: z.literal("player_presence"), playerId: z.string(), connected: z.boolean() })
-    .strict()
     .describe("A player's connection status changed (disconnected/reconnecting or back)."),
-  z
-    .object({
-      type: z.literal("kick_vote_started"),
-      targetPlayerId: z.string(),
-      targetPlayerName: z.string(),
-      initiatorId: z.string(),
-      requiredVotes: z.number().int(),
-      currentVotes: z.number().int(),
-      expiresAt: z.number(),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("kick_vote_updated"),
-      targetPlayerId: z.string(),
-      currentVotes: z.number().int(),
-      requiredVotes: z.number().int(),
-    })
-    .strict(),
-  z.object({ type: z.literal("kick_vote_expired"), targetPlayerId: z.string() }).strict(),
-  z
-    .object({ type: z.literal("player_kicked"), playerId: z.string(), playerName: z.string(), reason: z.string() })
-    .strict(),
-  z
-    .object({
-      type: z.literal("round_complete"),
-      results: z.array(
+  z.object({
+    type: z.literal("kick_vote_started"),
+    targetPlayerId: z.string(),
+    targetPlayerName: z.string(),
+    initiatorId: z.string(),
+    requiredVotes: z.number().int(),
+    currentVotes: z.number().int(),
+    expiresAt: z.number(),
+  }),
+  z.object({
+    type: z.literal("kick_vote_updated"),
+    targetPlayerId: z.string(),
+    currentVotes: z.number().int(),
+    requiredVotes: z.number().int(),
+  }),
+  z.object({ type: z.literal("kick_vote_expired"), targetPlayerId: z.string() }),
+  z.object({ type: z.literal("player_kicked"), playerId: z.string(), playerName: z.string(), reason: z.string() }),
+  z.object({
+    type: z.literal("round_complete"),
+    results: z.array(
+      z.object({
+        playerId: z.string(),
+        targetPlayerId: z.string(),
+        correctGuesses: z.number().int(),
+        totalItems: z.number().int(),
+        pointsEarned: z.number().int(),
+      }),
+    ),
+    scores: z.record(z.string(), z.number().int()),
+    highlights: z
+      .union([
+        z.object({
+          bestGuesser: z
+            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .default(null),
+          speedDemon: z
+            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .default(null),
+          wildestMiss: z
+            .union([z.object({ playerId: z.string(), detail: z.string().default("") }), z.null()])
+            .default(null),
+        }),
+        z.null(),
+      ])
+      .default(null),
+    reveal: z
+      .array(
         z
           .object({
             playerId: z.string(),
-            targetPlayerId: z.string(),
-            correctGuesses: z.number().int(),
-            totalItems: z.number().int(),
-            pointsEarned: z.number().int(),
+            category: z.string().default(""),
+            items: z
+              .array(
+                z
+                  .object({ text: z.string(), matched: z.boolean().default(false) })
+                  .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+              )
+              .optional(),
+            guesserId: z.union([z.string(), z.null()]).default(null),
+            guesses: z
+              .array(
+                z
+                  .object({ text: z.string(), matched: z.boolean().default(false) })
+                  .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
+              )
+              .optional(),
           })
-          .strict(),
-      ),
-      scores: z.record(z.string(), z.number().int()),
-      highlights: z
-        .union([
-          z
-            .object({
-              bestGuesser: z
-                .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                .default(null),
-              speedDemon: z
-                .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                .default(null),
-              wildestMiss: z
-                .union([z.object({ playerId: z.string(), detail: z.string().default("") }).strict(), z.null()])
-                .default(null),
-            })
-            .strict(),
-          z.null(),
-        ])
-        .default(null),
-      reveal: z
-        .array(
-          z
-            .object({
-              playerId: z.string(),
-              category: z.string().default(""),
-              items: z
-                .array(
-                  z
-                    .object({ text: z.string(), matched: z.boolean().default(false) })
-                    .strict()
-                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                )
-                .optional(),
-              guesserId: z.union([z.string(), z.null()]).default(null),
-              guesses: z
-                .array(
-                  z
-                    .object({ text: z.string(), matched: z.boolean().default(false) })
-                    .strict()
-                    .describe("A prompt item or a guess, and whether a guess and an item matched each other."),
-                )
-                .optional(),
-            })
-            .strict()
-            .describe(
-              "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
-            ),
-        )
-        .optional(),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("game_complete"),
-      finalScores: z.record(z.string(), z.number().int()),
-      winner: z.string(),
-      reason: z.union([z.literal("not_enough_players"), z.null()]).default(null),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("reaction_received"),
-      drawingId: z.string(),
-      reactionKey: z.enum(["laugh", "shock", "art", "mind-blown", "think"]),
-      senderId: z.string(),
-    })
-    .strict(),
+          .describe(
+            "What one drawing was meant to show and what its guesser typed.\n\nSent only once guessing for its round is over: before that, the prompt is the\ndrawer's secret and the guesses are the guesser's.",
+          ),
+      )
+      .optional(),
+  }),
+  z.object({
+    type: z.literal("game_complete"),
+    finalScores: z.record(z.string(), z.number().int()),
+    winner: z.string(),
+    reason: z.union([z.literal("not_enough_players"), z.null()]).default(null),
+  }),
+  z.object({
+    type: z.literal("reaction_received"),
+    drawingId: z.string(),
+    reactionKey: z.enum(["laugh", "shock", "art", "mind-blown", "think"]),
+    senderId: z.string(),
+  }),
   z
     .object({
       type: z.literal("draw_stroke_batch"),
@@ -380,11 +323,9 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
               ),
             strokeStart: z.boolean(),
           })
-          .strict()
           .describe("One player's doodle fragment inside a ``draw_stroke_batch``."),
       ),
     })
-    .strict()
     .describe("The lobby doodle fragments a room received during one tick, in arrival order."),
   z.object({
     type: z.literal("start_game"),
