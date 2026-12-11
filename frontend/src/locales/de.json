@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "Keine Zeichnungen zum Anzeigen",
   "roundResults.drawingAlt": "{name}s Zeichnung",
   "roundResults.guessedBy": "{name} hat geraten:",
+  "roundResults.itWas": "Es war:",
   "roundResults.guessMatched": "richtig",
   "roundResults.guessMissed": "daneben",
   "spectator.drawingRound": "Zeichenrunde",

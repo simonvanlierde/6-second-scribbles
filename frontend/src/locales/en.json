@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "No drawings to show",
   "roundResults.drawingAlt": "{name}'s drawing",
   "roundResults.guessedBy": "{name} guessed:",
+  "roundResults.itWas": "It was:",
   "roundResults.guessMatched": "correct",
   "roundResults.guessMissed": "missed",
   "spectator.drawingRound": "Drawing round",

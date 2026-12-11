@@ -151,7 +151,7 @@ onMount(() => {
             {t("finalResults.backToLobby")}
           </HdButton>
         {/if}
-        <HdButton class="final-cta__home" variant="success" onclick={() => leaveDialog?.request()}>
+        <HdButton class="final-cta__home" variant="ghost" onclick={() => leaveDialog?.request()}>
           {t("finalResults.backHome")}
         </HdButton>
       </div>

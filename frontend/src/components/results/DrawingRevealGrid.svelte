@@ -13,6 +13,7 @@ let { readonly = false }: { readonly?: boolean } = $props();
 const store = useGameStore();
 const { send } = useGameConnection();
 const reactions = useReactions();
+const captionIdPrefix = $props.id();
 
 let drawings = $derived.by(() => store.playersList.filter((p) => p.drawing));
 
@@ -36,13 +37,15 @@ function react(drawingId: string, key: ReactionKey): void {
   <h2 class="reveal__title">{t("roundResults.revealTitle")}</h2>
   {#if drawings.length}
     <div class="reveal__grid">
-      {#each drawings as player (player.id)}
-        <div class="reveal__cell">
+      {#each drawings as player, index (player.id)}
+        {@const reveal = store.lastReveal.find((entry) => entry.playerId === player.id)}
+        <div class="reveal__cell" style:--reveal-index={index}>
           <DrawingThumbnail
             drawing={player.drawing}
             name={player.name}
             color={player.color}
             alt={t("roundResults.drawingAlt", { name: player.name })}
+            describedby={reveal?.category ? `${captionIdPrefix}-${player.id}` : undefined}
           >
             {#if badgesFor(player.id).length}
               <ul class="reveal__badges">
@@ -55,7 +58,7 @@ function react(drawingId: string, key: ReactionKey): void {
               </ul>
             {/if}
           </DrawingThumbnail>
-          <RevealCaption reveal={store.lastReveal.find((entry) => entry.playerId === player.id)} />
+          <RevealCaption {reveal} id={`${captionIdPrefix}-${player.id}`} />
           {#if !readonly}
             <HdReactionPad
               name={player.name}
@@ -83,14 +86,40 @@ function react(drawingId: string, key: ReactionKey): void {
 }
 .reveal__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-5);
+  /* The 15.5 rem floor keeps the five 44 px reaction buttons on one row, so a 390 px phone
+     shows one big drawing per row. auto-fit lets two or three drawings share a laptop row. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: var(--space-6) var(--space-5);
 }
 .reveal__cell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   align-items: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 26rem;
+  /* Staggered entrance: 360 ms each, at most 240 ms of delay, so the wall is in place by 600 ms. */
+  animation: reveal-in var(--motion-slow) var(--ease-out) backwards;
+  animation-delay: min(calc(var(--reveal-index) * 60ms), 240ms);
+}
+.reveal__cell > :global(.thumb) {
+  width: 100%;
+}
+/* Captions differ in length: keep each row's reaction buttons on one line. */
+.reveal__cell > :global(.hd-rpad) {
+  margin-top: auto;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal__cell {
+    animation: none;
+  }
 }
 .reveal__badges {
   position: absolute;
@@ -121,11 +150,5 @@ function react(drawingId: string, key: ReactionKey): void {
   margin: 0;
   font-family: var(--font-body);
   color: var(--color-ink-muted);
-}
-@media (max-width: 768px) {
-  .reveal__grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
-  }
 }
 </style>

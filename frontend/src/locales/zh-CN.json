@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "没有可展示的图画",
   "roundResults.drawingAlt": "{name} 的图画",
   "roundResults.guessedBy": "{name} 猜的是：",
+  "roundResults.itWas": "题目是：",
   "roundResults.guessMatched": "猜对",
   "roundResults.guessMissed": "猜错",
   "spectator.drawingRound": "作画回合",

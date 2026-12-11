@@ -145,6 +145,7 @@
   "roundResults.noDrawings": "表示できる絵がありません",
   "roundResults.drawingAlt": "{name}さんの絵",
   "roundResults.guessedBy": "{name}の回答：",
+  "roundResults.itWas": "お題：",
   "roundResults.guessMatched": "正解",
   "roundResults.guessMissed": "不正解",
   "spectator.drawingRound": "描画ラウンド",

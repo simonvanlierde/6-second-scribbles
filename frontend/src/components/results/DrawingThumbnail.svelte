@@ -10,12 +10,15 @@ let {
   name,
   color,
   alt,
+  describedby,
   children,
 }: {
   drawing?: string;
   name: string;
   color: string;
   alt: string;
+  // Id of the caption that says what the drawing was and what was guessed.
+  describedby?: string;
 } & { children?: Snippet } = $props();
 
 let broken = $state(false);
@@ -45,6 +48,7 @@ $effect(() => {
         type="button"
         class="thumb__open"
         aria-label={t("drawingViewer.open", { name })}
+        aria-describedby={describedby}
         onclick={() => {
           viewerOpen = true;
         }}
