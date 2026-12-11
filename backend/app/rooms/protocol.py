@@ -496,6 +496,10 @@ class RoundHighlights(BaseModel):
     wildest_miss: RoundHighlight | None = Field(default=None, alias="wildestMiss")
 
 
+# Why a game ended before its last round: fewer than two players were left to play on.
+type GameEndReason = Literal["not_enough_players"]
+
+
 class RoundCompleteServerEvent(ServerEventModel):
     type: Literal["round_complete"] = "round_complete"
     results: list[RoundResultItem]
@@ -507,6 +511,8 @@ class GameCompleteServerEvent(ServerEventModel):
     type: Literal["game_complete"] = "game_complete"
     final_scores: dict[str, int] = Field(alias="finalScores")
     winner: str
+    # Set when the game ended before its last round; absent when every round was played.
+    reason: GameEndReason | None = None
 
 
 class StrokeFragment(BaseModel):

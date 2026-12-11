@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "Deelnemen aan kamer",
   "roomAccess.connecting": "Verbinden...",
   "finalResults.gameOver": "Spel afgelopen",
+  "finalResults.notEnoughPlayers": "Niet genoeg spelers om door te gaan",
   "finalResults.champion": "Kampioen",
   "finalResults.champions": "Kampioenen",
   "finalResults.standings": "Eindstand",

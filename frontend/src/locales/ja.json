@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "ルームに参加",
   "roomAccess.connecting": "接続中…",
   "finalResults.gameOver": "ゲーム終了",
+  "finalResults.notEnoughPlayers": "プレイヤーが足りないため、続けられません",
   "finalResults.champion": "チャンピオン",
   "finalResults.champions": "チャンピオン",
   "finalResults.standings": "最終順位",

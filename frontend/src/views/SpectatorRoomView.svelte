@@ -79,7 +79,10 @@ const phaseLabel = $derived.by(() => {
     {:else if store.gamePhase === 'round_results'}<HdCard class="spectator-section">
       <DrawingRevealGrid readonly />
     </HdCard>
-    {:else if store.gamePhase === 'final_results'}<WinnerCard {winners} score={topScore} />
+    {:else if store.gamePhase === 'final_results'}{#if store.gameEndReason === "not_enough_players"}<p class="spectator-body">
+        {t("finalResults.notEnoughPlayers")}
+      </p>{/if}
+      <WinnerCard {winners} score={topScore} />
       <HdCard class="spectator-section"><AllDrawingsGallery drawings={store.drawingHistory} /></HdCard>
     {/if}
 

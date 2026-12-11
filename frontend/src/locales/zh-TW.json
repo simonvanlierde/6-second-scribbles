@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "加入房間",
   "roomAccess.connecting": "連線中…",
   "finalResults.gameOver": "遊戲結束",
+  "finalResults.notEnoughPlayers": "玩家人數不足，無法繼續",
   "finalResults.champion": "冠軍",
   "finalResults.champions": "冠軍們",
   "finalResults.standings": "最終排名",

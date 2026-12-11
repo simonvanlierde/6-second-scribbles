@@ -1162,7 +1162,7 @@ class TestReviewRegressions:
         )
 
     async def test_remove_player_clears_participant_state(self, room_with_players: GameRoom) -> None:
-        """A removed player is forgotten as a participant so they cannot rejoin the round (F1)."""
+        """A removed player loses their seat; their card stays so guesses at it still score (F1)."""
         rounds.start_round(
             room_with_players,
             round_number=1,
@@ -1172,8 +1172,9 @@ class TestReviewRegressions:
 
         await player_lifecycle.remove_player(room_with_players, PLAYER_TWO_ID)
 
-        # The rejoin gate keys on player_assignments; clearing it blocks a re-join.
-        assert PLAYER_TWO_ID not in room_with_players.metadata.player_assignments
+        # The rejoin gate needs the seat as well as the card (test_round_end covers the refused re-join).
+        assert PLAYER_TWO_ID in room_with_players.metadata.player_assignments
+        assert PLAYER_TWO_ID not in room_with_players.players
         assert PLAYER_TWO_ID not in room_with_players.metadata.player_seats
 
     async def test_required_votes_ignores_disconnected_players(

@@ -37,6 +37,7 @@ const store = vi.hoisted(() => ({
   ],
   readyCount: 1,
   totalPlayers: 2,
+  gameEndReason: null as "not_enough_players" | null,
   drawingHistory: [] as { round: number; playerId: string; name: string; color: string; drawing: string }[],
   getFinalScores: () => [
     { playerId: "p1", playerName: "Alice", score: 12, color: "#ffb4a2" },
@@ -54,6 +55,7 @@ beforeEach(() => {
   store.gamePhase = "drawing";
   store.hydrated = true;
   store.drawingHistory = [];
+  store.gameEndReason = null;
 });
 
 describe("SpectatorRoomView", () => {
@@ -104,6 +106,17 @@ describe("SpectatorRoomView", () => {
     expect(wrapper.container.querySelectorAll(".thumb__img")).toHaveLength(1);
     expect(wrapper.queryAllByRole("group", { name: /reactions to/i })).toHaveLength(0);
     expect(wrapper.queryAllByRole("button", { name: /for alice's drawing/i })).toHaveLength(0);
+  });
+
+  it.each([
+    ["not_enough_players", true],
+    [null, false],
+  ] as const)("at final results with end reason %s, says why the game ended: %s", (reason, shown) => {
+    store.gamePhase = "final_results";
+    store.gameEndReason = reason;
+    const wrapper = render(SpectatorRoomView);
+
+    expect(wrapper.container.textContent?.includes("Not enough players to keep going")).toBe(shown);
   });
 
   it("shows the winner, standings and the game's drawings at final results", () => {

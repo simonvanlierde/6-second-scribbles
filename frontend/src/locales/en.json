@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "Join room",
   "roomAccess.connecting": "Connecting...",
   "finalResults.gameOver": "Game over",
+  "finalResults.notEnoughPlayers": "Not enough players to keep going",
   "finalResults.champion": "Champion",
   "finalResults.champions": "Champions",
   "finalResults.standings": "Final standings",

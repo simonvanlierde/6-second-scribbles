@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Coroutine
 
     from app.rooms.manager import GameRoom
+    from app.rooms.protocol import GameEndReason
 
 logger = logging.getLogger(__name__)
 
@@ -214,24 +215,18 @@ class RoomTaskScheduler:
         except asyncio.CancelledError:
             pass
 
-    def schedule_game_complete(self) -> None:
-        """Schedule the game_complete broadcast after the final-round countdown."""
+    def schedule_game_complete(self, *, reason: GameEndReason | None = None) -> None:
+        """Schedule the game_complete broadcast after the last round's results."""
         self.cancel_game_complete()
         self._game_complete_task = create_logged_task(
-            self._broadcast_game_complete_after_delay(),
+            self._broadcast_game_complete_after_delay(reason),
             name=f"game_complete_{self._room.room_id}",
         )
 
-    async def _broadcast_game_complete_after_delay(self) -> None:
+    async def _broadcast_game_complete_after_delay(self, reason: GameEndReason | None) -> None:
         try:
             await asyncio.sleep(settings.game_complete_delay_seconds)
-            event = rounds.game_complete_event(self._room)
-            await self._room.broadcast(event)
-            logger.info("[GameRoom %s] Game complete. Winner: %s", self._room.room_id, event.winner)
-            await self._room.persist()
-            # A room that emptied meanwhile has nobody to restart for; a returning player re-arms it.
-            if not self._room.is_empty():
-                self.schedule_restart()
+            await self._room.end_game(reason=reason)
         except asyncio.CancelledError:
             pass
         except Exception:

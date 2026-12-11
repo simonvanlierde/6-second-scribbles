@@ -86,10 +86,12 @@ def _with_stored_settings[T: GameSettingsEventModel](event: T, room: GameRoom) -
 async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
     """Handle a join event for one websocket session."""
     # Block brand-new players mid-round, but always let an existing participant
-    # reconnect (e.g. after a page refresh). A participant is identified by
-    # having been dealt a card for the current round.
-    is_rejoining_participant = event.player_id in session.room.metadata.player_assignments
-    if session.room.metadata.game_phase in (GamePhase.DRAWING, GamePhase.GUESSING) and not is_rejoining_participant:
+    # reconnect (e.g. after a page refresh). A participant still holds a seat
+    # (dropped, not removed) and was dealt a card for the current round; a
+    # player who left or was kicked keeps the card for scoring but not the seat.
+    room = session.room
+    is_rejoining_participant = event.player_id in room.players and event.player_id in room.metadata.player_assignments
+    if room.metadata.game_phase in (GamePhase.DRAWING, GamePhase.GUESSING) and not is_rejoining_participant:
         await send_ws_message(
             session.websocket,
             JoinErrorEvent(
@@ -145,7 +147,7 @@ async def handle_start_game(session: RoomWebSocketSession, event: StartGameEvent
     """Handle a start-game event."""
     if not await require_host(session, "start the game"):
         return
-    if len(session.room.players) < 2 or session.room.metadata.game_phase != GamePhase.LOBBY:
+    if not rounds.has_enough_players(session.room) or session.room.metadata.game_phase != GamePhase.LOBBY:
         return
     if session.room.scheduler.is_next_round_pending():
         return

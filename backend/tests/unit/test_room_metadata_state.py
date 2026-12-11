@@ -49,7 +49,8 @@ def test_forget_player_leaves_no_seat_or_round_trace(*, forget_identity: bool) -
     metadata = _metadata_with_both_players()
     metadata.forget_player(LEAVER, forget_identity=forget_identity)
 
-    kept = set() if forget_identity else IDENTITY_FIELDS
+    # The card stays as a record of the round, like the submissions below.
+    kept = {"player_assignments"} | (set() if forget_identity else IDENTITY_FIELDS)
     for name in RoomMetadataState.SEAT_FIELDS | RoomMetadataState.ROUND_FIELDS:
         value = getattr(metadata, name)
         if not isinstance(value, dict | set):

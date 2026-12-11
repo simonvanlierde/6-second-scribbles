@@ -34,6 +34,7 @@ type StoreMock = {
   difficulty: string;
   drawingHistory: GalleryDrawing[];
   totalGuessesMade: number;
+  gameEndReason: "not_enough_players" | null;
   getFinalScores: ReturnType<typeof vi.fn>;
   onRestartGame: ReturnType<typeof vi.fn>;
   reset: ReturnType<typeof vi.fn>;
@@ -82,6 +83,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     difficulty: "medium",
     drawingHistory: [],
     totalGuessesMade: 0,
+    gameEndReason: null,
     getFinalScores: vi.fn(() => finalScores),
     onRestartGame: vi.fn(),
     reset: vi.fn(),
@@ -128,6 +130,23 @@ describe("ResultsView", () => {
     const wrapper = render(ResultsView);
     expect(wrapper.container.querySelector(".winner-card")?.textContent).toContain("No winner this time");
     expect(Boolean(wrapper.container.querySelector(".winner-card__ribbon"))).toBe(false);
+  });
+
+  it("says why a game ended before its last round, and counts the rounds played", () => {
+    storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], {
+      gameEndReason: "not_enough_players",
+      currentRound: 2,
+    });
+    const wrapper = render(ResultsView);
+    expect(wrapper.container.querySelector(".final-results__notice")?.textContent).toBe(
+      "Not enough players to keep going",
+    );
+    expect(wrapper.container.querySelector(".final-stats__item dd")?.textContent).toBe("2");
+  });
+
+  it("shows no ending notice after a full game", () => {
+    const wrapper = render(ResultsView);
+    expect(wrapper.container.querySelector(".final-results__notice")).toBeNull();
   });
 
   it("shows no ready count in the game-over header", () => {

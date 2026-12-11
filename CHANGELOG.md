@@ -57,6 +57,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A player who lost the connection across the end of a round now gets that round's drawings in the final gallery, and no longer sees the previous round's drawing or prompt when they come back in a later round.
 - Leaving a room or being kicked no longer switches the game back to the browser's language. If a language fails to load, the game stays in the current one instead of failing silently.
 - On short phones, such as an iPhone SE in Safari, the drawing round opened with the canvas below the screen, so you had to scroll before you could draw. The canvas now starts in view: the prompts sit in one row of chips that scrolls sideways, and the tip about ticking them off moves into the prompt card.
+- A game now ends when fewer than two players are left, instead of making the last player sit through empty rounds. When a round ends with one player connected, or the last other player leaves or is kicked, the final results say "Not enough players to keep going". A player whose connection only drops can still come back before the round ends. A right guess at the drawing of a player who left now scores, and a game no longer gets stuck on the round results when the next round's words fail to load.
 
 ### Security
 

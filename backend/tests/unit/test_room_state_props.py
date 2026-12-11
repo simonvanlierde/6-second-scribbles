@@ -23,6 +23,8 @@ class RoomMetadataMachine(RuleBasedStateMachine):
         self.now = 0.0
         # Bindings of departed players as they were when each left: (left at, key hash, user id).
         self.departed: dict[str, tuple[float, str | None, str | None]] = {}
+        # Players dealt a card this round; a leaver keeps theirs so guesses at it still score.
+        self.dealt: set[str] = set()
 
     def _trim(self, keep: int = MAX_ABSENT_BINDINGS) -> None:
         self.metadata.trim_absent_identities(self.present, keep=keep, now=self.now, grace=ABSENT_BINDING_GRACE_SECONDS)
@@ -100,6 +102,7 @@ class RoomMetadataMachine(RuleBasedStateMachine):
     def start_round(self) -> None:
         """A new round deals one card to each present player."""
         self.metadata.reset_round(cards=dict.fromkeys(sorted(self.present), CARD))
+        self.dealt = set(self.present)
 
     @rule(player_id=player_ids)
     def mark_ready(self, player_id: str) -> None:
@@ -137,13 +140,14 @@ class RoomMetadataMachine(RuleBasedStateMachine):
     def reset_game(self) -> None:
         """Back to the lobby: every present player starts on zero."""
         self.metadata.reset_game(self.present)
+        self.dealt = set()
         assert self.metadata.player_scores == dict.fromkeys(self.present, 0)
 
     @invariant()
-    def only_present_players_hold_a_card(self) -> None:
-        """No departed player holds a card."""
+    def only_dealt_players_hold_a_card(self) -> None:
+        """Only players dealt into this round hold a card, including those who left since."""
         # A dict holds one card per key, so this also means at most one card each.
-        assert set(self.metadata.player_assignments) <= self.present
+        assert set(self.metadata.player_assignments) <= self.dealt
 
     @invariant()
     def absent_identity_bindings_are_capped(self) -> None:

@@ -28,11 +28,14 @@ if TYPE_CHECKING:
 
     from app.core.types import Difficulty
     from app.rooms.manager import GameRoom
+    from app.rooms.protocol import GameEndReason
 
 logger = logging.getLogger(__name__)
 
 POINTS_PER_CORRECT_GUESS = 10
 SCORING_TIMEOUT_BUFFER_SECONDS = 3
+# Each player guesses someone else's drawing, so a game needs two to go on.
+MIN_PLAYERS = 2
 
 
 def configure_game(
@@ -104,6 +107,11 @@ def all_expected_guesses_submitted(room: GameRoom) -> bool:
     """
     expected = expected_guessers(room)
     return bool(expected) and all(player_id in room.metadata.submitted_players for player_id in expected)
+
+
+def has_enough_players(room: GameRoom) -> bool:
+    """Whether enough players are connected to play a round."""
+    return sum(player.connected for player in room.players.values()) >= MIN_PLAYERS
 
 
 def all_connected_players_ready(room: GameRoom) -> bool:
@@ -357,7 +365,7 @@ def no_points_round_event(room: GameRoom) -> RoundCompleteServerEvent:
     return RoundCompleteServerEvent(results=[], scores=dict(room.metadata.player_scores))
 
 
-def game_complete_event(room: GameRoom) -> GameCompleteServerEvent:
+def game_complete_event(room: GameRoom, *, reason: GameEndReason | None = None) -> GameCompleteServerEvent:
     """Build the final game-complete event and update the room phase."""
     # Highest score wins; ties break deterministically by seat order (earliest
     # seat first) so the winner is stable rather than dependent on dict ordering.
@@ -368,4 +376,5 @@ def game_complete_event(room: GameRoom) -> GameCompleteServerEvent:
     return GameCompleteServerEvent(
         finalScores=dict(room.metadata.player_scores),
         winner=winner_id,
+        reason=reason,
     )

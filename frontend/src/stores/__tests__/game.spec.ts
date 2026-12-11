@@ -332,6 +332,18 @@ describe("onGameComplete", () => {
   });
 });
 
+describe("game end reason", () => {
+  it("keeps why the game ended early until the next game", () => {
+    const store = useGameStore();
+    store.onGameComplete({ finalScores: { p1: 10 }, reason: "not_enough_players" });
+    expect(store.gameEndReason).toBe("not_enough_players");
+    store.onRestartGame();
+    expect(store.gameEndReason).toBeNull();
+    store.onGameComplete({ finalScores: { p1: 10 } });
+    expect(store.gameEndReason).toBeNull();
+  });
+});
+
 describe("onRestartGame", () => {
   it("returns to the lobby and resets round counter and all scores to 0", () => {
     const store = useGameStore();
