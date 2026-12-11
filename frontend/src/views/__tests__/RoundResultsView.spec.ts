@@ -92,11 +92,11 @@ describe("RoundResultsView", () => {
       .map((h) => `${h.tagName} ${h.textContent}`);
 
     expect(headings).toEqual([
-      "H1 Round 2 Results",
+      "H1 Round 2 results",
       "H2 All drawings",
       "H2 Round highlights",
-      "H2 Round Performance",
-      "H2 Current Standings",
+      "H2 Round performance",
+      "H2 Current standings",
     ]);
   });
 
