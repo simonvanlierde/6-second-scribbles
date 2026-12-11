@@ -213,3 +213,13 @@ async def test_last_round_results_cannot_be_held(room: GameRoom, monkeypatch: py
     assert (timer.seconds, timer.held) == (60, False)
     assert _timers(room, "b") == []
     assert _round_starts(room) == 0
+
+
+async def test_pause_queued_behind_next_does_not_undo_it(room: GameRoom) -> None:
+    """Next, then a Pause handled before the round starts: the round still starts now."""
+    await _send(room, "a", "advance_round")
+    await _send(room, "a", "hold_results")
+    await _settle()
+
+    assert _round_starts(room) == 1
+    assert _timers(room, "b") == []

@@ -220,6 +220,8 @@ class RoomTaskScheduler:
         if self.results_timer is None or not self.is_next_round_pending():
             return False
         self.schedule_next_round(0)
+        # Counts as fired, so a Pause or Next handled before the round starts changes nothing.
+        self.results_timer = None
         return True
 
     def schedule_scoring_timeout(self, timeout_seconds: int) -> None:
