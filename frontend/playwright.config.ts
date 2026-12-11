@@ -1,6 +1,11 @@
 import process from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
+// The local dev server's port (vite.config.ts reads the same variable). Reusing a server
+// already on it is opt-in: it may belong to another checkout.
+const devURL = `http://localhost:${process.env.FRONTEND_PORT ?? 3001}`;
+const reuseExistingServer = process.env.PW_REUSE === "1";
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30 * 1000,
@@ -13,7 +18,7 @@ export default defineConfig({
   reporter: "html",
   use: {
     actionTimeout: 2000,
-    baseURL: process.env.CI ? "http://127.0.0.1:4173" : "http://localhost:3001",
+    baseURL: process.env.CI ? "http://127.0.0.1:4173" : devURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
@@ -58,8 +63,8 @@ export default defineConfig({
       ]
     : {
         command: "just e2e-dev",
-        url: "http://localhost:3001",
-        reuseExistingServer: true,
+        url: devURL,
+        reuseExistingServer,
         timeout: 180 * 1000,
       },
 });

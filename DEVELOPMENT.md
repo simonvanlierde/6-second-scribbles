@@ -47,11 +47,32 @@ just test-e2e       # Playwright against the real backend; starts its own databa
 just frontend/test-a11y   # axe scans of the pages that need no backend
 ```
 
-`just test-e2e` plays a round, so the database needs its card decks: run `just dev` (or `just seed`) once
-first. `just` lists every recipe.
+`just test-e2e` starts its own servers and stops them when it ends; a dev server already on the port makes it
+fail, unless you set `PW_REUSE=1` to test against that server. `just` lists every recipe.
 
 If you change what the backend sends or accepts, run `just generate-contracts` so the frontend stays in sync
 ([ADR 0001](docs/adr/0001-committed-generated-contracts.md)).
+
+## Parallel checkouts
+
+Each checkout gets its own Compose project, `6ss-dev-<folder name>`, so a second clone or git worktree has its
+own containers and database. Set `COMPOSE_PROJECT_NAME` to pick another name. To run two stacks at once, give
+the second one other ports by exporting these in its shell:
+
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `POSTGRES_PORT` | 5432 | the database container, the backend, migrations and the seeder |
+| `REDIS_PORT` | 6379 | the cache container and the backend |
+| `BACKEND_PORT` | 8000 | the backend, and the Vite proxy to it |
+| `FRONTEND_PORT` | 3001 | the Vite server and the Playwright tests |
+
+```sh
+export POSTGRES_PORT=15432 REDIS_PORT=16379 BACKEND_PORT=18000 FRONTEND_PORT=13001
+just dev            # or just test-e2e
+```
+
+Export them rather than putting them in `backend/.env.dev`: Compose and Vite do not read that file, and the
+backend lets the environment win over it.
 
 ## Adding a language
 
