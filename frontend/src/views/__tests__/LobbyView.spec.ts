@@ -34,12 +34,16 @@ vi.mock("@/router", () => ({
   useRoute: () => ({ params: { roomCode: "ABC123" } }),
 }));
 
-function seedLobby({ host = true } = {}) {
+function seedLobby({ host = true, alone = false } = {}) {
   const store = useGameStore();
-  store.setPlayers([
-    { id: "p1", name: "Host" },
-    { id: "p2", name: "Player" },
-  ]);
+  store.setPlayers(
+    alone
+      ? [{ id: "p1", name: "Host" }]
+      : [
+          { id: "p1", name: "Host" },
+          { id: "p2", name: "Player" },
+        ],
+  );
   store.localPlayerId = host ? "p1" : "p2";
   store.setHost("p1");
   store.applySettingsUpdate({
@@ -64,6 +68,7 @@ describe("LobbyView", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: copyMock }, configurable: true });
     showNotificationMock.mockReset();
     leaveRoomMock.mockReset();
+    Reflect.deleteProperty(navigator, "share");
   });
 
   it("renders host controls and starts the game", async () => {
@@ -94,6 +99,78 @@ describe("LobbyView", () => {
 
     expect(copyMock).toHaveBeenCalledWith("ABC123");
     expect(showNotificationMock).toHaveBeenCalledWith("Copied!");
+  });
+
+  it("opens the share sheet with the room link where the browser has one", async () => {
+    const shareMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: shareMock, configurable: true });
+    seedLobby();
+    const wrapper = mountLobby();
+    const invite = wrapper.container.querySelector<HTMLButtonElement>(".lobby-invite")!;
+
+    expect(invite.textContent).toContain("Share invite");
+    await fireEvent.click(invite);
+    await flushPromises();
+
+    expect(shareMock).toHaveBeenCalledWith({ url: `${window.location.origin}/rooms/ABC123` });
+    expect(copyMock).not.toHaveBeenCalled();
+    expect(showNotificationMock).not.toHaveBeenCalled();
+  });
+
+  it("stays quiet when the share sheet is dismissed", async () => {
+    const shareMock = vi.fn().mockRejectedValue(new DOMException("Share canceled", "AbortError"));
+    Object.defineProperty(navigator, "share", { value: shareMock, configurable: true });
+    seedLobby();
+    const wrapper = mountLobby();
+
+    await fireEvent.click(wrapper.container.querySelector(".lobby-invite")!);
+    await flushPromises();
+
+    expect(copyMock).not.toHaveBeenCalled();
+    expect(showNotificationMock).not.toHaveBeenCalled();
+  });
+
+  it("copies the full room link and announces it without a share sheet", async () => {
+    seedLobby();
+    const wrapper = mountLobby();
+    const invite = wrapper.container.querySelector<HTMLButtonElement>(".lobby-invite")!;
+
+    expect(invite.textContent).toContain("Copy invite link");
+    await fireEvent.click(invite);
+    await flushPromises();
+
+    expect(copyMock).toHaveBeenCalledWith(`${window.location.origin}/rooms/ABC123`);
+    expect(showNotificationMock).toHaveBeenCalledWith("Link copied");
+  });
+
+  it("makes Invite the primary action for a lone host and keeps Start's reason", () => {
+    seedLobby({ alone: true });
+    const wrapper = mountLobby();
+    const start = wrapper.container.querySelector<HTMLButtonElement>(".lobby-main__start")!;
+
+    expect(wrapper.container.querySelector(".lobby-invite")!.classList).toContain("hd-btn--primary");
+    expect(start.disabled).toBe(true);
+    expect(start.textContent).toContain("Waiting for players (need 2+)");
+  });
+
+  it("drops Invite to secondary once a friend has joined", () => {
+    seedLobby();
+    const wrapper = mountLobby();
+
+    expect(wrapper.container.querySelector(".lobby-invite")!.classList).toContain("hd-btn--secondary");
+  });
+
+  it("shows how to play with the room's drawing time", async () => {
+    const store = seedLobby();
+    store.applySettingsUpdate({ difficulty: "medium", rounds: 4, drawingTimeLimit: 25, guessingTimeLimit: 45 });
+    const wrapper = mountLobby();
+
+    await fireEvent.click(wrapper.container.querySelector(".lobby-howto")!);
+    await flushPromises();
+
+    const dialog = wrapper.container.querySelector<HTMLDialogElement>("dialog[open]")!;
+    expect(dialog.textContent).toContain("in 25 seconds");
+    expect(dialog.textContent).toContain("Most points after the last round wins.");
   });
 
   it("does not claim the code was copied when clipboard access is denied", async () => {

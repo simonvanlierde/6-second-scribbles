@@ -1,5 +1,6 @@
 <script lang="ts">
 import GameSettingsPanel from "@/components/GameSettingsPanel.svelte";
+import HowToPlayDialog from "@/components/home/HowToPlayDialog.svelte";
 import LeaveRoomDialog from "@/components/LeaveRoomDialog.svelte";
 import PlayerListPanel from "@/components/PlayerListPanel.svelte";
 import SharedDrawpad from "@/components/SharedDrawpad.svelte";
@@ -21,12 +22,16 @@ const { send } = useGameConnection();
 const { showNotification } = useNotifications();
 
 let leaveDialog: { request(): void } | undefined = $state();
+let howOpen = $state(false);
 
 const localPadVisible = $derived(store.localPadVisible);
 
 const roomCode = $derived(route.params.roomCode as string);
 const playerCount = $derived(store.playersList.length);
 const canStart = $derived(store.canStartGame && store.isHost);
+const canShare = typeof navigator.share === "function";
+// A lone host can only invite, so Invite takes the primary style until a friend joins.
+const inviteIsPrimary = $derived(store.isHost && playerCount < 2);
 
 function togglePrivacy() {
   if (store.isHost) {
@@ -65,6 +70,24 @@ async function copyRoomCode() {
   showNotification(t("common.copied"));
 }
 
+async function invite() {
+  const url = `${window.location.origin}/rooms/${roomCode}`;
+  if (canShare) {
+    try {
+      await navigator.share({ url });
+      return;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return; // sheet dismissed
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    return;
+  }
+  showNotification(t("lobby.linkCopied"));
+}
+
 function toggleRoomPadVisibility() {
   const visible = !store.roomPadVisible;
   store.setRoomPadVisible(visible);
@@ -77,6 +100,10 @@ function toggleRoomPadVisibility() {
     <div class="lobby-topbar">
       <HdButton variant="secondary" onclick={() => leaveDialog?.request()}> ← {t('lobby.leaveRoom')} </HdButton>
       <RoomCodeChip code={roomCode} onclick={copyRoomCode} />
+      <HdButton variant={inviteIsPrimary ? "primary" : "secondary"} class="lobby-invite" onclick={invite}>
+        {canShare ? t('lobby.shareInvite') : t('lobby.copyInviteLink')}
+      </HdButton>
+      <HdButton variant="ghost" class="lobby-howto" onclick={() => { howOpen = true; }}>{t('home.howToPlay')}</HdButton>
     </div>
 
     <div class="lobby-grid">
@@ -270,6 +297,7 @@ function toggleRoomPadVisibility() {
     {/if}</div>
 
     <LeaveRoomDialog bind:this={leaveDialog} />
+    <HowToPlayDialog bind:open={howOpen} time={store.drawingTimeLimit} />
   </main>
 
 <style>
@@ -283,7 +311,6 @@ function toggleRoomPadVisibility() {
 :global(.lobby-topbar) {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   /* Reserve space on the right so the room code clears the globally-fixed
      settings gear (App.svelte, position: fixed; top/right: 12px; z-index: 50). */

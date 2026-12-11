@@ -60,7 +60,7 @@ describe("RoomAccessView", () => {
     expect(wrapper.container.textContent).toContain("Enter your name");
     expect(wrapper.container.textContent).toContain("Join room");
     expect(wrapper.container.textContent).toContain("2 players in room");
-    expect(Boolean(wrapper.container.querySelector("dialog"))).toBe(false);
+    expect(Boolean(wrapper.container.querySelector("dialog[open]"))).toBe(false);
     expect(Boolean(wrapper.container.querySelector("input.name-input"))).toBe(true);
   });
 
@@ -150,6 +150,24 @@ describe("RoomAccessView", () => {
 
     expect(connectMock).toHaveBeenCalledWith("ROOM01", { observeOnly: true });
     expect(store.localPlayerId).toBe("");
+  });
+
+  it("explains the game with the room's drawing time, after the Join button", async () => {
+    fetchMock.mockResolvedValueOnce({
+      json: async () => ({ exists: true, players: 2, game_phase: "lobby", drawing_time_limit: 40 }),
+    } as Response);
+    const wrapper = render(RoomAccessView);
+    await flushPromises();
+    await tick();
+
+    const buttons = Array.from(wrapper.container.querySelectorAll("button"));
+    const join = buttons.findIndex((button) => button.textContent?.match(/join room/i));
+    const howTo = buttons.findIndex((button) => button.textContent?.match(/how to play/i));
+    expect(howTo).toBeGreaterThan(join);
+
+    await fireEvent.click(buttons[howTo]!);
+    await flushPromises();
+    expect(wrapper.container.querySelector("dialog[open]")!.textContent).toContain("in 40 seconds");
   });
 
   it("shows a friendly message for missing rooms", async () => {

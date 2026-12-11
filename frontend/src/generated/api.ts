@@ -37,6 +37,7 @@ export const QuickPlayResponseSchema = z
 
 export const RoomStatusResponseSchema = z
   .object({
+    drawing_time_limit: z.union([z.number().int(), z.null()]).optional(),
     exists: z.boolean(),
     game_phase: z
       .union([

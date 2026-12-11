@@ -137,6 +137,17 @@
       "RoomStatusResponse": {
         "description": "Response for room status checks.",
         "properties": {
+          "drawing_time_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawing Time Limit"
+          },
           "exists": {
             "title": "Exists",
             "type": "boolean"

@@ -15,6 +15,8 @@ class RoomStatusResponse(BaseModel):
     exists: bool
     players: int | None = None
     game_phase: GamePhase | None = None
+    # Seconds; absent until the host changes it, so the client shows its default.
+    drawing_time_limit: int | None = None
 
 
 class CreateRoomResponse(BaseModel):

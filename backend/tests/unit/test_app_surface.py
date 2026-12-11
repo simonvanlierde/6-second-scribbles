@@ -78,10 +78,16 @@ async def test_room_status_for_existing_and_missing_room(async_client: AsyncClie
     room = room_manager.get_or_create_room(TEST_ROOM_ID)
     await player_lifecycle.add_player(room, PLAYER_ONE_ID, PLAYER_ONE_NAME, AsyncMock())
     room.metadata.game_phase = GamePhase.DRAWING
+    room.metadata.drawing_time_limit = 30
 
     existing_response = await async_client.get(f"/api/rooms/{TEST_ROOM_ID}/status")
     assert existing_response.status_code == 200
-    assert existing_response.json() == {"exists": True, "players": 1, "game_phase": GamePhase.DRAWING.value}
+    assert existing_response.json() == {
+        "exists": True,
+        "players": 1,
+        "game_phase": GamePhase.DRAWING.value,
+        "drawing_time_limit": 30,
+    }
 
 
 MALFORMED_ROOM_CODES = ["ABC12", "ABCDEFG", "abcdef", "AB-CDE"]

@@ -17,6 +17,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.
 - A fat marker, a fourth brush size that is easier to draw with on a phone.
 - Tap a drawing to see it full size, while guessing or on the results wall. Your typed guesses stay as they were, and Esc or the close button takes you back.
+- The lobby has an invite button. On a phone it opens the share sheet with the room link; elsewhere it copies the full link. A host who is still alone sees it as the main action.
+- How to play opens from the lobby and from the join page, with the room's drawing time and a line on who wins.
 
 ### Changed
 
