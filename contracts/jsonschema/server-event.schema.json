@@ -1086,6 +1086,18 @@
         "winner": {
           "title": "Winner",
           "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "const": "not_enough_players",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": ["finalScores", "type", "winner"],

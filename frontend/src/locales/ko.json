@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "방 입장",
   "roomAccess.connecting": "연결 중...",
   "finalResults.gameOver": "게임 종료",
+  "finalResults.notEnoughPlayers": "플레이어가 부족해서 계속할 수 없어요",
   "finalResults.champion": "우승자",
   "finalResults.champions": "우승자들",
   "finalResults.standings": "최종 순위",

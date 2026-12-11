@@ -243,8 +243,11 @@ async def remove_player(room: GameRoom, player_id: str, *, forget_identity: bool
     for vote in room.active_kick_votes.values():
         vote.voters.discard(player_id)
 
-    # The leaver no longer blocks scoring.
-    _maybe_auto_score(room)
+    # The leaver no longer blocks scoring, and without a second player the game cannot go on.
+    if rounds.has_enough_players(room):
+        _maybe_auto_score(room)
+    else:
+        await room.end_if_short_handed()
 
     if room.is_empty():
         room.emptied_at = time.time()

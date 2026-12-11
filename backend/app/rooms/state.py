@@ -116,17 +116,16 @@ class RoomMetadataState(BaseModel):
         The identity binding (account and rejoin key) is kept unless
         `forget_identity` is set, so nobody can claim the player_id while its
         owner reconnects. Scores are kept so a player who left still shows up in
-        the results. Guess submissions stay too: they are a record of the round
-        and still credit the player whose drawing was guessed.
+        the results. The player's card and the guess submissions stay as a record
+        of the round: a right guess at the leaver's drawing still scores for the
+        guesser, while the leaver earns no more points (scoring credits only
+        seated players). The rejoin gate checks the seat, not the card, so a
+        removed player cannot come back into the round.
         """
         self.player_locales.pop(player_id, None)
         self.player_seats.pop(player_id, None)
         if forget_identity:
             self._drop_identity(player_id)
-        # Dropping the assignment matters most: the rejoin gate uses it to
-        # recognise round participants, so a kicked player could otherwise
-        # rejoin the active round.
-        self.player_assignments.pop(player_id, None)
         self.guess_targets.pop(player_id, None)
         self.submitted_players.discard(player_id)
         self.ready_players.discard(player_id)

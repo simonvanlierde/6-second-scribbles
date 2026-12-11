@@ -24,8 +24,6 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from fastapi import HTTPException
-
 from app.categories import service as category_service
 from app.core.config import settings
 from app.core.database import get_session_maker
@@ -41,6 +39,7 @@ from app.rooms.protocol import (
     DrawStrokeBatchServerEvent,
     DrawStrokePayload,
     GalleryDrawingPayload,
+    GameEndReason,
     PlayerCardPayload,
     PlayerSnapshot,
     RestartGameEvent,
@@ -59,6 +58,8 @@ from app.rooms.state import (
 )
 
 # spell-checker: ignore reconnections
+
+NOT_ENOUGH_PLAYERS: GameEndReason = "not_enough_players"
 
 if TYPE_CHECKING:
     from fastapi import WebSocket
@@ -209,23 +210,30 @@ class GameRoom:
         # On the final round, broadcast game_complete after countdown
         if self.metadata.current_round >= self.metadata.max_rounds:
             self.scheduler.schedule_game_complete()
-            return
-
-        self.scheduler.schedule_next_round(settings.round_results_countdown_seconds)
+        elif not rounds.has_enough_players(self):
+            self.scheduler.schedule_game_complete(reason=NOT_ENOUGH_PLAYERS)
+        else:
+            self.scheduler.schedule_next_round(settings.round_results_countdown_seconds)
 
     async def start_round_with_server_cards(self, *, round_number: int | None = None) -> None:
-        """Assign prompts server-side, start a round, and broadcast the payload."""
+        """Assign prompts server-side, start a round, and broadcast the payload.
+
+        Never deals a round to fewer than two connected players. When it cannot
+        start, a game in progress ends and a game about to start stays in the lobby.
+        """
+        if not rounds.has_enough_players(self):
+            await self._abandon_round_start(reason=NOT_ENOUGH_PLAYERS)
+            return
         try:
             assignments = await self._build_server_round_assignments()
-        except HTTPException as exc:
-            logger.warning(
-                "[GameRoom %s] Unable to start round %s with server prompts: %s",
+        except Exception:
+            # A reseed (category gone) or a database fault: retrying would likely fail the same way.
+            logger.exception(
+                "[GameRoom %s] Unable to start round %s with server prompts",
                 self.room_id,
                 round_number or (self.metadata.current_round + 1),
-                exc,
             )
-            await self.broadcast(self.room_state_event())
-            await self.persist()
+            await self._abandon_round_start(reason=None)
             return
         next_round = round_number or (self.metadata.current_round + 1)
         round_start_time = rounds.start_round(self, round_number=next_round, cards=assignments)
@@ -239,6 +247,41 @@ class GameRoom:
         )
         await self.persist()
         self.scheduler.schedule_guessing_start(self.metadata.drawing_time_limit or 30)
+
+    async def _abandon_round_start(self, *, reason: GameEndReason | None) -> None:
+        """Show final results for the rounds played, or stay in the lobby before round 1."""
+        if self.metadata.game_phase != GamePhase.LOBBY:
+            await self.end_game(reason=reason)
+        await self.broadcast(self.room_state_event())
+        await self.persist()
+
+    async def end_game(self, *, reason: GameEndReason | None = None) -> None:
+        """Show the final results now; the room returns to the lobby after a while."""
+        self.scheduler.cancel_round_tasks()
+        event = rounds.game_complete_event(self, reason=reason)
+        await self.broadcast(event)
+        logger.info("[GameRoom %s] Game complete (%s). Winner: %s", self.room_id, reason or "all rounds", event.winner)
+        await self.persist()
+        # A room that emptied meanwhile has nobody to restart for; a returning player re-arms it.
+        if not self.is_empty():
+            self.scheduler.schedule_restart()
+
+    async def end_if_short_handed(self) -> None:
+        """End the game once a leave or kick leaves fewer than two players connected.
+
+        Guesses already made are scored first. A dropped connection does not
+        land here: its phase runs on so the player can rejoin.
+        """
+        if rounds.has_enough_players(self):
+            return
+        phase = self.metadata.game_phase
+        if phase == GamePhase.GUESSING:
+            # Scoring sees too few players and ends the game itself.
+            await self.score_and_broadcast_round()
+        elif phase == GamePhase.DRAWING or (
+            phase == GamePhase.ROUND_RESULTS and self.scheduler.is_next_round_pending()
+        ):
+            await self.end_game(reason=NOT_ENOUGH_PLAYERS)
 
     async def _build_server_round_assignments(self) -> dict[str, PlayerPromptAssignmentState]:
         """Pick one category per player, then deal each player its card in their own locale."""
@@ -442,8 +485,12 @@ class GameRoom:
         """Move from drawing to guessing, tell everyone, and arm the scoring timeout.
 
         Runs from the drawing timer or early, once every connected player is ready.
+        With fewer than two players connected there is nobody to guess, so the game ends.
         """
         self.scheduler.cancel_guessing_start()
+        if self.metadata.game_phase == GamePhase.DRAWING and not rounds.has_enough_players(self):
+            await self.end_game(reason=NOT_ENOUGH_PLAYERS)
+            return
         timeout_seconds = rounds.start_guessing(self)
         await self.broadcast(rounds.guessing_event_payload(self))
         await self.persist()

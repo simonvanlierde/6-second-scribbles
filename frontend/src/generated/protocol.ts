@@ -233,6 +233,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
       type: z.literal("game_complete"),
       finalScores: z.record(z.string(), z.number().int()),
       winner: z.string(),
+      reason: z.union([z.literal("not_enough_players"), z.null()]).default(null),
     })
     .strict(),
   z

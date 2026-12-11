@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "Entra nella stanza",
   "roomAccess.connecting": "Connessione…",
   "finalResults.gameOver": "Partita finita",
+  "finalResults.notEnoughPlayers": "Non ci sono abbastanza giocatori per continuare",
   "finalResults.champion": "Campione",
   "finalResults.champions": "Campioni",
   "finalResults.standings": "Classifica finale",

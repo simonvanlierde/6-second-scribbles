@@ -213,6 +213,7 @@
   "roomAccess.joinRoom": "加入房间",
   "roomAccess.connecting": "连接中…",
   "finalResults.gameOver": "游戏结束",
+  "finalResults.notEnoughPlayers": "玩家人数不足，无法继续",
   "finalResults.champion": "冠军",
   "finalResults.champions": "冠军",
   "finalResults.standings": "最终排名",

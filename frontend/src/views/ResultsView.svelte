@@ -74,6 +74,9 @@ onMount(() => {
     />
 
     <div class="final-results__body">
+      {#if store.gameEndReason === "not_enough_players"}
+        <p class="final-results__notice">{t("finalResults.notEnoughPlayers")}</p>
+      {/if}
       <WinnerCard winners={winnerCards} score={winnerScore} />
 
       <div class="final-results__columns">
@@ -102,7 +105,7 @@ onMount(() => {
             <dl class="final-stats__grid">
               <div class="final-stats__item">
                 <dt>{t("finalResults.statRounds")}</dt>
-                <dd>{store.maxRounds}</dd>
+                <dd>{store.currentRound}</dd>
               </div>
               <div class="final-stats__item">
                 <dt>{t("finalResults.statPlayers")}</dt>
@@ -155,6 +158,13 @@ onMount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+:global(.final-results__notice) {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  color: var(--color-ink);
 }
 :global(.final-results__columns) {
   display: grid;

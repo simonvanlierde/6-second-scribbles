@@ -133,6 +133,8 @@ function createGameStore() {
   // (base64 PNGs are large) — rebuilt round-by-round as each round completes.
   let drawingHistory = $state<GalleryDrawing[]>([]);
   let totalGuessesMade = $state<number>(0);
+  // Why the server ended the game before its last round (null when every round was played).
+  let gameEndReason = $state<ServerEventOf<"game_complete">["reason"]>(null);
   // Highest round already folded into the gallery/stats. Rounds arrive in order,
   // so this dedupes a resent round_complete even for a round that produced no
   // drawings (where drawingHistory alone would stay empty and re-count).
@@ -316,8 +318,12 @@ function createGameStore() {
     // The server starts the next round after its countdown and sends start_round.
   }
 
-  function onGameComplete(event: Pick<ServerEventOf<"game_complete">, "finalScores">) {
+  function onGameComplete(
+    event: Pick<ServerEventOf<"game_complete">, "finalScores"> &
+      Partial<Pick<ServerEventOf<"game_complete">, "reason">>,
+  ) {
     updateScores(event.finalScores);
+    gameEndReason = event.reason ?? null;
     enterPhase("final_results");
   }
 
@@ -328,6 +334,7 @@ function createGameStore() {
     for (const p of players.values()) p.score = 0;
     drawingHistory = [];
     totalGuessesMade = 0;
+    gameEndReason = null;
     lastCapturedRound = 0;
   }
 
@@ -509,6 +516,7 @@ function createGameStore() {
     lastHighlights = null;
     drawingHistory = [];
     totalGuessesMade = 0;
+    gameEndReason = null;
     lastCapturedRound = 0;
     readyCount = 0;
     totalPlayers = 0;
@@ -666,6 +674,9 @@ function createGameStore() {
     },
     get totalGuessesMade() {
       return totalGuessesMade;
+    },
+    get gameEndReason() {
+      return gameEndReason;
     },
     set totalGuessesMade(value) {
       totalGuessesMade = value;
