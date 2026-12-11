@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { expectNoViolations } from "./axe";
 
@@ -43,4 +43,43 @@ test.describe("Accessibility (axe) — German", () => {
     await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
     await expectNoViolations(page);
   });
+});
+
+// The disabled primary button is only rendered on /__ds, which the dev server alone serves.
+const MIN_TEXT_CONTRAST = 3;
+
+function luminance(rgb: number[]): number {
+  const [r = 0, g = 0, b = 0] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: number[], b: number[]): number {
+  const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// Resolves any CSS colour to rgb through a canvas pixel, so light-dark() and color-mix() work.
+async function colours(page: Page, selector: string): Promise<{ fg: number[]; bg: number[]; opacity: number }> {
+  return page.locator(selector).evaluate((el) => {
+    const px = (css: string) => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("no canvas");
+      ctx.canvas.width = ctx.canvas.height = 1;
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    };
+    const s = getComputedStyle(el);
+    return { fg: px(s.color), bg: px(s.backgroundColor), opacity: Number(s.opacity) };
+  });
+}
+
+test("a disabled primary button keeps a readable label", async ({ page }) => {
+  await page.goto("/__ds");
+  const disabled = await colours(page, ".hd-btn--primary:disabled");
+  expect(contrast(disabled.fg, disabled.bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  expect(disabled.opacity).toBe(1);
 });
