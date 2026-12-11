@@ -35,8 +35,12 @@ export function useCreateRoom() {
     await router.push({ name: "room", params: { roomCode } });
   }
 
+  // A second click while the first request is out would open a second room.
+  let creating = false;
+
   async function createRoom() {
-    if (!ensurePlayerName(createRoom)) return;
+    if (creating || !ensurePlayerName(createRoom)) return;
+    creating = true;
     try {
       // Trailing slash: the backend route is "/" under /rooms, so "/api/rooms" costs a 307 redirect.
       const data = await apiRequest("/api/rooms/", {
@@ -46,6 +50,8 @@ export function useCreateRoom() {
       await enterRoom(data.room_code);
     } catch (err) {
       showNotification(roomCreationError(err, "notifications.createRoomFailed"), "error");
+    } finally {
+      creating = false;
     }
   }
 

@@ -95,6 +95,22 @@ describe("HomeCreateJoin", () => {
     expect(pushMock).toHaveBeenCalledWith({ name: "room", params: { roomCode: "ABC123" } });
   });
 
+  it("creates one room when Create is clicked twice before the server answers", async () => {
+    useGameStore().localPlayerName = "Simon";
+    const { promise, resolve: answer } = Promise.withResolvers<{ room_code: string }>();
+    apiRequestMock.mockReturnValueOnce(promise);
+
+    const wrapper = mountPanel();
+    const create = Array.from(wrapper.container.querySelectorAll("button"))[0]!;
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+    answer({ room_code: "ABC123" });
+    await flushPromises();
+
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
+    expect(pushMock).toHaveBeenCalledTimes(1);
+  });
+
   it("explains a refused room creation (429) instead of asking to retry", async () => {
     const store = useGameStore();
     store.localPlayerName = "Simon";
