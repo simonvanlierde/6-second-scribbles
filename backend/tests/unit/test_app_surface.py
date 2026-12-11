@@ -128,9 +128,6 @@ def test_player_disconnect_broadcasts_player_left(test_client: TestClient) -> No
 def test_request_game_state_returns_current_room_state(test_client: TestClient) -> None:
     """Requesting game state returns the current room snapshot."""
     with test_client.websocket_connect("/ws/CODE35") as websocket:
-        initial_state = receive_json(websocket)
-        assert initial_state["type"] == ROOM_STATE
-
         join_player(websocket, PLAYER_ONE_ID, PLAYER_ONE_NAME)
         send_json(websocket, {"type": "request_game_state", "playerId": PLAYER_ONE_ID})
 
@@ -154,7 +151,6 @@ def test_request_game_state_returns_current_room_state(test_client: TestClient) 
 def test_ready_and_restart_messages_are_broadcast(test_client: TestClient) -> None:
     """Lobby readiness is ignored and the host can restart the room."""
     with test_client.websocket_connect("/ws/CODE02") as websocket:
-        receive_json(websocket)
         join_player(websocket, PLAYER_ONE_ID, PLAYER_ONE_NAME)
 
         send_json(websocket, {"type": "player_ready", "playerId": PLAYER_ONE_ID})
@@ -185,7 +181,6 @@ def test_non_host_cannot_restart_game(test_client: TestClient) -> None:
 def test_invalid_json_does_not_close_connection(test_client: TestClient, sample_messages: dict[str, object]) -> None:
     """Malformed payloads produce a protocol error without closing the socket."""
     with test_client.websocket_connect("/ws/CODE04") as websocket:
-        receive_json(websocket)
         join_player(websocket, "player-123", "Test Player")
 
         websocket.send_text("not valid json{")

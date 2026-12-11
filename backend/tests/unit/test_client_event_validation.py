@@ -126,7 +126,6 @@ async def test_reaction_to_someone_not_in_the_room_is_dropped() -> None:
 def test_join_with_empty_player_id_gets_no_seat(test_client: TestClient) -> None:
     """A join with playerId "" is refused, so it cannot leave a ghost seat that pins the room open."""
     with test_client.websocket_connect("/ws/GHOST1") as ws:
-        receive_json(ws)
         send_json(ws, {"type": "join", "playerId": "", "name": "x", "rejoinKey": "k"})
         reply = receive_json(ws)
     assert (reply["type"], reply["error"]) == (PROTOCOL_ERROR, "invalid_payload")

@@ -134,7 +134,6 @@ def test_observer_follows_a_game_over_the_socket(test_client: TestClient) -> Non
         ) as (ws1, ws2),
         test_client.websocket_connect("/ws/WATCH1") as watcher,
     ):
-        receive_json(watcher)  # connect-time room_state
         send_json(watcher, {"type": "watch"})
         assert receive_json(watcher)["type"] == ROOM_STATE
 

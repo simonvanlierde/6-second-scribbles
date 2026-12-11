@@ -462,8 +462,8 @@ function createGameStore() {
     if (roomState.isPrivate !== undefined) isPrivateRoom = roomState.isPrivate;
     // Only treat a snapshot that reflects our own membership (i.e. the one sent
     // after our join completes) as authoritative hydration. A spectator has no
-    // membership, so any snapshot hydrates them. This avoids clearing the
-    // reconnect gate on the pre-join connect-time snapshot that omits us.
+    // membership, so any snapshot hydrates them. This keeps the reconnect gate
+    // shut on a snapshot that omits us, such as the reply after a refused join.
     if (isSpectatorMode || roomState.players.some((p) => p.id === localPlayerId)) {
       hydrated = true;
       hydrations++;

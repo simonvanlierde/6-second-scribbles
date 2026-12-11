@@ -282,7 +282,7 @@ async def handle_watch(session: RoomWebSocketSession, event: WatchEvent) -> None
         await session.websocket.close(code=1008, reason=message)
         return
     session.is_observer = True
-    # The connect-time snapshot may predate broadcasts this socket missed before now.
+    # The only snapshot this connection gets: it now also receives every broadcast.
     await send_ws_message(session.websocket, session.room.room_state_event())
 
 

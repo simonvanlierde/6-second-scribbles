@@ -244,11 +244,9 @@ def test_reconnecting_player_can_rejoin_same_room(test_client: TestClient) -> No
     room_id = "CODE26"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as websocket:
-        receive_json(websocket)
         join_player(websocket, "p1", "Alice")
 
     with test_client.websocket_connect(f"/ws/{room_id}") as websocket:
-        assert receive_json(websocket)["type"] == ROOM_STATE
         assert join_player(websocket, PLAYER_1, ALICE)["type"] == PLAYER_JOINED
 
 
@@ -257,18 +255,15 @@ def test_guest_seat_needs_its_rejoin_key(test_client: TestClient) -> None:
     room_id = "CODE27"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as owner:
-        receive_json(owner)
         assert join_player(owner, PLAYER_1, ALICE, rejoin_key="owner-key")["type"] == PLAYER_JOINED
 
         for key in ("someone-else", None):
             with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
-                receive_json(intruder)
                 reply = join_player(intruder, PLAYER_1, "Mallory", rejoin_key=key)
                 assert reply["type"] == JOIN_ERROR
                 assert reply["error"] == IDENTITY_CONFLICT_ERROR
 
     with test_client.websocket_connect(f"/ws/{room_id}") as owner_again:
-        assert receive_json(owner_again)["type"] == ROOM_STATE
         assert join_player(owner_again, PLAYER_1, ALICE, rejoin_key="owner-key")["type"] == PLAYER_JOINED
 
 
@@ -277,27 +272,22 @@ def test_lobby_refresh_keeps_the_seat_bound_to_its_key(test_client: TestClient) 
     room_id = "CODE28"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as host:
-        receive_json(host)
         join_player(host, PLAYER_1, ALICE, rejoin_key="host-key")
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest:
-            receive_json(guest)
             join_player(guest, PLAYER_2, BOB, rejoin_key="guest-key")
         # The guest's socket is gone (a refresh); in the lobby that removes the player.
 
         with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
-            receive_json(intruder)
             reply = join_player(intruder, PLAYER_2, "Mallory", rejoin_key="other-key")
             assert reply["type"] == JOIN_ERROR
             assert reply["error"] == IDENTITY_CONFLICT_ERROR
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest_again:
-            receive_json(guest_again)
             assert join_player(guest_again, PLAYER_2, BOB, rejoin_key="guest-key")["type"] == PLAYER_JOINED
             send_json(guest_again, {"type": "leave", "playerId": PLAYER_2})
 
         with test_client.websocket_connect(f"/ws/{room_id}") as newcomer:
-            receive_json(newcomer)
             reply = join_player(newcomer, PLAYER_2, "Newcomer", rejoin_key="new-key")
             assert reply["type"] == PLAYER_JOINED
 
@@ -307,29 +297,24 @@ def test_drop_flood_cannot_free_a_refreshing_guest_seat(test_client: TestClient)
     room_id = "FLOOD1"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as host:
-        receive_json(host)
         join_player(host, PLAYER_1, ALICE, rejoin_key="host-key")
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest:
-            receive_json(guest)
             join_player(guest, PLAYER_2, BOB, rejoin_key="guest-key")
 
         for i in range(MAX_ABSENT_BINDINGS):
             with test_client.websocket_connect(f"/ws/{room_id}") as throwaway:
-                receive_json(throwaway)
                 reply = join_player(throwaway, f"throwaway{i}", "x", rejoin_key=f"key{i}")
         # The guest's binding plus 39 throwaways reach the cap, so the last newcomer waits.
         assert reply["type"] == JOIN_ERROR
         assert reply["error"] == SEATS_BUSY
 
         with test_client.websocket_connect(f"/ws/{room_id}") as intruder:
-            receive_json(intruder)
             reply = join_player(intruder, PLAYER_2, "Mallory", rejoin_key="other-key")
             assert reply["type"] == JOIN_ERROR
             assert reply["error"] == IDENTITY_CONFLICT_ERROR
 
         with test_client.websocket_connect(f"/ws/{room_id}") as guest_again:
-            receive_json(guest_again)
             assert join_player(guest_again, PLAYER_2, BOB, rejoin_key="guest-key")["type"] == PLAYER_JOINED
 
 
@@ -433,9 +418,10 @@ def test_join_blocked_during_active_drawing_round(test_client: TestClient) -> No
         assert receive_json(ws2)["type"] == START_ROUND
 
     with test_client.websocket_connect(f"/ws/{room_id}") as ws_late:
-        initial_state = receive_json(ws_late)
-        assert initial_state["type"] == ROOM_STATE
-        assert initial_state["gamePhase"] == GamePhase.DRAWING.value
+        send_json(ws_late, {"type": "request_game_state"})
+        snapshot = receive_json(ws_late)
+        assert snapshot["type"] == ROOM_STATE
+        assert snapshot["gamePhase"] == GamePhase.DRAWING.value
 
         join_response = join_player(ws_late, "p3", "Charlie")
         assert join_response["type"] == JOIN_ERROR
@@ -452,11 +438,9 @@ def test_existing_participant_can_rejoin_active_round(test_client: TestClient) -
     room_id = "CODE32"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as ws_host:
-        receive_json(ws_host)  # initial room_state
         assert join_player(ws_host, PLAYER_1, ALICE)["type"] == PLAYER_JOINED
 
         with test_client.websocket_connect(f"/ws/{room_id}") as ws_guest:
-            receive_json(ws_guest)  # initial room_state
             join_player(ws_guest, PLAYER_2, BOB)
 
             send_json(ws_host, {"type": START_GAME, "difficulty": MEDIUM, "rounds": 1, "drawingTimeLimit": 60})
@@ -465,10 +449,6 @@ def test_existing_participant_can_rejoin_active_round(test_client: TestClient) -
         # ws_guest is now disconnected (the refresh); the host remains connected.
 
         with test_client.websocket_connect(f"/ws/{room_id}") as ws_rejoin:
-            initial_state = receive_json(ws_rejoin)
-            assert initial_state["type"] == ROOM_STATE
-            assert initial_state["gamePhase"] == GamePhase.DRAWING.value
-
             rejoin_response = join_player(ws_rejoin, PLAYER_2, BOB)
             assert rejoin_response["type"] == PLAYER_JOINED
             assert rejoin_response["playerId"] == PLAYER_2
@@ -478,6 +458,7 @@ def test_existing_participant_can_rejoin_active_round(test_client: TestClient) -
             send_json(ws_rejoin, {"type": "request_game_state", "playerId": PLAYER_2})
             snapshot = receive_json(ws_rejoin)
             assert snapshot["type"] == ROOM_STATE
+            assert snapshot["gamePhase"] == GamePhase.DRAWING.value
             card = cast("dict[str, object]", snapshot["card"])
             assert card["items"] == ["pizza", "burger"]
             assert snapshot["totalPlayers"] == 2
@@ -492,15 +473,12 @@ def test_reconnecting_host_keeps_role(test_client: TestClient) -> None:
     room_id = "CODE11"
 
     with test_client.websocket_connect(f"/ws/{room_id}") as ws_guest:
-        receive_json(ws_guest)  # initial room_state
         with test_client.websocket_connect(f"/ws/{room_id}") as ws_host:
-            receive_json(ws_host)  # initial room_state
             assert join_player(ws_host, PLAYER_1, ALICE)["type"] == PLAYER_JOINED  # first joiner => host
             join_player(ws_guest, PLAYER_2, BOB)
         # ws_host is now disconnected (the host's refresh); the guest stays.
 
         with test_client.websocket_connect(f"/ws/{room_id}") as ws_host_again:
-            receive_json(ws_host_again)  # initial room_state
             join_player(ws_host_again, PLAYER_1, ALICE)
             # The snapshot must still name PLAYER_1 as host (the pending transfer
             # was cancelled when the host reconnected).
@@ -585,3 +563,30 @@ def test_reaction_send_broadcasts_to_all_players(test_client: TestClient) -> Non
             assert message["drawingId"] == PLAYER_2
             assert message["reactionKey"] == reaction_key
             assert message["senderId"] == PLAYER_1
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        pytest.param(
+            [
+                {"type": "join", "playerId": PLAYER_1, "name": ALICE, "rejoinKey": "key-p1"},
+                {"type": "request_game_state", "playerId": PLAYER_1},
+            ],
+            id="player",
+        ),
+        pytest.param([{"type": "watch"}], id="spectator"),
+    ],
+)
+def test_a_new_connection_receives_one_room_state(test_client: TestClient, opening: list[dict[str, object]]) -> None:
+    """Each snapshot carries every drawing of the game, so a connection must not get two."""
+    with test_client.websocket_connect("/ws/SNAP01") as websocket:
+        for message in opening:
+            send_json(websocket, message)
+        # A malformed frame gets a protocol_error, which marks the end of the replies.
+        websocket.send_text("not json")
+        types: list[object] = []
+        while (message_type := receive_json(websocket)["type"]) != PROTOCOL_ERROR:
+            types.append(message_type)
+
+    assert types.count(ROOM_STATE) == 1
