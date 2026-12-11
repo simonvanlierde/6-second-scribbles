@@ -175,3 +175,17 @@ async def test_saved_room_restores_and_plays(make_ws: Callable[..., TestWebSocke
     assert room.metadata.game_phase == GamePhase.LOBBY
     assert room.metadata.player_scores == {HOST: 0}
     assert room.metadata.is_private
+
+
+async def test_restored_host_without_rejoin_key_is_not_reclaimable(make_ws: Callable[..., TestWebSocket]) -> None:
+    """A saved host bound only by its account has nothing left to prove it: its public player_id gets no host role."""
+    saved = json.loads(SAVED_ROOM)
+    del saved["metadata"]["player_rejoin_keys"][HOST]
+    room = GameRoom.from_state(RoomState.model_validate(saved))
+    await player_lifecycle.add_player(room, GUEST, "Bo", as_websocket(make_ws()), rejoin_key="key-p2")
+
+    _player, restored_host = await player_lifecycle.add_player(
+        room, HOST, "Mallory", as_websocket(make_ws()), rejoin_key="mallory"
+    )
+    assert not restored_host
+    assert room.host_id != HOST

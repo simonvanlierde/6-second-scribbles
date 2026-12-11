@@ -743,7 +743,7 @@ class TestGameRoom:
         game_room.metadata.pad_visibility = False
         game_room.metadata.default_locale = "nl"
         game_room.metadata.player_locales = {PLAYER_ONE_ID: "nl"}
-        game_room.metadata.player_rejoin_keys = {PLAYER_TWO_ID: "key-hash"}
+        game_room.metadata.player_rejoin_keys = {HOST_ONE: "host-key-hash", PLAYER_TWO_ID: "key-hash"}
         game_room.metadata.player_seats = {PLAYER_ONE_ID: 0, PLAYER_TWO_ID: 1}
         game_room.metadata.player_departed_at = {PLAYER_TWO_ID: 100.0}
         game_room.metadata.current_round = 2
@@ -800,12 +800,16 @@ class TestGameRoom:
     ) -> None:
         """The first reconnecting player cannot replace the saved host before its grace expires."""
         for player_id in (HOST_ONE, PLAYER_ONE_ID):
-            await player_lifecycle.add_player(game_room, player_id, player_id, as_websocket(make_ws()))
+            await player_lifecycle.add_player(
+                game_room, player_id, player_id, as_websocket(make_ws()), rejoin_key=player_id
+            )
         game_room.metadata.game_phase = GamePhase.DRAWING
         restored = GameRoom.from_state(game_room.to_state())
 
         for player_id in join_order:
-            await player_lifecycle.add_player(restored, player_id, player_id, as_websocket(make_ws()))
+            await player_lifecycle.add_player(
+                restored, player_id, player_id, as_websocket(make_ws()), rejoin_key=player_id
+            )
 
         assert restored.host_id == HOST_ONE
         assert restored.last_host_id == HOST_ONE

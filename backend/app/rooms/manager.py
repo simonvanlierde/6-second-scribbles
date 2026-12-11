@@ -656,7 +656,10 @@ class GameRoom:
         """Restore a saved room, returning interrupted games to the lobby."""
         room = cls(state.room_id)
         room.host_id = state.host_id
-        room.last_host_id = state.last_host_id
+        # Only a rejoin key proves the host came back; a release with accounts could
+        # save a host bound by its account alone.
+        if state.last_host_id in state.metadata.player_rejoin_keys:
+            room.last_host_id = state.last_host_id
         room.created_at = state.created_at
         # Restored rooms have no connected players yet; start their empty clock now
         # if the saved state had players, or the room would never expire.
