@@ -63,8 +63,8 @@ retained gallery from ten rounds with ten players. At the drawing limit of
 At 200 rooms it holds about **1.07 GiB**, beyond the container's 1 GiB limit before
 player state, lobby strokes, Python objects or temporary JSON copies.
 
-Room snapshots and results encode retained drawings, so serialization and Redis
-saves also grow as a game progresses. The 200-room result is a short-workload
+Room snapshots and results sent to players encode retained drawings, so their
+serialization grows as a game progresses. The 200-room result is a short-workload
 measurement, not a safe room cap for every allowed game configuration.
 
 Connections need a separate check through Caddy, whose CPU limit is 0.5 CPU.
@@ -72,6 +72,28 @@ The direct-backend ramp excludes that proxy. A non-reading socket has a
 five-second send timeout; concurrent slow readers can still delay room work
 until that timeout. The larger file-descriptor limit prevents the previous
 1,000-connection failure, but does not prove connection or reconnect capacity.
+
+### Redis memory
+
+Redis runs with `--maxmemory 192mb` under its 256 MiB container limit
+([`compose.prod.yml`](../compose.prod.yml)); the rest covers the snapshot fork's
+copied pages, client buffers and fragmentation. Every key the backend writes has a
+TTL, so `volatile-lru` can evict any of them:
+
+| Key | Size | TTL |
+| --- | ---: | --- |
+| Guest session | about 160 B | 30 days |
+| Saved room (8 players, mid-round) | about 4.6 KB | 5 minutes, rewritten on every change |
+| Rate-limit counter | under 100 B | its window: 1 minute or 1 day |
+| Word-list caches | a few KB | 2 minutes to 1 day |
+
+Drawings stay in the backend's memory and never reach Redis. Even 500 saved rooms (the
+`max_total_rooms` cap) take under 3 MB, so guest sessions fill the cap: about 1.2 million
+of them. Guest sign-ups are limited to 20 a minute and 30 a day per IP address or IPv6 /64.
+When Redis is full, it evicts the least recently used keys first, which are idle sessions;
+their owners get a new guest account on the next visit. A live room is rewritten whenever
+it changes, so it stays recent, and its game runs in the backend's memory either way.
+Evicting it only means a deploy at that moment would not bring it back.
 
 ## Release comparison on 2026-11-10
 
