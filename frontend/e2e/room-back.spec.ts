@@ -22,6 +22,9 @@ test("browser Back leaves the room and Forward asks to join again", async ({ bro
   await joiner.locator("input.hd-input--code").fill(roomCode);
   await joiner.getByRole("button", { name: /join room/i }).click();
   await expect(page.getByRole("heading", { name: /players \(2\)/i })).toBeVisible();
+  // The join connects before the lazy room view loads: Back before it mounts has no
+  // view to unmount, so wait for the joiner's lobby first.
+  await expect(joiner.getByRole("heading", { name: /players \(2\)/i })).toBeVisible();
 
   await joiner.goBack();
   await expect(joiner).toHaveURL("/");
