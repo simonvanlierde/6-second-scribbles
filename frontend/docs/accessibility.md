@@ -40,8 +40,12 @@ We'll reply within 10 working days.
 
 These automatic checks run on every proposed change:
 
-- [axe-core](https://github.com/dequelabs/axe-core) scans the home page, settings panel, design-system
-  page, lobby, drawing, guessing and round results in both themes for WCAG 2.1 level A and AA problems.
+- [axe-core](https://github.com/dequelabs/axe-core) scans for WCAG 2.1 level A and AA problems:
+  - the home page, settings panel and design-system page, in both themes;
+  - the room screens: room not found, the invite page with no name, lobby, drawing, guessing,
+    round results and final results for players, and drawing, guessing, round results and final
+    results for a spectator. These run twice: on a 1280x720 desktop in the light theme, and on a
+    390x844 touch phone in the dark theme.
 - [Biome's accessibility rules](https://biomejs.dev/linter/javascript/rules/#a11y) check the code for
   mistakes such as missing alt text or invalid ARIA.
 

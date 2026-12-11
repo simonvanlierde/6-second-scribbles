@@ -42,6 +42,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A room no longer loses its host when everyone drops at once, for example in a wifi blip. The old host gets the role back when they return; if they don't, the first player back takes over after a few seconds.
 - A room's settings, privacy and host now survive a server update, also for a lobby where nobody has done anything for more than five minutes. Before, such a private room came back as a new public room.
 - One player could slow down every game on the site by flooding their room with reactions or with drawing messages full of extra data. The server now checks every game message, accepts a round drawing only as an image while that player is still drawing, and drops messages a player sends faster than the game ever needs.
+- The "Room code" label on the invite page and the spectator screen is now readable in dark mode. All three room code chips (lobby, invite page, spectator screen) now share one design.
+- For contributors: the end-to-end axe check now also scans the invite page, the room-not-found page, the spectator screens and the final results, on a phone in dark mode as well as on a desktop in light mode.
 
 ### Security
 

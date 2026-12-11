@@ -4,6 +4,7 @@ import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdInput from "@/components/ui/HdInput.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
+import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { RoomStatusResponseSchema } from "@/generated/api";
 import { t } from "@/i18n";
@@ -134,10 +135,7 @@ onDestroy(() => {
 
   <main class="access-page">
     <HdCard class="access-card">
-      <span class="access-code">
-        <span class="access-code__label">{t('home.roomCodeLabel')}</span>
-        <span class="access-code__value">{roomCode}</span>
-      </span>
+      <RoomCodeChip code={roomCode} />
 
       {#if isLoadingRoom}<h1 class="access-title">{t('roomEntry.checkingRoom')}</h1>
       {:else if statusError}<h1 class="access-title">{statusError}</h1>
@@ -204,28 +202,6 @@ onDestroy(() => {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-6);
-}
-:global(.access-code) {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  background: var(--color-highlighter-yellow);
-  color: var(--color-ink-fixed);
-  border: 2px dashed var(--color-ink);
-  border-radius: 12px 18px 14px 22px;
-  padding: 4px 14px;
-}
-:global(.access-code__label) {
-  font-family: var(--font-body);
-  font-size: var(--text-label-md);
-  opacity: 0.7;
-}
-:global(.access-code__value) {
-  font-family: var(--font-mono);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
 }
 :global(.access-title) {
   font-family: var(--font-display);

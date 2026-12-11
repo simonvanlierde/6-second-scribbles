@@ -2,6 +2,7 @@
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
+import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
 import { useLeaveRoom } from "@/composables/useLeaveRoom";
 import { t } from "@/i18n";
 import { useGameStore } from "@/stores/game.svelte";
@@ -23,10 +24,7 @@ const phaseLabel = $derived.by(() => {
   <main class="spectator-page">
     <header class="spectator-topbar">
       <div class="spectator-topbar__info">
-        <span class="spectator-code">
-          <span class="spectator-code__label">{t('home.roomCodeLabel')}</span>
-          <span class="spectator-code__value">{store.roomCode}</span>
-        </span>
+        <RoomCodeChip code={store.roomCode} />
         <h1 class="spectator-title">{phaseLabel}</h1>
         <p class="spectator-sub">{t("spectator.watchingLive")}</p>
       </div>
@@ -84,27 +82,6 @@ const phaseLabel = $derived.by(() => {
   flex-wrap: wrap;
   /* Clear the globally-fixed settings gear (App.svelte, top/right ≈ 20px). */
   padding-right: calc(var(--space-4) + 52px);
-}
-:global(.spectator-code) {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  background: var(--color-highlighter-yellow);
-  color: var(--color-ink-fixed);
-  border: 2px dashed var(--color-ink);
-  border-radius: 12px 18px 14px 22px;
-  padding: 4px 14px;
-}
-:global(.spectator-code__label) {
-  font-family: var(--font-body);
-  font-size: var(--text-label-md);
-  opacity: 0.7;
-}
-:global(.spectator-code__value) {
-  font-family: var(--font-mono);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
 }
 :global(.spectator-title) {
   font-family: var(--font-display);
