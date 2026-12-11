@@ -64,6 +64,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - On short phones, such as an iPhone SE in Safari, the drawing round opened with the canvas below the screen, so you had to scroll before you could draw. The canvas now starts in view: the prompts sit in one row of chips that scrolls sideways, and the tip about ticking them off moves into the prompt card.
 - A game now ends when fewer than two players are left, instead of making the last player sit through empty rounds. When a round ends with one player connected, or the last other player leaves or is kicked, the final results say "Not enough players to keep going". A player whose connection only drops can still come back before the round ends. A right guess at the drawing of a player who left now scores, and a game no longer gets stuck on the round results when the next round's words fail to load.
 - "Ready for next game" on the final results now counts. The host's Play again shows how many players are ready, for example "Play again (2 of 3 ready)", and starts the next game straight away with the same settings. "Back to lobby" takes everyone to the lobby to change the settings first.
+- On a 320 px phone the round number no longer slides under the timer during a round. The mute button moves into Settings on screens that narrow, and your score in the game header is larger and at full contrast.
+- The settings gear on the Game over screen sits in the header instead of hanging over its bottom edge.
+- An open dialog now holds the page behind it still, so scrolling in Settings or the drawing viewer no longer moves the game underneath.
+- Join with an empty or mistyped room code now says so straight away, instead of first asking a new player for their name.
+- A link to a page that doesn't exist now says so when it takes you to the home page.
+- The About dialog closes with Close instead of Confirm, and its links say that they open in a new tab.
+- Buttons and fields keep their hand-drawn corners when they have keyboard focus.
+- For contributors: the `/__ds` design-system page is routed only by the dev server and shows the package version. The `e2e` job no longer runs `a11y.spec.ts` and `overlays.spec.ts`; the `a11y` job still does.
 
 ### Security
 
