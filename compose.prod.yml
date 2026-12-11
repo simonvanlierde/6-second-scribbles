@@ -67,12 +67,13 @@ services:
     # which is what needed capabilities.
     user: redis
     # Without maxmemory Redis grows until the 256m cgroup cap OOM-kills it, losing every
-    # saved room. 192mb leaves 64 MiB for the snapshot fork's copied pages, client
-    # buffers and fragmentation. volatile-lru then evicts the least recently used key
-    # with a TTL (every app key has one): in practice idle guest sessions, whose
-    # owners get a new guest account on their next visit. Live rooms are rewritten on
-    # every change, so they stay recent; their game state lives in the backend anyway.
-    command: ["redis-server", "--maxmemory", "192mb", "--maxmemory-policy", "volatile-lru"]
+    # saved room. A snapshot during a burst of writes can need twice the resident size;
+    # 96mb keeps that under 256m (measured in docs/capacity.md). volatile-lru then
+    # evicts the least recently used key with a TTL (every app key has one): in
+    # practice idle guest sessions, whose owners get a new guest account on their next
+    # visit. Live rooms are rewritten on every change, so they stay recent; their game
+    # state lives in the backend anyway.
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "volatile-lru"]
     # Room state and sessions live here. The volume keeps Redis's snapshot through a
     # host reboot or a recreated container.
     volumes:

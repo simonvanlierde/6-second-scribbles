@@ -75,10 +75,14 @@ until that timeout. The larger file-descriptor limit prevents the previous
 
 ### Redis memory
 
-Redis runs with `--maxmemory 192mb` under its 256 MiB container limit
+Redis runs with `--maxmemory 96mb` under its 256 MiB container limit
 ([`compose.prod.yml`](../compose.prod.yml)); the rest covers the snapshot fork's
-copied pages, client buffers and fragmentation. Every key the backend writes has a
-TTL, so `volatile-lru` can evict any of them:
+copied pages, client buffers and fragmentation. A snapshot copies every page written
+while it runs, so a save during a burst of writes can need twice the resident size.
+On 2026-12-11, Redis was filled to its cap with session keys and then took a
+snapshot while more sessions were written. At 192mb, 10,000 writes got the container
+OOM-killed; at 128mb, 600,000 did. At 96mb (113 MiB resident), 1.5 million writes
+peaked at 195 MiB. Every key the backend writes has a TTL, so `volatile-lru` can evict any of them:
 
 | Key | Size | TTL |
 | --- | ---: | --- |
@@ -88,7 +92,7 @@ TTL, so `volatile-lru` can evict any of them:
 | Word-list caches | a few KB | 2 minutes to 1 day |
 
 Drawings stay in the backend's memory and never reach Redis. Even 500 saved rooms (the
-`max_total_rooms` cap) take under 3 MB, so guest sessions fill the cap: about 1.2 million
+`max_total_rooms` cap) take under 3 MB, so guest sessions fill the cap: about 600,000
 of them. Guest sign-ups are limited to 20 a minute and 30 a day per IP address or IPv6 /64.
 When Redis is full, it evicts the least recently used keys first, which are idle sessions;
 their owners get a new guest account on the next visit. A live room is rewritten whenever

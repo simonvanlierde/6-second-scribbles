@@ -62,7 +62,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
 - For contributors: Ctrl-C on `just dev` now stops the Vite server too.
-- Redis has a memory cap of 192 MB. When it fills up, it drops the guest sessions that were idle longest, instead of growing until the container is killed and every saved room is lost with it. One network can now create at most 30 guest sign-ups a day.
+- Redis has a memory cap of 96 MB. When it fills up, it drops the guest sessions that were idle longest, instead of growing until the container is killed and every saved room is lost with it. One network can now create at most 30 guest sign-ups a day.
 - The backend refuses to start in production with the example database password `password`.
 
 ## [0.4.0] - 2026-11-11
