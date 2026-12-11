@@ -2,8 +2,8 @@
 # compose.override.yml on purpose: an override file applies itself silently, which
 # on a host that sets COMPOSE_FILE (see .env) means the same bare `docker compose`
 # means different things on different machines. Pass this file explicitly.
-
-name: 6ss-dev
+# No `name:` here: the justfile picks a project per checkout, and the *_PORT
+# variables move the published ports (DEVELOPMENT.md, "Parallel checkouts").
 
 services:
 
@@ -11,7 +11,7 @@ services:
     build:
       target: dev
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     volumes:
       # Mount source for hot reload — /opt/.venv stays in the container
       - ./backend:/app
@@ -25,11 +25,11 @@ services:
 
   cache:
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
 
   database:
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     env_file:
       - backend/.env.dev
 
@@ -70,8 +70,8 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "3001:3001"
+      - "${FRONTEND_PORT:-3001}:3001"
     volumes:
       - ./frontend:/app/frontend
     environment:
-      VITE_BACKEND_HOST: ws://localhost:8000
+      VITE_BACKEND_HOST: ws://localhost:${BACKEND_PORT:-8000}

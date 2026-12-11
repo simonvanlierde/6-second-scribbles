@@ -5,8 +5,11 @@ set dotenv-load := true
 # COMPOSE_FILE so that Dockge's flagless `docker compose up -d` gets prod config;
 # that also makes a bare `docker compose` here mean prod, which is not what a
 # recipe called `dev-*` or `down-clean` should ever touch.
-dev_compose := "docker compose -f compose.yml -f compose.dev.yml"
-prod_compose := "docker compose -f compose.yml -f compose.prod.yml"
+# One dev project per checkout, so two worktrees never share containers or volumes.
+dev_project := env("COMPOSE_PROJECT_NAME", "6ss-dev-" + replace_regex(lowercase(file_name(justfile_directory())), "[^a-z0-9_-]", "-"))
+dev_compose := "docker compose -p " + dev_project + " -f compose.yml -f compose.dev.yml"
+# -p beats a COMPOSE_PROJECT_NAME exported for dev work, which would otherwise rename prod.
+prod_compose := "docker compose -p 6ss-prod -f compose.yml -f compose.prod.yml"
 # Prod build and limits under a throwaway project name, so a load test never
 # touches a real stack; container names start with tmp- to mark them disposable.
 loadtest_compose := "docker compose -p tmp-6ss-load --profile db-seed -f compose.yml -f compose.prod.yml -f backend/loadtest/compose.yml"
@@ -23,6 +26,10 @@ py_spy_version := "0.4.3"
 # Start local frontend/backend dev servers against Dockerized infra.
 [group('dev')]
 dev: dev-infra-up
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # A background job in a script ignores Ctrl-C, so stop Vite with the rest of the group.
+    trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
     just frontend/dev &
     just backend/dev
 

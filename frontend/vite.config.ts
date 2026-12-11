@@ -15,6 +15,10 @@ const ogCardVersion: Plugin = {
   transformIndexHtml: (html: string) => html.replace('/og.png"', `/og.png?v=${ogVersion}"`),
 };
 
+// Ports come from the environment so parallel checkouts can each run a stack (DEVELOPMENT.md).
+const frontendPort = Number(process.env.FRONTEND_PORT ?? 3001);
+const backendPort = Number(process.env.BACKEND_PORT ?? 8000);
+
 export default defineConfig({
   plugins: [
     linguiForSvelte(),
@@ -30,14 +34,16 @@ export default defineConfig({
   },
   server: {
     host: "localhost",
-    port: 3001,
+    port: frontendPort,
+    // Fail rather than drift to the next port, where Playwright would not look.
+    strictPort: true,
     proxy: {
       "/api": {
-        target: "http://localhost:8000",
+        target: `http://localhost:${backendPort}`,
         changeOrigin: true,
       },
       "/ws": {
-        target: "ws://localhost:8000",
+        target: `ws://localhost:${backendPort}`,
         changeOrigin: true,
         ws: true,
       },
