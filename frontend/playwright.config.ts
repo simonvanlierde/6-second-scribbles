@@ -8,6 +8,8 @@ const reuseExistingServer = process.env.PW_REUSE === "1";
 
 export default defineConfig({
   testDir: "./e2e",
+  // These need the /__ds page, which only the dev server routes; playwright.a11y.config.ts runs them.
+  testIgnore: ["a11y.spec.ts", "overlays.spec.ts"],
   timeout: 30 * 1000,
   expect: {
     timeout: 5000,

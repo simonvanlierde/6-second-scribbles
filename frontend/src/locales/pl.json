@@ -264,5 +264,7 @@
   "roomAccess.title": "Dołącz do pokoju {code}",
   "roomAccess.nextLobby": "Wybierz imię i dołącz. Gospodarz zacznie grę, gdy wszyscy będą na miejscu.",
   "roomAccess.nextRoundResults": "Runda właśnie się skończyła. Dołącz teraz, aby grać od następnej.",
-  "roomAccess.nextFinalResults": "Gra właśnie się skończyła. Dołącz teraz, aby zagrać w następną."
+  "roomAccess.nextFinalResults": "Gra właśnie się skończyła. Dołącz teraz, aby zagrać w następną.",
+  "about.opensInNewTab": "(otwiera się w nowej karcie)",
+  "notifications.pageNotFound": "Ta strona nie istnieje"
 }

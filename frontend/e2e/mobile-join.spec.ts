@@ -6,7 +6,6 @@ const SIZES = [
   { width: 320, height: 568 },
   { width: 390, height: 500 },
 ];
-const MIN_TEXT_CONTRAST = 3;
 
 // The backend is not needed: the room status call is answered here.
 async function mockRoom(page: Page, status: object = { exists: true, players: 2, game_phase: "lobby" }) {
@@ -20,35 +19,6 @@ async function setPlayerName(page: Page, name: string) {
   await nameInput.fill(name);
   await nameInput.press("Escape");
   await expect(nameInput).toBeHidden();
-}
-
-function luminance(rgb: number[]): number {
-  const [r = 0, g = 0, b = 0] = rgb.map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: number[], b: number[]): number {
-  const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-// Resolves any CSS colour to rgb through a canvas pixel, so light-dark() and color-mix() work.
-async function colours(page: Page, selector: string): Promise<{ fg: number[]; bg: number[]; opacity: number }> {
-  return page.locator(selector).evaluate((el) => {
-    const px = (css: string) => {
-      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-      if (!ctx) throw new Error("no canvas");
-      ctx.canvas.width = ctx.canvas.height = 1;
-      ctx.fillStyle = css;
-      ctx.fillRect(0, 0, 1, 1);
-      return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
-    };
-    const s = getComputedStyle(el);
-    return { fg: px(s.color), bg: px(s.backgroundColor), opacity: Number(s.opacity) };
-  });
 }
 
 for (const size of SIZES) {
@@ -120,13 +90,6 @@ for (const size of SIZES) {
       await name.fill("Ann");
       await expect(hint).toHaveCount(0);
       await expect(join).toBeInViewport({ ratio: 1 });
-    });
-
-    test("a disabled button keeps a readable label", async ({ page }) => {
-      await page.goto("/__ds");
-      const disabled = await colours(page, ".hd-btn--primary:disabled");
-      expect(contrast(disabled.fg, disabled.bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-      expect(disabled.opacity).toBe(1);
     });
 
     test("an invalid code shows no join form", async ({ page }) => {

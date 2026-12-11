@@ -264,5 +264,7 @@
   "roomAccess.title": "Doe mee in kamer {code}",
   "roomAccess.nextLobby": "Kies een naam en doe mee. De host start het spel als iedereen er is.",
   "roomAccess.nextRoundResults": "Er is net een ronde afgelopen. Doe nu mee en speel vanaf de volgende ronde.",
-  "roomAccess.nextFinalResults": "Er is net een spel afgelopen. Doe nu mee voor het volgende."
+  "roomAccess.nextFinalResults": "Er is net een spel afgelopen. Doe nu mee voor het volgende.",
+  "about.opensInNewTab": "(opent in een nieuw tabblad)",
+  "notifications.pageNotFound": "Die pagina bestaat niet"
 }

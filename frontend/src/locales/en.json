@@ -264,5 +264,7 @@
   "roomAccess.title": "Join room {code}",
   "roomAccess.nextLobby": "Pick a name and join. The host starts the game when everyone is in.",
   "roomAccess.nextRoundResults": "A round just ended. Join now to play from the next round.",
-  "roomAccess.nextFinalResults": "A game just ended. Join now to play the next one."
+  "roomAccess.nextFinalResults": "A game just ended. Join now to play the next one.",
+  "about.opensInNewTab": "(opens in a new tab)",
+  "notifications.pageNotFound": "That page doesn't exist"
 }

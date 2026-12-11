@@ -1,9 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useNotifications } from "@/composables/notifications.svelte";
 import { startRouter, useRoute, useRouter } from "@/router";
+
+const toasts = () => useNotifications().notifications.map((n) => (typeof n.text === "function" ? n.text() : n.text));
 
 let stop: (() => void) | undefined;
 afterEach(() => {
   stop?.();
+  vi.unstubAllEnvs();
+  useNotifications().notifications.length = 0;
   window.history.replaceState(null, "", "/");
 });
 
@@ -31,7 +36,23 @@ describe("browser routing", () => {
       const dispose = startRouter();
       expect(useRoute().name).toBe("home");
       expect(window.location.pathname).toBe("/");
+      expect(toasts()).toEqual(["That page doesn't exist"]);
+      useNotifications().notifications.length = 0;
       dispose();
     }
+  });
+
+  it("opens Home without a toast", () => {
+    stop = startRouter();
+    expect(useRoute().name).toBe("home");
+    expect(toasts()).toEqual([]);
+  });
+
+  it("routes the design-system page only in development", () => {
+    vi.stubEnv("DEV", false);
+    window.history.replaceState(null, "", "/__ds");
+    stop = startRouter();
+    expect(useRoute().name).toBe("home");
+    expect(window.location.pathname).toBe("/");
   });
 });

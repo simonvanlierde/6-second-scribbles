@@ -264,5 +264,7 @@
   "roomAccess.title": "Entrar na sala {code}",
   "roomAccess.nextLobby": "Escolha um nome e entre. O anfitrião começa o jogo quando todos estiverem aqui.",
   "roomAccess.nextRoundResults": "Uma rodada acabou de terminar. Entre agora para jogar a partir da próxima.",
-  "roomAccess.nextFinalResults": "Um jogo acabou de terminar. Entre agora para jogar o próximo."
+  "roomAccess.nextFinalResults": "Um jogo acabou de terminar. Entre agora para jogar o próximo.",
+  "about.opensInNewTab": "(abre em uma nova aba)",
+  "notifications.pageNotFound": "Essa página não existe"
 }

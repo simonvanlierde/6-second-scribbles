@@ -11,5 +11,12 @@ test.describe("Routing", () => {
     await page.goto("/this-route-does-not-exist");
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+    await expect(page.locator(".hd-toast", { hasText: "That page doesn't exist" })).toBeVisible();
+  });
+
+  test("/ opens without a toast", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+    await expect(page.locator(".hd-toast")).toHaveCount(0);
   });
 });

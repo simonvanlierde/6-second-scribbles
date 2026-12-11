@@ -22,7 +22,7 @@ $effect(() => {
        make each notification announce twice. -->
 <div {...rest} bind:this={stack} popover="manual" class={[rest.class, "hd-toast-stack"]} role="status" aria-live="polite">
   {#each toast.notifications as n (n.id)}
-    <div class={["hd-toast", `hd-toast--${n.type}`]}>{n.text}</div>
+    <div class={["hd-toast", `hd-toast--${n.type}`]}>{typeof n.text === "function" ? n.text() : n.text}</div>
   {/each}
 </div>
 

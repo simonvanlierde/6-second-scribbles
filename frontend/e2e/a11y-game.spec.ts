@@ -130,6 +130,11 @@ for (const { label, options } of SETUPS) {
         await expect(page.getByRole("heading", { name: /game over/i })).toBeVisible({ timeout: 30_000 });
         await expectNoViolations(page);
       }
+      // The settings gear sits on the header's centre line, not across its bottom edge.
+      const header = await host.locator(".game-header").boundingBox();
+      const gear = await host.getByRole("button", { name: /^settings$/i }).boundingBox();
+      if (!header || !gear) throw new Error("Expected the header and its settings button");
+      expect(Math.abs(gear.y + gear.height / 2 - (header.y + header.height / 2))).toBeLessThanOrEqual(2);
       await expect(spectator.getByRole("heading", { level: 1, name: /game over/i })).toBeVisible({ timeout: 10_000 });
       await expectDrawingOnFirstScreen(spectator);
       const leave = await spectator.getByRole("button", { name: /leave room/i }).boundingBox();

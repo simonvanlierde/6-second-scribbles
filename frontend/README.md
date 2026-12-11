@@ -29,7 +29,8 @@ message syntax and compile during the Vite build; other languages load on demand
 
 - `/`: home and room entry flow
 - `/rooms/:roomCode`: live room experience
-- `/__ds`: the design-system page, which the axe scans and overlay tests use
+- `/__ds`: the design-system page, which the axe scans and overlay tests use; only the dev
+  server routes it, and a built bundle sends it home like any unknown path
 
 The room route shows a different screen for the lobby, drawing, guessing, round
 results, final results, and spectators. The server's current state decides which one.
