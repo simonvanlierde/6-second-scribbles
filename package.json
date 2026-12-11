@@ -16,12 +16,12 @@
     "format": "biome check . --write"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@biomejs/biome": "^2.6.10",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@cspell/dict-es-es": "^3.0.9",
     "@cspell/dict-fr-fr": "^2.3.2",
-    "cspell": "^10.5.2",
+    "cspell": "^10.7.0",
     "markdownlint-cli2": "^0.24.2"
   }
 }
