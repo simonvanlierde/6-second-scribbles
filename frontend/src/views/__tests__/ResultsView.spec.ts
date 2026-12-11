@@ -313,7 +313,7 @@ describe("ResultsView", () => {
   });
 
   it("back-home leaves immediately when no confirmation is needed", async () => {
-    // Single player → useRoomLeave.shouldConfirm is false.
+    // Single player → LeaveRoomDialog leaves without asking.
     storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }]);
     const wrapper = render(ResultsView);
     await fireEvent.click(wrapper.getByRole("button", { name: "Back home" }));
