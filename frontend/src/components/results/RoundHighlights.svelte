@@ -5,11 +5,8 @@ import HdPill from "@/components/ui/HdPill.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
 import { t } from "@/i18n";
 import type { HighlightKind, RoundHighlight, RoundHighlights } from "@/shared/types";
-import { useGameStore } from "@/stores/game.svelte";
 
 let { highlights }: { highlights: RoundHighlights | null } = $props();
-
-const store = useGameStore();
 
 const ORDER: HighlightKind[] = ["bestGuesser", "speedDemon", "wildestMiss"];
 
@@ -19,15 +16,13 @@ let cards = $derived.by(() => {
   return ORDER.map((kind) => ({ kind, data: h[kind] }))
     .filter((entry): entry is { kind: HighlightKind; data: RoundHighlight } => entry.data !== null)
     .map(({ kind, data }) => {
-      const player = store.players.get(data.playerId);
-      const name = player?.name ?? t("common.unknown");
       return {
         kind,
         label: t(`roundResults.${kind}`),
         detail: t(`roundResults.${kind}Detail`, { detail: data.detail }),
-        name,
-        initial: getAvatarInitial(name),
-        // The colour from scoring time, as in the gallery, also once the player left or rejoined.
+        // The name and colour from scoring time, as in the gallery, also once the player left or rejoined.
+        name: data.name,
+        initial: getAvatarInitial(data.name),
         color: data.color,
       };
     });

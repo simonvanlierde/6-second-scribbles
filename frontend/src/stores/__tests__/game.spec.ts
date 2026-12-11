@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { GAME_SETTINGS } from "@/config/gameConfig";
-import type { RoundResult } from "@/shared/types";
+import type { DrawingReveal, RoundResult } from "@/shared/types";
 import { useGameStore } from "@/stores/game.svelte";
 
 function createMemoryStorage(): Storage {
@@ -306,7 +306,7 @@ describe("onRoundComplete", () => {
     store.setReadyStatus(1, 2);
     const results = [{ playerId: "p1", targetPlayerId: "p2", correctGuesses: 1, totalItems: 3, pointsEarned: 10 }];
 
-    store.onRoundComplete({ results, scores: { p1: 10, p2: 0 }, highlights: null });
+    store.onRoundComplete({ results, scores: { p1: 10, p2: 0 }, highlights: null, reveal: revealFor(store) });
 
     expect(store.gamePhase).toBe("round_results");
     expect(store.lastRoundResults).toEqual(results);
@@ -440,9 +440,22 @@ describe("getFinalScores", () => {
 // Drawing history (end-of-game gallery)
 // ---------------------------------------------------------------------------
 
+/** The server's reveal: one entry per card, named and coloured by the server. */
+function revealFor(store: ReturnType<typeof useGameStore>): DrawingReveal[] {
+  return [...store.players.values()].map((p) => ({
+    playerId: p.id,
+    name: p.name,
+    color: p.color,
+    category: "",
+    items: [],
+    guesserId: null,
+    guesses: [],
+  }));
+}
+
 function completeRound(store: ReturnType<typeof useGameStore>, round: number, results: RoundResult[] = []) {
   store.currentRound = round;
-  store.onRoundComplete({ results, scores: {} });
+  store.onRoundComplete({ results, scores: {}, reveal: revealFor(store) });
 }
 
 describe("onRoundComplete drawing history", () => {
@@ -474,12 +487,65 @@ describe("onRoundComplete drawing history", () => {
     store.setPlayers([{ id: "p1", name: "Alice" }]);
     store.setPlayerDrawing("p1", "data:image/png;base64,AAA");
     store.currentRound = 1;
-    const reveal = { playerId: "p1", category: "Kitchen", guesserId: "p2", guesses: [{ text: "pan", matched: false }] };
+    const reveal = {
+      playerId: "p1",
+      name: "Alice",
+      color: "var(--avatar-1)",
+      category: "Kitchen",
+      items: [],
+      guesserId: "p2",
+      guesses: [{ text: "pan", matched: false }],
+    };
 
     store.onRoundComplete({ results: [], scores: {}, reveal: [reveal] });
 
     expect(store.lastReveal).toEqual([reveal]);
     expect(store.drawingHistory[0]).toMatchObject({ ...reveal, round: 1, name: "Alice" });
+  });
+
+  it("keeps a drawer who left before the round ended, named by the server", () => {
+    const store = useGameStore();
+    store.setPlayers([
+      { id: "p1", name: "Alice" },
+      { id: "p2", name: "Bob" },
+    ]);
+    store.onStartRound({ round: 1, cards: {} });
+    store.setPlayerDrawing("p1", "data:image/png;base64,AAA");
+    store.setPlayerDrawing("p2", "data:image/png;base64,BBB");
+    const reveal = revealFor(store);
+
+    store.removePlayer("p1");
+    store.onRoundComplete({ results: [], scores: {}, reveal });
+
+    expect(store.drawingHistory.map((d) => [d.playerId, d.name, d.drawing])).toEqual([
+      ["p1", "Alice", "data:image/png;base64,AAA"],
+      ["p2", "Bob", "data:image/png;base64,BBB"],
+    ]);
+  });
+
+  it("lists a leaver's drawing from the snapshot after a reconnect mid-round", () => {
+    const store = useGameStore();
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p2", name: "Bob" }],
+      hostId: "p2",
+      difficulty: "medium",
+      maxRounds: 3,
+      gamePhase: "guessing",
+      currentRound: 1,
+      drawings: { p1: "data:image/png;base64,AAA", p2: "data:image/png;base64,BBB" },
+    } as never);
+
+    store.onRoundComplete({
+      results: [],
+      scores: {},
+      reveal: revealFor(store).flatMap((bob) => [bob, { ...bob, playerId: "p1", name: "Alice" }]),
+    });
+
+    expect(store.drawingHistory.map((d) => [d.playerId, d.name])).toEqual([
+      ["p2", "Bob"],
+      ["p1", "Alice"],
+    ]);
   });
 
   it("accumulates across rounds with the correct round number", () => {
