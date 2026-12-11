@@ -42,5 +42,5 @@ def test_the_pairs_cover_every_deck_locale() -> None:
     """A new deck locale needs its own accepted and rejected pairs."""
     deck = yaml.safe_load((REPO / "backend/scripts/seed_data.yaml").read_text(encoding="utf-8"))
     locales = {tr["locale"] for prompt in deck["prompts"] for tr in prompt["translations"]}
-    assert set(FIXTURE["same"]) == locales
-    assert set(FIXTURE["different"]) == locales
+    for group in ("same", "different"):
+        assert {locale for locale, pairs in FIXTURE[group].items() if pairs} == locales
