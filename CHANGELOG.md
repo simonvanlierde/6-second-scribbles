@@ -8,8 +8,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Upgrade notes
 
-- Before deploying, check that `POSTGRES_PASSWORD` in `backend/.env.prod` is not `password`, or the backend will not start. If it is, change the password in the running database first, because Postgres reads `POSTGRES_PASSWORD` only when it creates its volume: run `docker compose exec database psql -U postgres -c '\password postgres'` (with your `POSTGRES_USER` if it is not `postgres`), then put the same password in `backend/.env.prod`. Recreate the cache container (`just up-prod` does) so it picks up the memory cap; Redis saves its snapshot on shutdown, so saved rooms and sessions come back.
-- Deploy the frontend and backend together. Refresh any open game tabs. The WebSocket contract changed: a join must carry a rejoin key, and the room state carries the server's clock. The word decks and the database have no changes, so no reseed or migration is needed.
+- Before deploying, check that `POSTGRES_PASSWORD` in `backend/.env.prod` is not `password`, or the backend will not start. If it is, change the password in the running database first, because Postgres reads `POSTGRES_PASSWORD` only when it creates its volume: run `docker compose exec database psql -U postgres -c '\password postgres'` (with your `POSTGRES_USER` if it is not `postgres`), then put the same password in `backend/.env.prod`. Recreate the cache container (`just up-prod` does) so it picks up the memory cap; Redis saves its snapshot on shutdown, so saved rooms come back.
+- Deploy the frontend and backend together. Refresh any open game tabs. The WebSocket contract changed: a join must carry a rejoin key, and the room state carries the server's clock. The word decks have no changes, so no reseed is needed.
+- The deploy runs a migration that drops the `users` table, and with it every guest account. It is one way: a downgrade brings back the empty table, not the rows. To keep a copy, dump the table before deploying: `docker compose exec -T database sh -c 'pg_dump -U "$POSTGRES_USER" -Fc -t users "$POSTGRES_DB"' > users.dump`. The `-T` keeps the binary dump intact, and the single quotes let the container fill in its own user and database names. Before you roll back to an earlier release, run `docker compose run --rm database-migrations alembic downgrade 907e5f7a53ee` while this release is still checked out: the earlier release does not know this migration, so its migrations stop and the backend does not start. Rooms saved in Redis by the release before still load. The old `session:*` keys in Redis are no longer read and expire on their own within 30 days.
 
 ### Added
 
@@ -44,6 +45,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - For contributors: backend unit tests no longer reach a database. A running dev Postgres is left alone: the startup cleanup of old guest accounts used to send its `DELETE` there. New tests cover the client IP that rate limits count, through Caddy in the CI image check too, and every room action a non-host, spectator or unjoined connection must not take.
 - For contributors: the generated `ServerEventSchema` and `ClientEventSchema` are now `z.discriminatedUnion("type", …)`, so the browser checks an incoming message against its own variant only, not all 30. A variant whose `type` is not a literal or repeats another variant's type makes the schema throw on first use. Benchmark: `pnpm exec vitest bench --run --reporter=verbose src/generated/__bench__` in `frontend/`.
 - For contributors: `just check-contracts` now also checks client events against `origin/main`. A change the new server would reject from a page still open on the old bundle (a newly required field, a removed event type, a tightened bound, a narrowed type or a changed pattern) fails the check until `PROTOCOL_VERSION` is bumped. See [contracts/README.md](contracts/README.md).
+
+### Removed
+
+- Guest accounts. The game no longer creates an account and a 30-day session cookie on every visit, and no longer stores your name and language on the server. Your browser already kept both, and the private rejoin key it keeps next to your player ID is what protects your seat and host role when you reconnect. `GET /api/me` and `POST /api/auth/guest` are gone, and so are the `AUTH_GUEST_*`, `AUTH_SESSION_TTL_SECONDS` and `SESSION_COOKIE_NAME` settings: remove them from `.env` files.
 
 ### Fixed
 

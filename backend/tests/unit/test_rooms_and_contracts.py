@@ -56,7 +56,6 @@ class _Session:
         self.player_id = player_id
         self.is_observer = False
         self.websocket = AsyncMock()
-        self.current_user = None
         self._host = host
         self.error_calls: list[tuple[str, str, str]] = []
 
@@ -65,9 +64,6 @@ class _Session:
 
     async def send_error(self, event_type: str, error: str, message: str) -> None:
         self.error_calls.append((event_type, error, message))
-
-    def resolve_join_locale(self, preferred_locale: str | None) -> str:
-        return preferred_locale or "en"
 
 
 async def test_room_action_handlers_cover_validation_and_updates(

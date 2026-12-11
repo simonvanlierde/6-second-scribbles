@@ -33,7 +33,7 @@
   "home.step4": "Zarówno rysujący, jak i zgadujący zdobywają punkty za poprawne odpowiedzi!",
   "home.step5": "Wygrywa osoba z największą liczbą punktów po ostatniej rundzie.",
   "home.footerText": "Wieloosobowa wersja webowa {original} od Gamely Games · Zainspirowane przez {inspiration}",
-  "home.privacyNote": "Prywatność: konto gościa przechowuje tylko twoje imię i język i jest usuwane po wygaśnięciu 30-dniowej sesji. Logi serwera przechowują skrócony adres sieciowy, a nie twój pełny adres IP, aby powstrzymać nadużycia, a stare logi są nadpisywane, gdy pojawiają się nowe.",
+  "home.privacyNote": "Prywatność: nie ma kont. Twoje imię i język zostają w tej przeglądarce i trafiają na serwer tylko na potrzeby gry, do której dołączasz. Logi serwera przechowują skrócony adres sieciowy, a nie twój pełny adres IP, aby powstrzymać nadużycia, a stare logi są nadpisywane, gdy pojawiają się nowe.",
   "home.tagline": "Rysuj. Zgaduj. Śmiej się.",
   "home.roomCodeLabel": "Kod pokoju",
   "home.quickPlayHeading": "Po prostu graj.",

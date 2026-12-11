@@ -33,7 +33,7 @@
   "home.step4": "画画者和猜题者在答对时都能得分！",
   "home.step5": "最后一回合结束时得分最高的人获胜。",
   "home.footerText": "Gamely Games 出品的 {original} 多人网页版 · 灵感来自 {inspiration}",
-  "home.privacyNote": "隐私：访客账户只保存你的名字和语言，并在为期 30 天的会话到期后删除。服务器日志为防止滥用只记录缩短后的网络地址，而不是你的完整 IP，旧日志会随着新日志写入而被覆盖。",
+  "home.privacyNote": "隐私：没有账户。你的名字和语言保存在此浏览器中，只会为你加入的游戏发送到服务器。服务器日志为防止滥用只记录缩短后的网络地址，而不是你的完整 IP，旧日志会随着新日志写入而被覆盖。",
   "home.tagline": "涂鸦。猜测。欢笑。",
   "home.roomCodeLabel": "房间码",
   "home.quickPlayHeading": "直接开玩。",

@@ -1,4 +1,4 @@
-"""Admission bounds include connections still resolving authentication."""
+"""Admission bounds count every open connection, including those that have not joined yet."""
 
 from __future__ import annotations
 
@@ -16,22 +16,19 @@ if TYPE_CHECKING:
 
 
 def configure_endpoint(mocker: MockerFixture, room: GameRoom) -> AsyncMock:
-    """Keep endpoint admission real while replacing database and session work."""
+    """Keep endpoint admission real while replacing the session; return the session's `run`."""
     manager = mocker.Mock()
     manager.get_room.return_value = room
     manager.get_or_create_room.return_value = room
     mocker.patch.object(ws_router, "room_manager", manager)
-    database = AsyncMock()
-    database.__aenter__.return_value = database
-    mocker.patch.object(ws_router, "get_session_maker", return_value=lambda: database)
-    mocker.patch.object(ws_router, "RoomWebSocketSession", return_value=AsyncMock())
-    return mocker.patch.object(ws_router, "get_user_by_session", new=AsyncMock(return_value=None))
+    session = AsyncMock()
+    mocker.patch.object(ws_router, "RoomWebSocketSession", return_value=session)
+    return session.run
 
 
 def websocket() -> AsyncMock:
     """Create a socket with ordinary request metadata."""
     socket = AsyncMock()
-    socket.cookies = {}
     socket.headers = {}
     socket.client = None
     return socket
@@ -41,37 +38,37 @@ async def test_admission_rejects_room_at_connection_capacity(mocker: MockerFixtu
     """Reconnect capacity is finite even when player seats remain empty."""
     room = GameRoom("CAP001")
     room.active_connections = 2 * settings.max_players + settings.max_observers
-    auth = configure_endpoint(mocker, room)
+    run = configure_endpoint(mocker, room)
     socket = websocket()
 
     await ws_router.websocket_endpoint(socket, "CAP001")
 
     socket.close.assert_awaited_once_with(code=1013, reason="Too many room connections")
-    auth.assert_not_awaited()
+    run.assert_not_awaited()
     assert room.active_connections == 2 * settings.max_players + settings.max_observers
 
 
-async def test_pending_authentication_occupies_admission_slot(
+async def test_open_connection_occupies_admission_slot(
     mocker: MockerFixture,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Concurrent handshakes cannot all pass a cap before authentication finishes."""
+    """Connections that have not joined yet still count against the cap."""
     monkeypatch.setattr(settings, "max_players", 1)
     monkeypatch.setattr(settings, "max_observers", 0)
     room = GameRoom("CAP002")
-    auth = configure_endpoint(mocker, room)
+    run = configure_endpoint(mocker, room)
     release = asyncio.Event()
     entered = asyncio.Event()
     count = 0
 
-    async def authenticate(*_args: object) -> None:
+    async def wait_for_join(*_args: object) -> None:
         nonlocal count
         count += 1
         if count == 2:
             entered.set()
         await release.wait()
 
-    auth.side_effect = authenticate
+    run.side_effect = wait_for_join
     sockets = [websocket() for _ in range(3)]
     tasks = [asyncio.create_task(ws_router.websocket_endpoint(socket, "CAP002")) for socket in sockets[:2]]
     try:
@@ -85,11 +82,11 @@ async def test_pending_authentication_occupies_admission_slot(
     assert room.active_connections == 0
 
 
-async def test_authentication_failure_releases_admission_slot(mocker: MockerFixture) -> None:
-    """Database setup failures do not permanently exhaust room connections."""
+async def test_session_setup_failure_releases_admission_slot(mocker: MockerFixture) -> None:
+    """A connection whose session fails to start does not permanently use up a slot."""
     room = GameRoom("CAP003")
-    auth = configure_endpoint(mocker, room)
-    auth.side_effect = RuntimeError("database unavailable")
+    configure_endpoint(mocker, room)
+    mocker.patch.object(ws_router, "RoomWebSocketSession", side_effect=RuntimeError("setup failed"))
     socket = websocket()
 
     await ws_router.websocket_endpoint(socket, "CAP003")

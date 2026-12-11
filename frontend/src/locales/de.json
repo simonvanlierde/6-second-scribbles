@@ -33,7 +33,7 @@
   "home.step4": "Sowohl der Zeichner als auch der Rater erhalten Punkte für richtige Antworten!",
   "home.step5": "Wer nach der letzten Runde die meisten Punkte hat, gewinnt.",
   "home.footerText": "Eine Multiplayer-Web-Version von {original} von Gamely Games · Inspiriert durch {inspiration}",
-  "home.privacyNote": "Datenschutz: Ein Gastkonto speichert nur deinen Namen und deine Sprache und wird nach Ablauf der 30-tägigen Sitzung gelöscht. Serverprotokolle speichern eine gekürzte Netzwerkadresse, nicht deine vollständige IP, um Missbrauch zu verhindern, und alte Protokolle werden überschrieben, sobald neue hinzukommen.",
+  "home.privacyNote": "Datenschutz: Es gibt keine Konten. Dein Name und deine Sprache bleiben in diesem Browser und gehen nur für das Spiel, dem du beitrittst, an den Server. Serverprotokolle speichern eine gekürzte Netzwerkadresse, nicht deine vollständige IP, um Missbrauch zu verhindern, und alte Protokolle werden überschrieben, sobald neue hinzukommen.",
   "home.tagline": "Malen. Raten. Lachen.",
   "home.roomCodeLabel": "Raumcode",
   "home.quickPlayHeading": "Einfach spielen.",

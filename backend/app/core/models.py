@@ -7,6 +7,5 @@ import `app.core.models` as a single entry point.
 
 # Import domain model modules here so they register with the Declarative `Base`.
 from app.categories import models as categories_models
-from app.users import models as users_models
 
-__all__ = ["categories_models", "users_models"]
+__all__ = ["categories_models"]

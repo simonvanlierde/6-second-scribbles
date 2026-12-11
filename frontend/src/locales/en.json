@@ -38,7 +38,7 @@
   "home.step4": "Both drawer and guesser earn points for correct matches!",
   "home.step5": "Most points after the last round wins.",
   "home.footerText": "A multiplayer web version of {original} by Gamely Games · Inspired by {inspiration}",
-  "home.privacyNote": "Privacy: a guest account keeps only your name and language, and is deleted after its 30-day session expires. Server logs keep a shortened network address, not your full IP, to stop abuse, and old logs are overwritten as new ones come in.",
+  "home.privacyNote": "Privacy: there are no accounts. Your name and language stay in this browser and reach the server only for the game you join. Server logs keep a shortened network address, not your full IP, to stop abuse, and old logs are overwritten as new ones come in.",
   "settings.enterValidNumber": "Please enter a valid number",
   "settings.mustBeBetween": "Must be between {min} and {max}",
   "settings.difficulty": "Difficulty",

@@ -92,9 +92,6 @@ async def configure_unit_services(
     async def fake_close_db() -> None:
         return None
 
-    async def fake_prune_guests_daily() -> None:
-        return None
-
     monkeypatch.setattr(redis_module, "get_redis", fake_get_redis)
     monkeypatch.setattr(redis_module, "close_redis", fake_close_redis)
     monkeypatch.setattr(main_module, "get_redis", fake_get_redis)
@@ -104,7 +101,6 @@ async def configure_unit_services(
     monkeypatch.setattr(settings, "postgres_host", "127.0.0.1")
     monkeypatch.setattr(settings, "postgres_port", closed_database_port)
     monkeypatch.setattr(database, "_state", database._DatabaseState())  # noqa: SLF001
-    monkeypatch.setattr(main_module, "_prune_guests_daily", fake_prune_guests_daily)
 
     fastapi_app.dependency_overrides.clear()
     yield

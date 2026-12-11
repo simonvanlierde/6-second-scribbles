@@ -63,7 +63,6 @@ async def add_player(
     websocket: WebSocket,
     *,
     preferred_locale: str | None = None,
-    user_id: str | None = None,
     preferred_color: str | None = None,
     rejoin_key: str | None = None,
 ) -> tuple[PlayerInfo, bool]:
@@ -74,7 +73,7 @@ async def add_player(
     if player_id not in room.players and len(room.players) >= settings.max_players:
         raise JoinRefusedError(code="room_full", message=f"Room is full (maximum {settings.max_players} players)")
 
-    key_hash = _check_identity(room, player_id, user_id, rejoin_key)
+    key_hash = _check_identity(room, player_id, rejoin_key)
 
     if room.is_hibernated:
         logger.info("[GameRoom %s] Waking from hibernation", room.room_id)
@@ -82,9 +81,7 @@ async def add_player(
 
     room.emptied_at = None
 
-    is_reconnecting_host = (
-        player_id == room.last_host_id and player_id not in room.players and _owns_last_host(room, user_id)
-    )
+    is_reconnecting_host = player_id == room.last_host_id and player_id not in room.players
 
     # Colours are unique per room while there are enough: keep a reconnecting
     # player's colour, then the one the player picked if nobody has it, else the first free one.
@@ -109,30 +106,22 @@ async def add_player(
     room.metadata.seat_player(
         player_id,
         locale=preferred_locale or room.metadata.default_locale,
-        user_id=user_id,
         rejoin_key_hash=key_hash,
     )
 
-    _settle_host_on_join(room, player_id, name, user_id=user_id, is_reconnecting_host=is_reconnecting_host)
+    _settle_host_on_join(room, player_id, name, is_reconnecting_host=is_reconnecting_host)
     # Emptying the room cancelled the return to the lobby; whoever comes back restarts it.
     if room.metadata.game_phase == GamePhase.FINAL_RESULTS and not room.scheduler.is_restart_pending():
         room.scheduler.schedule_restart()
     return player, is_reconnecting_host
 
 
-def _check_identity(room: GameRoom, player_id: str, user_id: str | None, rejoin_key: str | None) -> str | None:
+def _check_identity(room: GameRoom, player_id: str, rejoin_key: str | None) -> str | None:
     """Refuse a join that may not take this player_id, and return the rejoin key's hash."""
-    if player_id in room.kicked_ids or (user_id is not None and user_id in room.kicked_ids):
+    if player_id in room.kicked_ids:
         raise JoinRefusedError(code="kicked", message="You were removed from this room.")
 
-    # Bind player identity to the authenticated session: a player_id already
-    # owned by one user cannot be claimed by a connection authenticated as a
-    # different user. This blocks seat/host takeover via a spoofed player_id.
-    existing_owner = room.metadata.player_user_ids.get(player_id)
-    if existing_owner is not None and existing_owner != user_id:
-        raise JoinRefusedError(code="identity_conflict", message=_IDENTITY_CONFLICT_MESSAGE)
-
-    # Guests have no user_id, so the rejoin key is what stops a seat takeover:
+    # player_ids are public, so the rejoin key is what stops a seat or host takeover:
     # a join for a known player_id must present the key its first join used.
     key_hash = hashlib.sha256(rejoin_key.encode()).hexdigest() if rejoin_key else None
     stored_hash = room.metadata.player_rejoin_keys.get(player_id)
@@ -142,7 +131,7 @@ def _check_identity(room: GameRoom, player_id: str, user_id: str | None, rejoin_
     # A new player_id adds a binding once it drops. While the absent bindings are
     # all recent, refuse newcomers rather than evict one, so a flood of throwaway
     # ids cannot free a real player's seat; the room opens again once they expire.
-    if player_id not in room.players and existing_owner is None and stored_hash is None and seats_busy(room):
+    if player_id not in room.players and stored_hash is None and seats_busy(room):
         raise JoinRefusedError(
             code="seats_busy", message="Too many players left this room just now. Try again in a few minutes."
         )
@@ -161,21 +150,17 @@ def seats_busy(room: GameRoom) -> bool:
 
 def trim_absent_bindings(room: GameRoom, present: set[str], *, keep: int = MAX_ABSENT_BINDINGS) -> None:
     """Drop the earliest departed players' bindings past `keep`, sparing those within the grace period."""
+    bound = set(room.metadata.player_rejoin_keys)
     room.metadata.trim_absent_identities(
         present,
         keep=keep,
         now=time.time(),
         grace=ABSENT_BINDING_GRACE_SECONDS,
     )
-
-
-def _owns_last_host(room: GameRoom, user_id: str | None) -> bool:
-    """Return whether `user_id` is the authenticated owner of the last host.
-
-    A `None` recorded owner (e.g. a fully anonymous host) cannot be proven, so it
-    is treated as ownerless and reclaimable to preserve legacy behaviour.
-    """
-    return room.last_host_user_id is None or room.last_host_user_id == user_id
+    # player_ids are public: once the host's binding is gone, whoever joins with
+    # that id next is a new player, not the host coming back.
+    if room.last_host_id in bound - set(room.metadata.player_rejoin_keys):
+        room.last_host_id = None
 
 
 def _settle_host_on_join(
@@ -183,20 +168,16 @@ def _settle_host_on_join(
     player_id: str,
     name: str,
     *,
-    user_id: str | None,
     is_reconnecting_host: bool,
 ) -> None:
     """Reclaim host for a returning last-host, or settle it for a room whose host is absent.
 
     Restoring on any (re)join by the last known host is order-independent, unlike
     `is_reconnecting_host`, which only holds when the old socket was already gone.
-
-    Host reclaim is gated on identity: only the authenticated owner of the prior
-    host may reclaim it, so a different user presenting the old host's player_id
-    is treated as an ordinary joining player rather than seizing the role.
+    Only the browser holding the player_id's rejoin key gets this far (`_check_identity`),
+    and `last_host_id` is cleared once the host's binding goes.
     """
-    is_last_host = player_id == room.last_host_id
-    if is_last_host and _owns_last_host(room, user_id):
+    if player_id == room.last_host_id:
         if room.pending_host_transfer:
             room.pending_host_transfer.cancel()
             room.pending_host_transfer = None
@@ -208,14 +189,12 @@ def _settle_host_on_join(
                 name,
                 player_id,
             )
-    elif is_last_host:
-        # A different authenticated user is reusing the prior host's freed
-        # player_id. Never let them inherit a lingering host_id; leave the reclaim
-        # markers intact so the real host can still return, and let any pending
-        # transfer promote a present player instead.
-        if room.host_id == player_id:
-            room.host_id = None
-    elif room.pending_host_transfer is not None:
+        return
+    if room.host_id == player_id:
+        # The host who held this player_id left for good; a newcomer reusing the
+        # id never inherits the lingering role.
+        room.host_id = None
+    if room.pending_host_transfer is not None:
         pass  # the running grace window settles the host
     elif room.host_id is not None:
         host = room.players.get(room.host_id)
@@ -226,13 +205,12 @@ def _settle_host_on_join(
     else:
         room.host_id = player_id
         room.last_host_id = player_id
-        room.last_host_user_id = user_id
 
 
 async def remove_player(room: GameRoom, player_id: str, *, forget_identity: bool = False) -> None:
     """Remove a player and trigger delayed host transfer when required.
 
-    The seat's identity binding (account and rejoin key) outlives a dropped
+    The seat's identity binding (rejoin key) outlives a dropped
     connection, so nobody can claim the player_id while its owner refreshes.
     Only an explicit leave or a kick (`forget_identity`) releases it.
     """
@@ -240,7 +218,10 @@ async def remove_player(room: GameRoom, player_id: str, *, forget_identity: bool
     # Also drops them from the round, so a removed player (left/kicked/pruned)
     # is no longer treated as a current participant.
     room.metadata.forget_player(player_id, forget_identity=forget_identity)
-    if not forget_identity:
+    if forget_identity:
+        if player_id == room.last_host_id:
+            room.last_host_id = None  # as in trim_absent_bindings
+    else:
         trim_absent_bindings(room, set(room.players))
 
     # Drop any kick vote targeting the leaver (otherwise it lingers with its
@@ -276,7 +257,6 @@ async def remove_player(room: GameRoom, player_id: str, *, forget_identity: bool
 
     room.host_id = None
     room.last_host_id = None
-    room.last_host_user_id = None
 
 
 async def disconnect_player(room: GameRoom, player_id: str) -> None:
@@ -353,7 +333,8 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
         await asyncio.sleep(settings.host_transfer_delay_ms / 1000)
 
         old_host = room.players.get(old_host_id)
-        if old_host is not None and old_host.connected and _owns_last_host(room, room.get_player_user_id(old_host_id)):
+        # A connected player under the old id is the host back, unless the id changed hands.
+        if old_host is not None and old_host.connected and old_host_id == room.last_host_id:
             logger.info("[GameRoom %s] Host reconnected, cancelling transfer", room.room_id)
             room.host_id = old_host_id
             return
@@ -362,7 +343,6 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
         if new_host is not None:
             room.host_id = new_host.id
             room.last_host_id = new_host.id
-            room.last_host_user_id = room.get_player_user_id(new_host.id)
             await room.broadcast(HostChangedEvent(newHostId=new_host.id))
             await room.persist()
             logger.info("[GameRoom %s] Host transferred to %s (%s)", room.room_id, new_host.name, new_host.id)
@@ -373,7 +353,6 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
         if old_host is None:
             room.host_id = None
             room.last_host_id = None
-            room.last_host_user_id = None
         # Free the slot before the save: a join during it must start a new grace window.
         if room.pending_host_transfer is asyncio.current_task():
             room.pending_host_transfer = None

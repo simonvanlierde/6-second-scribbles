@@ -19,8 +19,8 @@ flowchart TD
     Tunnel["Cloudflare Tunnel"]
     Frontend["Frontend container<br/>Caddy + built SPA<br/>proxies /api and /ws"]
     Backend["Backend container<br/>FastAPI<br/>HTTP /api + WS /ws/{room_id}"]
-    Redis[("Redis<br/>room state, sessions,<br/>rate limits")]
-    Postgres[("PostgreSQL<br/>users, categories")]
+    Redis[("Redis<br/>room state,<br/>rate limits")]
+    Postgres[("PostgreSQL<br/>categories, prompts")]
     Migrations["Alembic migrations<br/>(gate backend startup)"]
 
     Browser <--> Tunnel
@@ -80,6 +80,6 @@ Graceful shutdown keeps saved rooms in Redis. On startup, the backend returns an
 saved game to the lobby, including games showing round or final results. Drawings
 and phase timers are held in memory and cannot resume after a restart. Recovery
 clears round data and scores, while keeping the room code, host, settings and
-player identity and seat bindings. Rooms already in the lobby keep their settings.
-The saved host has the usual reconnect grace period before a returning guest can
-take over.
+seat bindings, including each seat's rejoin key. Rooms already in the lobby keep
+their settings. The saved host has the usual reconnect grace period before another
+player can take over.

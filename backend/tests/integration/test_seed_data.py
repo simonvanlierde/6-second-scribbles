@@ -11,7 +11,6 @@ from sqlalchemy import select
 
 from app.categories.models import Category, CategoryPrompt, Prompt
 from app.core import redis as redis_module
-from app.users.models import User
 from scripts import seed_data
 
 if TYPE_CHECKING:
@@ -93,17 +92,9 @@ class TestSeedDataScript:
         seed_data_session_maker: None,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """Clearing the database removes categories and users and logs the reset."""
+        """Clearing the database removes categories and logs the reset."""
         _ = seed_data_session_maker
         db_session.add(Category(difficulty="easy", default_locale="en", source="system", available_locales=["en"]))
-        db_session.add(
-            User(
-                id="seed-clear-user",
-                username="seed_clear_user",
-                preferred_locale="en",
-                password_hash="hash",  # noqa: S106
-            )
-        )
         await db_session.commit()
         caplog.set_level(logging.INFO, logger="scripts.seed_data")
 
@@ -112,9 +103,7 @@ class TestSeedDataScript:
         assert CLEARING_DATABASE_LOG in caplog.text
         assert DATABASE_CLEARED_LOG in caplog.text
         categories = await db_session.execute(select(Category))
-        users = await db_session.execute(select(User))
         assert categories.scalars().all() == []
-        assert users.scalars().all() == []
 
     async def test_overwrite_updates_in_place_and_keeps_ids(
         self,

@@ -45,11 +45,12 @@ class RoomMetadataState(BaseModel):
     exactly one of the groups below, which says which writer resets it.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    # Ignore, not forbid: rooms saved by an older release (e.g. with `player_user_ids`) must still load.
+    model_config = ConfigDict(extra="ignore")
 
     # Per-player bindings kept for as long as the player holds a seat.
     SEAT_FIELDS: ClassVar[frozenset[str]] = frozenset(
-        {"player_locales", "player_user_ids", "player_rejoin_keys", "player_seats", "player_departed_at"},
+        {"player_locales", "player_rejoin_keys", "player_seats", "player_departed_at"},
     )
     # Cleared at the start of every round.
     ROUND_FIELDS: ClassVar[frozenset[str]] = frozenset(
@@ -92,7 +93,6 @@ class RoomMetadataState(BaseModel):
     is_private: bool = False
     default_locale: LanguageCode = "en"
     player_locales: dict[str, LanguageCode] = Field(default_factory=dict)
-    player_user_ids: dict[str, str] = Field(default_factory=dict)
     # sha256 of each player's rejoin key, set on first join and checked on every later one.
     player_rejoin_keys: dict[str, str] = Field(default_factory=dict)
     # Unused; retained because extra="forbid" would reject Redis rooms saved with this field.
@@ -113,7 +113,7 @@ class RoomMetadataState(BaseModel):
     def forget_player(self, player_id: str, *, forget_identity: bool) -> None:
         """Drop a player from every seat and round field.
 
-        The identity binding (account and rejoin key) is kept unless
+        The identity binding (rejoin key) is kept unless
         `forget_identity` is set, so nobody can claim the player_id while its
         owner reconnects. Scores are kept so a player who left still shows up in
         the results. The player's card and the guess submissions stay as a record
@@ -132,7 +132,7 @@ class RoomMetadataState(BaseModel):
 
     def absent_identities(self, present: set[str]) -> list[str]:
         """Return the players not in `present` who still hold an identity binding."""
-        return [pid for pid in {**self.player_rejoin_keys, **self.player_user_ids} if pid not in present]
+        return [pid for pid in self.player_rejoin_keys if pid not in present]
 
     def trim_absent_identities(self, present: set[str], *, keep: int, now: float, grace: float) -> None:
         """Keep the identity bindings of at most `keep` departed players, dropping the earliest departures.
@@ -151,7 +151,6 @@ class RoomMetadataState(BaseModel):
             self._drop_identity(pid)
 
     def _drop_identity(self, player_id: str) -> None:
-        self.player_user_ids.pop(player_id, None)
         self.player_rejoin_keys.pop(player_id, None)
         self.player_departed_at.pop(player_id, None)
 
@@ -181,10 +180,9 @@ class RoomMetadataState(BaseModel):
         player_id: str,
         *,
         locale: LanguageCode,
-        user_id: str | None,
         rejoin_key_hash: str | None,
     ) -> None:
-        """Record a join: seat, locale, account, and the rejoin key on first use."""
+        """Record a join: seat, locale, and the rejoin key on first use."""
         # Reconnects keep their original seat, so the roster order holds for everyone.
         if player_id not in self.player_seats:
             self.player_seats[player_id] = (max(self.player_seats.values()) + 1) if self.player_seats else 0
@@ -192,10 +190,6 @@ class RoomMetadataState(BaseModel):
         self.player_departed_at.pop(player_id, None)
         if rejoin_key_hash is not None:
             self.player_rejoin_keys.setdefault(player_id, rejoin_key_hash)
-        if user_id is not None:
-            self.player_user_ids[player_id] = user_id
-        else:
-            self.player_user_ids.pop(player_id, None)
 
     def mark_ready(self, player_id: str) -> None:
         """Record that a player is done drawing, or ready for a rematch."""

@@ -110,8 +110,7 @@ async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
             event.player_id,
             event.name,
             session.websocket,
-            preferred_locale=session.resolve_join_locale(event.preferred_locale),
-            user_id=session.current_user.id if session.current_user is not None else None,
+            preferred_locale=event.preferred_locale,
             preferred_color=event.preferred_color,
             rejoin_key=event.rejoin_key,
         )

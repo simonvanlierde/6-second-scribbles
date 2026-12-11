@@ -18,8 +18,6 @@ if TYPE_CHECKING:
 ROOM_SCAN_PATTERN = "room:*"
 ROOM_KEY_PREFIX = "room:"
 ROOM_ID = "ROOM01"
-USER_ID = "user-1"
-LEAKY_SESSION_ID = "secret-session-id"
 CACHE_WRITE_FAILED_LOG = "Failed to cache cat_targets:1:en:"
 
 
@@ -84,22 +82,17 @@ class _FakePipeline:
         return [await getattr(self._backend, name)(*args, **kwargs) for name, args, kwargs in self._ops]
 
 
-async def test_room_state_and_session_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Room state and sessions round-trip through Redis helpers."""
+async def test_room_state_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Room state round-trips through the Redis helpers."""
     fake_redis = _FakeRedis()
     monkeypatch.setattr(redis_module, "get_redis", AsyncMock(return_value=fake_redis))
-    monkeypatch.setattr(redis_module.secrets, "token_urlsafe", lambda _n: "session-token")
 
     state = RoomState(room_id=ROOM_ID)
     await redis_module.save_room_state(ROOM_ID, state)
     loaded = RoomState.model_validate_json(fake_redis.store[f"room:{ROOM_ID}"])
 
-    session_id = await redis_module.create_session(USER_ID)
-    session_user = await redis_module.get_session_user_id(session_id)
-
     assert loaded is not None
     assert loaded.room_id == ROOM_ID
-    assert session_user == USER_ID
 
 
 async def test_load_all_room_states_and_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -110,7 +103,7 @@ async def test_load_all_room_states_and_rate_limits(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(redis_module, "get_redis", AsyncMock(return_value=fake_redis))
 
     states = await redis_module.load_all_room_states()
-    first_count, retry_after = await redis_module.increment_rate_limit("auth_guest", "127.0.0.1", window_seconds=30)
+    first_count, retry_after = await redis_module.increment_rate_limit("room_creation", "127.0.0.1", window_seconds=30)
 
     assert sorted(state.room_id for state in states) == ["ROOM01", "ROOM02"]
     assert first_count == 1
@@ -129,27 +122,15 @@ async def test_load_all_room_states_skips_an_unreadable_room(monkeypatch: pytest
     assert [state.room_id for state in states] == ["ROOM01"]
 
 
-async def test_session_errors_do_not_log_the_session_id(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    """A session id is a login credential, so a Redis failure must not write it to the logs."""
-    monkeypatch.setattr(redis_module, "get_redis", AsyncMock(side_effect=RedisError("boom")))
-
-    await redis_module.get_session_user_id(LEAKY_SESSION_ID)
-
-    assert LEAKY_SESSION_ID not in caplog.text
-
-
 async def test_redis_helpers_fall_back_cleanly_on_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     """Error paths log and return safe defaults."""
     failing = AsyncMock(side_effect=RedisError("boom"))
     monkeypatch.setattr(redis_module, "get_redis", failing)
 
     assert await redis_module.load_all_room_states() == []
-    assert await redis_module.get_session_user_id("session-1") is None
     # Rate limiting fails CLOSED: an un-countable request is reported as over-limit
     # so a Redis outage cannot silently disable every throttle.
-    count, retry_after = await redis_module.increment_rate_limit("auth", "id", window_seconds=10)
+    count, retry_after = await redis_module.increment_rate_limit("room_creation", "id", window_seconds=10)
     assert count == sys.maxsize
     assert retry_after == 10
     assert await redis_module.get_cached_localized_scoring_targets(1, "en", [1]) is None

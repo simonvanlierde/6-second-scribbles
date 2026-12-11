@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
 from app.categories import service as category_service
+from app.core import database
 from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import actions as websocket_action_service
@@ -184,9 +185,8 @@ class TestWebSocketService:
     """Focused tests for WebSocketService methods."""
 
     async def test_handle_room_websocket_connection_runs_and_disconnects(self, mocker: MockerFixture) -> None:
-        """Initialize a websocket session, run it, and handle disconnects."""
+        """Initialize a websocket session, run it, and handle disconnects, without opening a database session."""
         websocket = AsyncMock()
-        websocket.cookies = {}
         room = GameRoom("ROOM_WS")
 
         mock_session_cls = mocker.patch.object(websocket_service, "RoomWebSocketSession")
@@ -197,15 +197,13 @@ class TestWebSocketService:
         mock_manager.get_or_create_room.return_value = room
         mocker.patch.object(websocket_service, "room_manager", mock_manager)
 
-        fake_db = AsyncMock()
-        fake_db.__aenter__.return_value = fake_db
-        mocker.patch.object(websocket_service, "get_session_maker", return_value=lambda: fake_db)
-        mocker.patch.object(websocket_service, "get_user_by_session", new=AsyncMock(return_value=None))
+        no_db = mocker.patch.object(database, "get_session_maker", side_effect=AssertionError("database opened"))
 
         await websocket_service.websocket_endpoint(websocket, room_id="ROOM_WS")
 
         websocket.accept.assert_awaited_once()
-        mock_session_cls.assert_called_once_with(room, websocket, current_user=None)
+        mock_session_cls.assert_called_once_with(room, websocket)
+        no_db.assert_not_called()
         mock_session.run.assert_awaited_once()
         mock_session.on_disconnect.assert_awaited_once()
 

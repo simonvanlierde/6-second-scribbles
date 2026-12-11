@@ -7,7 +7,7 @@ from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState, R
 
 LEAVER = "leaver"
 STAYER = "stayer"
-IDENTITY_FIELDS = {"player_user_ids", "player_rejoin_keys", "player_departed_at"}
+IDENTITY_FIELDS = {"player_rejoin_keys", "player_departed_at"}
 
 FIELD_GROUPS = (
     RoomMetadataState.SEAT_FIELDS,
@@ -31,7 +31,6 @@ def _metadata_with_both_players() -> RoomMetadataState:
     return RoomMetadataState(
         ready_players={LEAVER, STAYER},
         player_locales={LEAVER: "en", STAYER: "nl"},
-        player_user_ids={LEAVER: "user-leaver", STAYER: "user-stayer"},
         player_rejoin_keys={LEAVER: "a" * 64, STAYER: "b" * 64},
         player_assignments={LEAVER: card, STAYER: card},
         guess_targets={LEAVER: STAYER, STAYER: LEAVER},

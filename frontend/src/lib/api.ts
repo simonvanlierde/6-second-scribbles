@@ -20,7 +20,6 @@ export class ApiError extends Error {
 export async function apiRequest<T>(path: string, options: ApiRequestOptions<T> = {}): Promise<T> {
   const response = await fetch(`${API_HOST}${path}`, {
     method: options.method ?? "GET",
-    credentials: "include",
     headers: options.body ? { "Content-Type": "application/json" } : undefined,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });

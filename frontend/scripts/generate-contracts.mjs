@@ -105,7 +105,6 @@ const apiExports = {
   LocaleAvailabilityItem: ["schema", "type"],
   QuickPlayResponse: ["schema"],
   RoomStatusResponse: ["schema"],
-  UserResponse: ["schema", "type"],
 };
 const apiBlocks = Object.entries(apiExports).map(([schemaName, kinds]) => {
   const schema = componentSchemas[schemaName];

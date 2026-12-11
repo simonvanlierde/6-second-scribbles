@@ -1,7 +1,7 @@
 <script lang="ts">
 import { setLinguiContext } from "lingui-for-svelte";
 import { t as translate } from "lingui-for-svelte/macro";
-import { onMount, untrack } from "svelte";
+import { untrack } from "svelte";
 import { fade } from "svelte/transition";
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
@@ -13,7 +13,6 @@ import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
 import { i18n, setLocale, t } from "@/i18n";
 import { useRoute } from "@/router";
-import { useAuthStore } from "@/stores/auth.svelte";
 import { useGameStore } from "@/stores/game.svelte";
 import HomeView from "@/views/HomeView.svelte";
 
@@ -21,7 +20,6 @@ const route = useRoute();
 setLinguiContext(i18n);
 
 const store = useGameStore();
-const authStore = useAuthStore();
 const connection = useGameConnection();
 const settings = useSettingsPanel();
 const announcer = useAnnouncer();
@@ -36,18 +34,6 @@ $effect(() => {
 $effect(() => {
   const locale = store.localPlayerLocale;
   if (locale) void setLocale(locale);
-});
-
-onMount(() => {
-  void (async () => {
-    await authStore.bootstrap(store.localPlayerLocale, store.localPlayerName || null);
-    if (authStore.currentUser?.preferredLocale) {
-      store.setLocalPlayerLocale(authStore.currentUser.preferredLocale);
-    }
-    if (authStore.currentUser?.displayName && !store.localPlayerName) {
-      store.localPlayerName = authStore.currentUser.displayName;
-    }
-  })();
 });
 </script>
 

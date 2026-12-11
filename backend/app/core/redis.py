@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import json
 import logging
-import secrets
 import sys
 from typing import TYPE_CHECKING, cast
 
@@ -48,11 +47,6 @@ async def close_redis() -> None:
 def _room_key(room_id: str) -> str:
     """Generate a Redis key for storing a room's state based on its ID."""
     return f"room:{room_id}"
-
-
-def _session_key(session_id: str) -> str:
-    """Generate a Redis key for a server-side auth session."""
-    return f"session:{session_id}"
 
 
 def _rate_limit_key(bucket: str, identifier: str) -> str:
@@ -108,30 +102,6 @@ async def load_all_room_states() -> list[RoomState]:
     return states
 
 
-async def create_session(user_id: str) -> str:
-    """Create a new auth session and return its session id."""
-    session_id = secrets.token_urlsafe(32)
-    try:
-        r = await get_redis()
-        await r.setex(_session_key(session_id), settings.auth_session_ttl_seconds, user_id)
-    except _PERSISTENCE_ERRORS:
-        logger.exception("[Redis] Failed to create session for user %s", user_id)
-        raise
-    return session_id
-
-
-async def get_session_user_id(session_id: str) -> str | None:
-    """Return the user id for an existing auth session."""
-    try:
-        r = await get_redis()
-        # redis-py's async stubs type get() via the shared sync signature, so the
-        # awaited value needs a cast to satisfy the type checker.
-        return cast("str | None", await r.get(_session_key(session_id)))
-    except _PERSISTENCE_ERRORS:
-        logger.exception("[Redis] Failed to read a session")
-        return None
-
-
 async def increment_rate_limit(bucket: str, identifier: str, *, window_seconds: int) -> tuple[int, int]:
     """Increment a fixed-window rate limit counter and return count plus retry-after seconds."""
     try:
@@ -154,9 +124,9 @@ async def increment_rate_limit(bucket: str, identifier: str, *, window_seconds: 
         logger.exception("[Redis] Failed to increment rate limit %s", bucket)
         # Fail closed: if Redis is unavailable we cannot count attempts, so treat
         # the request as over-limit rather than silently disabling every throttle
-        # (guest sessions, room creation) during the outage. Availability trade-off:
-        # a Redis blip 429s these endpoints, but Redis backs sessions/persistence
-        # too, so the app is already degraded.
+        # (room creation) during the outage. Availability trade-off: a Redis blip
+        # 429s these endpoints, but Redis backs room persistence too, so the app
+        # is already degraded.
         return sys.maxsize, window_seconds
 
 
