@@ -40,6 +40,8 @@ HOST_ONLY: dict[str, tuple[GamePhase, dict[str, object]]] = {
     "drawpad_clear": (GamePhase.LOBBY, {}),
     "pad_visibility": (GamePhase.LOBBY, {"visible": False}),
     "privacy_changed": (GamePhase.LOBBY, {"isPrivate": True}),
+    "hold_results": (GamePhase.ROUND_RESULTS, {}),
+    "advance_round": (GamePhase.ROUND_RESULTS, {}),
 }
 JOINED_ONLY: dict[str, tuple[GamePhase, dict[str, object]]] = {
     "leave": (GamePhase.LOBBY, {}),
@@ -111,6 +113,7 @@ def _snapshot(room: GameRoom) -> object:
         list(room._pending_fragments),  # noqa: SLF001
         {target: sorted(vote.voters) for target, vote in room.active_kick_votes.items()},
         room.scheduler.is_next_round_pending(),
+        room.scheduler.results_timer,
     )
 
 
@@ -118,6 +121,8 @@ async def _send(room: GameRoom, role: str, event_type: str) -> tuple[object, obj
     """Put the room in the event's phase, send the event as `role`, return state before, after, and onlookers."""
     phase, payload = EVENTS[event_type]
     room.metadata.game_phase = phase
+    if phase == GamePhase.ROUND_RESULTS:
+        room.scheduler.schedule_next_round(60)
     sender = _session(room, PLAYER if role == NON_HOST else role)
     everyone = [*room.players.values(), *room.observers]
     onlookers = [cast("TestWebSocket", p.websocket) for p in everyone if p.websocket is not sender.websocket]

@@ -27,12 +27,14 @@ if TYPE_CHECKING:
 
     from app.rooms.manager import GameRoom
     from app.rooms.protocol import (
+        AdvanceRoundEvent,
         CastKickVoteEvent,
         ClientEventModel,
         DefaultLocaleUpdateEvent,
         DrawpadClearEvent,
         DrawStrokeEvent,
         GameSettingsEventModel,
+        HoldResultsEvent,
         InitiateKickEvent,
         JoinEvent,
         LeaveEvent,
@@ -196,6 +198,27 @@ async def handle_restart_game(session: RoomWebSocketSession, event: RestartGameE
         return
     del event
     await session.room.restart_game()
+
+
+async def handle_hold_results(session: RoomWebSocketSession, event: HoldResultsEvent) -> None:
+    """Keep the round results up for the hold's cap; once per round, so the room never stalls."""
+    del event
+    if not await require_host(session, "hold the round results"):
+        return
+    scheduler = session.room.scheduler
+    if session.room.metadata.game_phase != GamePhase.ROUND_RESULTS or not scheduler.hold_next_round():
+        return
+    if scheduler.results_timer is not None:
+        await session.room.broadcast(scheduler.results_timer)
+
+
+async def handle_advance_round(session: RoomWebSocketSession, event: AdvanceRoundEvent) -> None:
+    """Start the next round now; ignored once the results deadline has fired."""
+    del event
+    if not await require_host(session, "start the next round"):
+        return
+    if session.room.metadata.game_phase == GamePhase.ROUND_RESULTS:
+        session.room.scheduler.advance_next_round()
 
 
 async def handle_settings_update(session: RoomWebSocketSession, event: SettingsUpdateEvent) -> None:
@@ -377,6 +400,8 @@ _HANDLERS: dict[str, _Handler] = {
     "player_ready": handle_player_ready,
     "submit_guess": handle_submit_guess,
     "restart_game": handle_restart_game,
+    "hold_results": handle_hold_results,
+    "advance_round": handle_advance_round,
     "settings_update": handle_settings_update,
     "default_locale_update": handle_default_locale_update,
     "draw_stroke": handle_draw_stroke,

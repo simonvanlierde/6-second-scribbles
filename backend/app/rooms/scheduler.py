@@ -18,10 +18,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import math
+import time
 from typing import TYPE_CHECKING
 
 from app.core.config import settings
 from app.rooms import rounds
+from app.rooms.protocol import ResultsTimerServerEvent
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine
@@ -73,6 +76,11 @@ def _cancel(task: asyncio.Task[object] | None) -> None:
         task.cancel()
 
 
+def _timer(seconds: float, *, held: bool = False) -> ResultsTimerServerEvent:
+    # Whole seconds on the wire, rounded up so a countdown never ends before the server moves on.
+    return ResultsTimerServerEvent(startTime=int(time.time() * 1000), seconds=math.ceil(seconds), held=held)
+
+
 def _log_task_exception(task: asyncio.Task[object]) -> None:
     if task.cancelled():
         return
@@ -92,6 +100,8 @@ class RoomTaskScheduler:
         self._round_scoring_task: asyncio.Task[object] | None = None
         self._game_complete_task: asyncio.Task[object] | None = None
         self._restart_task: asyncio.Task[object] | None = None
+        # When the pending next round or game_complete fires; None once it has fired or was cancelled.
+        self.results_timer: ResultsTimerServerEvent | None = None
 
     # ---------- Introspection ----------
 
@@ -172,9 +182,10 @@ class RoomTaskScheduler:
             return
         self.schedule_next_round(settings.game_start_delay_seconds, round_number=1)
 
-    def schedule_next_round(self, timeout_seconds: int, *, round_number: int | None = None) -> None:
+    def schedule_next_round(self, timeout_seconds: int, *, round_number: int | None = None, held: bool = False) -> None:
         """Schedule the next round to start after a delay."""
         _cancel(self._next_round_start_task)
+        self.results_timer = _timer(timeout_seconds, held=held)
         self._next_round_start_task = create_logged_task(
             self._start_next_round_after_delay(timeout_seconds, round_number=round_number),
             name=f"next_round_{self._room.room_id}",
@@ -190,9 +201,28 @@ class RoomTaskScheduler:
             await asyncio.sleep(timeout_seconds)
             if self._next_round_start_task is not asyncio.current_task():
                 return  # superseded/cancelled while we slept
+            # Fired: from here on a hold or Next has nothing left to change.
+            self.results_timer = None
             await self._room.start_round_with_server_cards(round_number=round_number)
         except asyncio.CancelledError:
             pass
+
+    def hold_next_round(self) -> bool:
+        """Push the pending next round out to the hold's cap, once per round results."""
+        timer = self.results_timer
+        if timer is None or timer.held or not self.is_next_round_pending():
+            return False
+        self.schedule_next_round(settings.round_results_hold_seconds, held=True)
+        return True
+
+    def advance_next_round(self) -> bool:
+        """Start the pending next round now; False when it has already fired."""
+        if self.results_timer is None or not self.is_next_round_pending():
+            return False
+        self.schedule_next_round(0)
+        # Counts as fired, so a Pause or Next handled before the round starts changes nothing.
+        self.results_timer = None
+        return True
 
     def schedule_scoring_timeout(self, timeout_seconds: int) -> None:
         """Schedule a fallback scoring task in case not all players submit in time."""
@@ -218,6 +248,7 @@ class RoomTaskScheduler:
     def schedule_game_complete(self, *, reason: GameEndReason | None = None) -> None:
         """Schedule the game_complete broadcast after the last round's results."""
         self.cancel_game_complete()
+        self.results_timer = _timer(settings.game_complete_delay_seconds)
         self._game_complete_task = create_logged_task(
             self._broadcast_game_complete_after_delay(reason),
             name=f"game_complete_{self._room.room_id}",
@@ -285,3 +316,4 @@ class RoomTaskScheduler:
         self._round_scoring_task = None
         self.cancel_game_complete()
         self.cancel_restart()
+        self.results_timer = None

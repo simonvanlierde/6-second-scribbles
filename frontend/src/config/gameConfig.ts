@@ -22,11 +22,6 @@ export const UI_TIMINGS = {
   SETTINGS_FLASH_MS: 900,
 } as const;
 
-export const GAME_TIMINGS = {
-  /** Countdown (seconds) shown on the round-results screen before server advances. */
-  ROUND_RESULTS_COUNTDOWN_S: 15,
-} as const;
-
 export const STORAGE_KEYS = {
   GAME_STATE: "gameState",
   PLAYER_ID: "player_id",

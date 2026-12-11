@@ -226,6 +226,8 @@ class GameRoom:
             self.scheduler.schedule_game_complete(reason=NOT_ENOUGH_PLAYERS)
         else:
             self.scheduler.schedule_next_round(settings.round_results_countdown_seconds)
+        if self.scheduler.results_timer is not None:
+            await self.broadcast(self.scheduler.results_timer)
 
     async def start_round_with_server_cards(self, *, round_number: int | None = None) -> None:
         """Assign prompts server-side, start a round, and broadcast the payload.
@@ -485,6 +487,9 @@ class GameRoom:
                 ),
                 "crowdFavorites": (
                     rounds.crowd_favorites(self) if self.metadata.game_phase == GamePhase.FINAL_RESULTS else []
+                ),
+                "resultsTimer": (
+                    self.scheduler.results_timer if self.metadata.game_phase == GamePhase.ROUND_RESULTS else None
                 ),
                 "readyCount": len(self.metadata.ready_players),
                 "totalPlayers": len(self.players),

@@ -246,6 +246,18 @@ class RequestGameStateEvent(ClientEventModel):
 type ReactionKey = Literal["laugh", "shock", "art", "mind-blown", "think"]
 
 
+class HoldResultsEvent(ClientEventModel):
+    """The host keeps the round results up until Next or the hold's cap."""
+
+    type: Literal["hold_results"]
+
+
+class AdvanceRoundEvent(ClientEventModel):
+    """The host starts the next round now instead of at the results deadline."""
+
+    type: Literal["advance_round"]
+
+
 class ReactionSendEvent(ClientEventModel):
     type: Literal["reaction_send"]
     drawing_id: PlayerId = Field(alias="drawingId")  # owner of the drawing being reacted to
@@ -271,6 +283,8 @@ ClientEvent = Annotated[
     | InitiateKickEvent
     | CastKickVoteEvent
     | RequestGameStateEvent
+    | HoldResultsEvent
+    | AdvanceRoundEvent
     | ReactionSendEvent,
     Field(discriminator="type"),
 ]
@@ -373,6 +387,17 @@ class CrowdFavorite(BaseModel):
     reactions: int
 
 
+class ResultsTimerServerEvent(ServerEventModel):
+    """When the round results end: the server moves on at startTime + seconds."""
+
+    type: Literal["results_timer"] = "results_timer"
+    # Server wall clock (epoch ms) when this countdown started.
+    start_time: int = Field(alias="startTime")
+    seconds: int
+    # The host is holding the wall: the countdown is the hold's cap, and Next ends it sooner.
+    held: bool = False
+
+
 class RoomStateEvent(ServerEventModel):
     type: Literal["room_state"] = "room_state"
     players: list[PlayerSnapshot]
@@ -403,6 +428,8 @@ class RoomStateEvent(ServerEventModel):
     round_complete: RoundCompleteServerEvent | None = Field(default=None, alias="roundComplete")
     # The game's crowd favorites, while the room shows final results; empty in every other phase.
     crowd_favorites: list[CrowdFavorite] = Field(default_factory=list, alias="crowdFavorites")
+    # The round results countdown, while the room shows round results. None in every other phase.
+    results_timer: ResultsTimerServerEvent | None = Field(default=None, alias="resultsTimer")
     ready_count: int = Field(default=0, alias="readyCount")
     total_players: int = Field(default=0, alias="totalPlayers")
     pad_visibility: bool = Field(alias="padVisibility")
@@ -626,6 +653,7 @@ ServerEvent = Annotated[
     | RoundCompleteServerEvent
     | GameCompleteServerEvent
     | ReactionReceivedServerEvent
+    | ResultsTimerServerEvent
     | DrawStrokeBatchServerEvent
     | RelayedClientEvent,
     Field(discriminator="type"),

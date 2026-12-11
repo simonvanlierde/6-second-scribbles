@@ -119,6 +119,10 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
       store.onRoundComplete(message);
       break;
 
+    case "results_timer":
+      store.onResultsTimer(message);
+      break;
+
     case "game_complete":
       store.onGameComplete(message);
       break;
