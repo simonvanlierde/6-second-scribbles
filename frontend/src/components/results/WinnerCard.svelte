@@ -4,12 +4,9 @@ import { getAvatarInitial } from "@/composables/useAvatar";
 import { t } from "@/i18n";
 
 let {
-  name,
   winners,
   score,
 }: {
-  /** The winners' names, already joined for display. */
-  name: string;
   /** Everyone sharing the top score. */
   winners: { name: string; color: string }[];
   score: number;
@@ -17,6 +14,12 @@ let {
 
 // A game where nobody scored has no champion, even though everyone "shares" first place.
 let noWinner = $derived.by(() => score <= 0 || winners.length === 0);
+
+let name = $derived.by(() => {
+  const names = winners.map((winner) => winner.name);
+  if (names.length === 2) return `${names[0]} ${t("common.and")} ${names[1]}`;
+  return names.join(", ");
+});
 </script>
 
 {#if noWinner}

@@ -11,7 +11,7 @@ const bob = { name: "Bob", color: "#b5e6b5" };
 
 describe("WinnerCard", () => {
   it("renders the winner name, score and avatar", () => {
-    const wrapper = render(WinnerCard, { props: { name: "Alice", winners: [alice], score: 42 } });
+    const wrapper = render(WinnerCard, { props: { winners: [alice], score: 42 } });
 
     expect(wrapper.container.textContent!).toContain("Alice");
     expect(wrapper.container.textContent!).toContain("42 pts");
@@ -19,12 +19,12 @@ describe("WinnerCard", () => {
   });
 
   it("shows the singular champion ribbon for a sole winner", () => {
-    const wrapper = render(WinnerCard, { props: { name: "Alice", winners: [alice], score: 42 } });
+    const wrapper = render(WinnerCard, { props: { winners: [alice], score: 42 } });
     expect(wrapper.container.querySelector(".winner-card__ribbon")?.textContent).toBe("Champion");
   });
 
   it("shows the plural ribbon, all names and one avatar per player for a tie", () => {
-    const wrapper = render(WinnerCard, { props: { name: "Alice and Bob", winners: [alice, bob], score: 42 } });
+    const wrapper = render(WinnerCard, { props: { winners: [alice, bob], score: 42 } });
     expect(wrapper.container.querySelector(".winner-card__ribbon")?.textContent).toBe("Champions");
     expect(wrapper.container.textContent!).toContain("Alice and Bob");
     expect(Array.from(wrapper.container.querySelectorAll(".hd-avatar--lg")).map((a) => a.textContent!)).toEqual([
@@ -34,7 +34,7 @@ describe("WinnerCard", () => {
   });
 
   it("crowns nobody when nobody scored", () => {
-    const wrapper = render(WinnerCard, { props: { name: "Alice and Bob", winners: [alice, bob], score: 0 } });
+    const wrapper = render(WinnerCard, { props: { winners: [alice, bob], score: 0 } });
     expect(wrapper.container.textContent!).toContain("No winner this time");
     expect(wrapper.container.textContent!).not.toContain("Alice");
     expect(wrapper.container.querySelector(".winner-card__ribbon")! !== null).toBe(false);
@@ -42,7 +42,7 @@ describe("WinnerCard", () => {
   });
 
   it("contains no emoji", () => {
-    const wrapper = render(WinnerCard, { props: { name: "Alice", winners: [alice], score: 42 } });
+    const wrapper = render(WinnerCard, { props: { winners: [alice], score: 42 } });
     expect(EMOJI.test(wrapper.container.textContent!)).toBe(false);
   });
 });

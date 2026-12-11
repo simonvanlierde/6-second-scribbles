@@ -19,6 +19,14 @@ async function openPage(browser: Browser, options: BrowserContextOptions, path: 
   return page;
 }
 
+// The first drawing a spectator sees starts within the first screen.
+async function expectDrawingOnFirstScreen(page: Page): Promise<void> {
+  const first = page.locator(".thumb__img").first();
+  await expect(first).toBeVisible({ timeout: 10_000 });
+  const box = await first.boundingBox();
+  expect(box?.y ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
+}
+
 async function openPlayer(browser: Browser, options: BrowserContextOptions, name: string): Promise<Page> {
   const page = await openPage(browser, options, "/");
   await page.getByRole("button", { name: /^settings$/i }).click();
@@ -79,6 +87,7 @@ for (const { label, options } of SETUPS) {
         await expectNoViolations(page);
       }
       await expect(spectator.getByRole("heading", { name: /drawing round/i })).toBeVisible({ timeout: 10_000 });
+      await expect(spectator.getByRole("status").filter({ hasText: /0 of 2 finished/i })).toBeVisible();
       await expectNoViolations(spectator);
     });
 
@@ -94,6 +103,7 @@ for (const { label, options } of SETUPS) {
         await expectNoViolations(page);
       }
       await expect(spectator.getByRole("heading", { name: /guessing round/i })).toBeVisible({ timeout: 10_000 });
+      await expect(spectator.getByRole("img", { name: /guest's drawing/i })).toBeVisible();
       await expectNoViolations(spectator);
     });
 
@@ -107,6 +117,8 @@ for (const { label, options } of SETUPS) {
         await expectNoViolations(page);
       }
       await expect(spectator.getByRole("heading", { name: /round results/i })).toBeVisible({ timeout: 10_000 });
+      await expectDrawingOnFirstScreen(spectator);
+      await expect(spectator.getByRole("group", { name: /reactions to/i })).toHaveCount(0);
       await expectNoViolations(spectator);
     });
 
@@ -116,7 +128,10 @@ for (const { label, options } of SETUPS) {
         await expect(page.getByRole("heading", { name: /game over/i })).toBeVisible({ timeout: 30_000 });
         await expectNoViolations(page);
       }
-      await expect(spectator.getByRole("heading", { name: /final results/i })).toBeVisible({ timeout: 10_000 });
+      await expect(spectator.getByRole("heading", { level: 1, name: /game over/i })).toBeVisible({ timeout: 10_000 });
+      await expectDrawingOnFirstScreen(spectator);
+      const leave = await spectator.getByRole("button", { name: /leave room/i }).boundingBox();
+      expect(leave?.height ?? 0).toBeGreaterThanOrEqual(44);
       await expectNoViolations(spectator);
     });
   });
