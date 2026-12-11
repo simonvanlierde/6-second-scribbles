@@ -47,6 +47,7 @@ export function useGameConnection() {
     router,
     showNotification,
     send,
+    watch: (roomCode: string) => connect(roomCode, { observeOnly: true }),
   };
 
   function connect(roomCode: string, options: ConnectOptions = {}) {

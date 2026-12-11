@@ -21,6 +21,7 @@ describe("connection handlers translations", () => {
       router: { push: vi.fn() } as never,
       showNotification,
       send: vi.fn(),
+      watch: vi.fn(),
     };
   });
 
@@ -56,13 +57,15 @@ describe("connection handlers translations", () => {
     );
   });
 
-  it("keeps a player in the room when a round is in progress", () => {
+  it("lets a player who arrives mid-round watch it instead of waiting on a refused join", () => {
+    store.roomCode = "ROOM1";
     handleServerEvent({ type: "join_error", error: "game_in_progress", message: "" }, ctx);
 
     expect(showNotification).toHaveBeenCalledWith(
       "This round is already in progress. You can join next round.",
       "info",
     );
+    expect(ctx.watch).toHaveBeenCalledWith("ROOM1");
     expect(ctx.router.push).not.toHaveBeenCalled();
   });
 

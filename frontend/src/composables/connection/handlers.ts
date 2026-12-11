@@ -24,6 +24,7 @@ export type HandlerContext = {
   router: ReturnType<typeof useRouter>;
   showNotification: ShowNotification;
   send: (message: ClientEvent) => void;
+  watch: (roomCode: string) => void;
 };
 
 /** Apply one validated server event to the store; events the client does not act on are ignored. */
@@ -36,6 +37,9 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
     case "join_error":
       if (message.error === "game_in_progress") {
         showNotification(message.message || t("notifications.roundInProgressJoinLater"), "info");
+        // The server ignores an un-joined socket until it closes it, so watch the
+        // round instead; the spectator view offers Join once the round is over.
+        ctx.watch(store.roomCode);
         break;
       }
 

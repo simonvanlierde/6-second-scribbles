@@ -146,7 +146,7 @@
   "spectator.roundResults": "Round results",
   "spectator.finalResults": "Final results",
   "spectator.watchingRoom": "Watching room",
-  "spectator.watchingLive": "Watching live updates. You can join when the room returns to the lobby.",
+  "spectator.watchingLive": "Watching live updates. You can join when this round ends.",
   "spectator.leaveRoom": "Leave room",
   "spectator.players": "Players",
   "spectator.drawings": "Drawings",
