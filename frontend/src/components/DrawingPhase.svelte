@@ -145,6 +145,8 @@ function toggleItem(index: number) {
 
       <HdCard class="category-card">
         <h2 class="category-card__title">{category}</h2>
+        <!-- Short phones drop the post-it above and show its sentence here instead. -->
+        <p class="category-card__hint">{t("drawing.hint")}</p>
         <ol class="category-card__list">
           {#each items as item, index (index)}
             <li>
@@ -154,6 +156,13 @@ function toggleItem(index: number) {
                 aria-pressed={doneItems.has(index)}
                 onclick={() => {
                   toggleItem(index);
+                }}
+                onfocus={(event) => {
+                  // Browsers leave a chip that is partly in view where it is, so Tab could land on a
+                  // chip cut off at the edge of the sideways row on short phones.
+                  if (event.currentTarget.matches(":focus-visible")) {
+                    event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  }
                 }}
               >
                 <span class="category-card__num">{index + 1}</span>
@@ -385,6 +394,103 @@ function toggleItem(index: number) {
     /* 260px of canvas inside the 2.5px border. */
     flex: 1 0 265px;
     min-height: 265px;
+  }
+}
+.category-card__hint {
+  display: none;
+}
+/* Short phones: the canvas must start high enough to draw on without scrolling. The hint
+ * moves into the card and the prompts become one row of chips that scrolls sideways. */
+@media (max-width: 768px) and (max-height: 760px) {
+  .drawing-phase__body,
+  .drawing-phase__sidebar,
+  .drawing-phase__canvas-panel {
+    gap: var(--space-2);
+  }
+  .drawing-phase__body {
+    padding-top: var(--space-2);
+  }
+  :global(div.hd-card.drawing-phase__hint) {
+    display: none;
+  }
+  :global(div.hd-card.category-card) {
+    padding: var(--space-2) 0 var(--space-2);
+  }
+  .category-card__title {
+    margin: 0 var(--space-3) var(--space-1);
+    padding-bottom: 2px;
+    line-height: 1.25;
+  }
+  .category-card__hint {
+    display: block;
+    margin: 0 var(--space-3) var(--space-1);
+    font-size: var(--text-label-md);
+    line-height: 1.25;
+    color: var(--color-ink-muted);
+  }
+  .category-card__list {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-2);
+    max-height: none;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    /* Room for the chip shadows, which the scroll box would clip. */
+    padding: 2px 0 4px var(--space-3);
+  }
+  .category-card__list li {
+    flex-shrink: 0;
+  }
+  /* Padding on the list itself is not scrollable room at the end of the row. */
+  .category-card__list li:last-child {
+    padding-inline-end: var(--space-3);
+  }
+  .category-card__item {
+    min-height: 44px;
+    width: auto;
+    /* A long compound word wraps to a second line instead of growing wider than the screen. */
+    max-width: min(12rem, 70vw);
+    padding: 2px var(--space-3) 2px var(--space-2);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-pill);
+    background: var(--color-card);
+    font-size: var(--text-body-md);
+    line-height: 1.1;
+  }
+  /* The row clips above and below the chips, which would cut off the global focus ring's top
+   * edge: the ring sits on the chip's border instead. */
+  .category-card__item:focus-visible {
+    outline-offset: -2px;
+  }
+  .category-card__text {
+    hyphens: auto;
+  }
+  /* Two toolbar rows, not three, at 320px: the four brush sizes and Undo and Clear share the
+   * second row once the divider (which would start that row) goes and the gaps tighten. */
+  .drawing-phase__canvas-panel :global(div.toolbar) {
+    gap: var(--space-2);
+  }
+  .drawing-phase__canvas-panel :global(span.toolbar__divider) {
+    display: none;
+  }
+  .drawing-phase__canvas-panel :global(.toolbar__group:has(.brush)) {
+    gap: var(--space-1);
+  }
+  :global(button.hd-btn.drawing-phase__finish-mobile) {
+    margin-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  }
+}
+/* The shortest phones (an iPhone SE in Safari) need the hint's line too: screen readers keep it.
+ * Ticking prompts off is optional, and the chips still look tappable without it. */
+@media (max-width: 768px) and (max-height: 600px) {
+  .category-card__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 </style>
