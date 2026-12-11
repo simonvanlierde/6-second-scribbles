@@ -16,6 +16,7 @@ from tests import support
 from tests.constants import (
     ALICE,
     BOB,
+    DRAWING_DATA_URL,
     JOIN_ERROR,
     MEDIUM,
     PLAYER_1,
@@ -44,6 +45,12 @@ async def _watching(room: GameRoom) -> tuple[RoomWebSocketSession, TestWebSocket
     session = RoomWebSocketSession(room, support.as_websocket(websocket))
     await session.handle(WATCH)
     return session, websocket
+
+
+def _show_wall(room: GameRoom) -> None:
+    """Put the room on round results with player one's drawing on the wall."""
+    room.round_drawings[PLAYER_ONE_ID] = DRAWING_DATA_URL
+    room.metadata.game_phase = GamePhase.ROUND_RESULTS
 
 
 def _types(websocket: TestWebSocket) -> list[str]:
@@ -115,6 +122,7 @@ async def test_observer_cannot_draw_guess_or_ready(room_with_players: GameRoom, 
 
 async def test_observer_reactions_reach_the_room(room_with_players: GameRoom) -> None:
     """A spectator's reaction is relayed to everyone, sent as from the shared spectator id."""
+    _show_wall(room_with_players)
     session, websocket = await _watching(room_with_players)
 
     await session.handle(json.dumps({"type": "reaction_send", "drawingId": PLAYER_ONE_ID, "reactionKey": "laugh"}))
@@ -136,6 +144,7 @@ async def test_observer_reactions_are_rate_limited(
     """Spectator reactions share the per-connection reaction budget players have."""
     monkeypatch.setattr(settings, "ws_event_messages_per_window", 2)
     monkeypatch.setattr(settings, "ws_event_window_seconds", 60)
+    _show_wall(room_with_players)
     session, websocket = await _watching(room_with_players)
 
     for _ in range(5):

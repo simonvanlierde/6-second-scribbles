@@ -346,8 +346,15 @@ async def handle_draw_stroke(session: RoomWebSocketSession, event: DrawStrokeEve
 
 async def handle_reaction_send(session: RoomWebSocketSession, event: ReactionSendEvent) -> None:
     """Broadcast an ephemeral drawing reaction to everyone in the room (sender included)."""
-    # Reactions go to a drawing, named by its player: drop ids that are not in the room.
-    if (session.player_id is None and not session.is_observer) or event.drawing_id not in session.room.players:
+    # Reactions go to a drawing on the round-results wall, named by its player. Anything
+    # else would only add relay load (from up to max_observers spectator sockets, too).
+    room = session.room
+    if (
+        (session.player_id is None and not session.is_observer)
+        or room.metadata.game_phase != GamePhase.ROUND_RESULTS
+        or event.drawing_id not in room.players
+        or event.drawing_id not in room.round_drawings
+    ):
         return
     # Spectators react on the wall but don't vote for the crowd favorite: the award ranks
     # distinct reactors, and anyone can open up to max_observers anonymous spectator sockets.

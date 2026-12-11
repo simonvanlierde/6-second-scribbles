@@ -52,7 +52,7 @@ JOINED_ONLY: dict[str, tuple[GamePhase, dict[str, object]]] = {
 }
 # Spectators may react to drawings too; a socket that has not joined or watched may not.
 JOINED_OR_WATCHING: dict[str, tuple[GamePhase, dict[str, object]]] = {
-    "reaction_send": (GamePhase.LOBBY, {"drawingId": HOST, "reactionKey": "laugh"}),
+    "reaction_send": (GamePhase.ROUND_RESULTS, {"drawingId": HOST, "reactionKey": "laugh"}),
 }
 OWN_PLAYER_ID: dict[str, tuple[GamePhase, dict[str, object]]] = {
     "player_ready": (GamePhase.DRAWING, {"playerId": HOST}),
@@ -78,7 +78,7 @@ async def _seat(room: GameRoom, player_id: str) -> TestWebSocket:
 
 @pytest.fixture
 async def room() -> AsyncGenerator[GameRoom]:
-    """Four players (h hosts), a kick vote under way against q, and a round's cards dealt."""
+    """Four players (h hosts), a kick vote under way against q, a round's cards dealt, h's drawing in."""
     room = GameRoom("REFUSE")
     for player_id in (HOST, PLAYER, OTHER, NEWCOMER):
         await _seat(room, player_id)
@@ -92,6 +92,7 @@ async def room() -> AsyncGenerator[GameRoom]:
         player_id: PlayerPromptAssignmentState(category="Animals", items=["cat"]) for player_id in room.players
     }
     room.metadata.guess_targets = {HOST: PLAYER, PLAYER: OTHER, OTHER: NEWCOMER, NEWCOMER: HOST}
+    room.round_drawings[HOST] = DRAWING_DATA_URL
     yield room
     await room.scheduler.shutdown()
 

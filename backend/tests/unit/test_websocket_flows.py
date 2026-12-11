@@ -11,6 +11,7 @@ import pytest
 
 from app.core.config import settings
 from app.core.types import GamePhase
+from app.rooms.manager import room_manager
 from app.rooms.player_lifecycle import MAX_ABSENT_BINDINGS
 from tests.constants import (
     ALICE,
@@ -548,7 +549,7 @@ def test_oversized_payload_rejected_without_closing(
 
 
 def test_reaction_send_broadcasts_to_all_players(test_client: TestClient) -> None:
-    """A reaction is echoed to every player in the room, including the sender."""
+    """A reaction on the results wall is echoed to every player in the room, including the sender."""
     reaction_key = "laugh"
     reaction_received = "reaction_received"
     with joined_players(
@@ -556,6 +557,10 @@ def test_reaction_send_broadcasts_to_all_players(test_client: TestClient) -> Non
         "CODE24",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB)],
     ) as (ws1, ws2):
+        room = room_manager.get_room("CODE24")
+        assert room is not None
+        room.round_drawings[PLAYER_2] = DRAWING_DATA_URL
+        room.metadata.game_phase = GamePhase.ROUND_RESULTS
         send_json(ws1, {"type": "reaction_send", "drawingId": PLAYER_2, "reactionKey": reaction_key})
 
         for socket in (ws1, ws2):
