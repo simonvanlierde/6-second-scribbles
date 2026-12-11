@@ -19,8 +19,8 @@ way in the other direction: the backend drops fields it does not know.
 For such a breaking change, bump `PROTOCOL_VERSION` in `backend/app/rooms/protocol.py`. The
 server sends it in `room_state`, and a page built with an older one offers a reload.
 `just check-contracts` fails when the server-event schema breaks against `origin/main` without
-a bump. It checks removed fields, types, consts, enums and required fields; it cannot
-see a field that keeps its shape but changes meaning, so bump by hand for that.
+a bump. It checks removed fields, types, consts, enums, required fields, bounds and
+patterns; it cannot see a field that keeps its shape but changes meaning, so bump by hand for that.
 
 From the repository root:
 

@@ -22,8 +22,11 @@ ROOM_STATE = {
     "properties": {
         "type": {"const": "room_state"},
         "gamePhase": {"enum": ["lobby", "drawing"], "type": "string"},
-        "players": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}}}},
-        "serverTime": {"type": "integer"},
+        "players": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"name": {"type": "string", "maxLength": 80}}},
+        },
+        "serverTime": {"type": "integer", "minimum": 0, "maximum": 10_000},
     },
     "required": ["gamePhase", "players", "type"],
 }
@@ -46,12 +49,18 @@ BREAKING: dict[str, Callable[[dict[str, Any]], None]] = {
     "enum became free text": lambda s: _room_state(s)["properties"]["gamePhase"].pop("enum"),
     "required field became optional": lambda s: _room_state(s)["required"].remove("players"),
     "removed event type": lambda s: s["oneOf"].clear(),
+    "raised maximum": lambda s: _room_state(s)["properties"]["serverTime"].update(maximum=20_000),
+    "lowered minimum": lambda s: _room_state(s)["properties"]["serverTime"].update(minimum=-1),
+    "dropped maxLength": lambda s: _room_state(s)["properties"]["players"]["items"]["properties"]["name"].pop(
+        "maxLength"
+    ),
 }
 COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "added field": lambda s: _room_state(s)["properties"].update(protocolVersion={"type": "integer"}),
     "added event type": lambda s: s["oneOf"].append({"type": "object", "properties": {"type": {"const": "new"}}}),
     "dropped enum value": lambda s: _room_state(s)["properties"]["gamePhase"]["enum"].remove("drawing"),
     "optional field became required": lambda s: _room_state(s)["required"].append("serverTime"),
+    "tightened bounds": lambda s: _room_state(s)["properties"]["serverTime"].update(minimum=1, maximum=9_000),
 }
 
 

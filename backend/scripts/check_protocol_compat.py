@@ -3,10 +3,9 @@
 Compares contracts/jsonschema/server-event.schema.json with the same file where this branch
 left origin/main. Prod deploys from main, so any main commit may have served the page that is
 open now. Such a page drops a whole message when a field it requires is gone or no longer
-required, a type or const changed, or an enum gained a value (contracts/README.md). That change
-needs a new PROTOCOL_VERSION, so those pages offer a reload instead.
-
-Checks types, consts, enums and required fields; not bounds such as minimum or maxLength.
+required, a type or const changed, an enum gained a value, or a bound or pattern was loosened
+(contracts/README.md). That change needs a new PROTOCOL_VERSION, so those pages offer a reload
+instead.
 
 Run from the backend directory:
     uv run python -m scripts.check_protocol_compat
@@ -27,6 +26,10 @@ from scripts.generate_contracts import PROTOCOL_VERSION_KEY
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = "contracts/jsonschema/server-event.schema.json"
 ENUM_KEY = "enum"
+# A page rejects a value outside the bounds it was built with: raising or dropping an upper
+# bound breaks it, and so does lowering or dropping a lower bound.
+UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxLength", "maxItems")
+LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minLength", "minItems")
 type JsonObject = dict[str, Any]
 
 
@@ -63,9 +66,24 @@ def breaking_changes(old: JsonObject, new: JsonObject) -> list[str]:
         )
         if ENUM_KEY in before and (ENUM_KEY not in after or not set(after[ENUM_KEY]) <= set(before[ENUM_KEY])):
             problems.append(f"{path}: enum {before[ENUM_KEY]!r} -> {after.get(ENUM_KEY)!r}")
+        problems.extend(
+            f"{path}: {key} {before[key]!r} -> {after.get(key)!r}"
+            for key in (*UPPER_BOUNDS, *LOWER_BOUNDS, "pattern")
+            if key in before and not _keeps_bound(key, before, after)
+        )
         if dropped := set(before.get("required", [])) - set(after.get("required", [])):
             problems.append(f"{path}: no longer required {sorted(dropped)!r}")
     return problems
+
+
+def _keeps_bound(key: str, before: JsonObject, after: JsonObject) -> bool:
+    if key not in after:
+        return False
+    if key in UPPER_BOUNDS:
+        return after[key] <= before[key]
+    if key in LOWER_BOUNDS:
+        return after[key] >= before[key]
+    return after[key] == before[key]
 
 
 def _git(*args: str) -> str:
