@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
     env_file:
       - backend/.env.prod
-    # Select the production config profile (Secure cookies + strict CORS checks).
+    # Select the production config profile (strict CORS checks, trusted X-Forwarded-For).
     # Set explicitly here so it holds even if .env.prod omits it.
     environment:
       ENV: prod
