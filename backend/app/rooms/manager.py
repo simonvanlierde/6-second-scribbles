@@ -488,7 +488,10 @@ class GameRoom:
         With fewer than two players connected there is nobody to guess, so the game ends.
         """
         self.scheduler.cancel_guessing_start()
-        if self.metadata.game_phase == GamePhase.DRAWING and not rounds.has_enough_players(self):
+        # A drawing timer armed while the game ended mid-deal must not reopen it.
+        if self.metadata.game_phase != GamePhase.DRAWING:
+            return
+        if not rounds.has_enough_players(self):
             await self.end_game(reason=NOT_ENOUGH_PLAYERS)
             return
         timeout_seconds = rounds.start_guessing(self)

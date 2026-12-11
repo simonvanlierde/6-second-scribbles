@@ -311,3 +311,31 @@ async def test_a_dropped_player_still_rejoins_the_round(room: GameRoom) -> None:
     await actions.handle_join(session, _join("b"))
 
     assert room.players["b"].connected
+
+
+async def test_a_leave_while_the_round_is_dealt_leaves_no_drawing_timer(
+    room: GameRoom,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The last other player leaves while start_round is still being sent: the game stays over."""
+    await player_lifecycle.remove_player(room, "c", forget_identity=True)
+    room._build_server_round_assignments = AsyncMock(return_value=dict.fromkeys(room.players, CARD))  # type: ignore[method-assign]  # noqa: SLF001
+    sending = asyncio.Event()
+    release = asyncio.Event()
+
+    async def slow_send(*_args: object) -> None:
+        sending.set()
+        await release.wait()
+
+    monkeypatch.setattr(room, "send_round_start", slow_send)
+    deal = asyncio.create_task(room.start_round_with_server_cards(round_number=1))
+    await sending.wait()
+
+    await player_lifecycle.remove_player(room, "b", forget_identity=True)
+    release.set()
+    await deal
+    assert room.scheduler._guessing_start_task is not None  # noqa: SLF001
+    # The drawing timer armed after the leave fires later, over the final results.
+    await room.enter_guessing()
+
+    assert room.metadata.game_phase == GamePhase.FINAL_RESULTS
