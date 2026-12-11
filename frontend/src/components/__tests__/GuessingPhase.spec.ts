@@ -108,7 +108,6 @@ describe("GuessingPhase", () => {
   it("keeps guesses submitted while reconnecting and sends them once the socket is back", async () => {
     const store = useGameStore();
     const connection = useGameConnection();
-    store.hydrated = true;
     connection.connectionStatus = "reconnecting";
     sendMock.mockReturnValue(false);
     const wrapper = render(GuessingPhase);
@@ -123,9 +122,31 @@ describe("GuessingPhase", () => {
     sendMock.mockReturnValue(true);
     connection.connectionStatus = "connected";
     await nextTick();
+    expect(sendMock).not.toHaveBeenCalled();
+    store.applyRoomState({
+      type: "room_state",
+      players: [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" },
+      ],
+      gamePhase: "guessing",
+      currentRound: store.currentRound,
+      guessTargets: { p1: "p2" },
+    } as never);
+    await nextTick();
     connection.connectionStatus = "reconnecting";
     await nextTick();
     connection.connectionStatus = "connected";
+    store.applyRoomState({
+      type: "room_state",
+      players: [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" },
+      ],
+      gamePhase: "guessing",
+      currentRound: store.currentRound,
+      guessTargets: { p1: "p2" },
+    } as never);
     await nextTick();
 
     expect(sendMock.mock.calls.map(([event]) => event)).toEqual([
@@ -133,6 +154,36 @@ describe("GuessingPhase", () => {
       { type: "player_ready", playerId: "p1" },
     ]);
     expect(draftClearMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops guesses left unsent when the rejoin snapshot shows the next round", async () => {
+    const store = useGameStore();
+    const connection = useGameConnection();
+    connection.connectionStatus = "reconnecting";
+    sendMock.mockReturnValue(false);
+    const wrapper = render(GuessingPhase);
+    await fireEvent.input(wrapper.container.querySelector("input.guess-input") as HTMLElement, {
+      target: { value: "cat" },
+    });
+    await fireEvent.click(wrapper.container.querySelector(".guess-card__submit") as HTMLElement);
+
+    sendMock.mockReset();
+    sendMock.mockReturnValue(true);
+    connection.connectionStatus = "connected";
+    await nextTick();
+    store.applyRoomState({
+      type: "room_state",
+      players: [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" },
+      ],
+      gamePhase: "guessing",
+      currentRound: store.currentRound + 1,
+      guessTargets: { p1: "p2" },
+    } as never);
+    await nextTick();
+
+    expect(sendMock).not.toHaveBeenCalled();
   });
 
   it("keeps the scrolling guess panel reachable by keyboard once nothing in it can take focus", async () => {

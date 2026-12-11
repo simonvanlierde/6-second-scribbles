@@ -152,7 +152,6 @@ describe("DrawingPhase", () => {
   it("keeps a drawing finished while reconnecting and sends it once the socket is back", async () => {
     const store = useGameStore();
     const connection = useGameConnection();
-    store.hydrated = true;
     connection.connectionStatus = "reconnecting";
     sendMock.mockReturnValue(false);
     const wrapper = mountPhase();
@@ -166,14 +165,51 @@ describe("DrawingPhase", () => {
     sendMock.mockReturnValue(true);
     connection.connectionStatus = "connected";
     await nextTick();
+    expect(sendMock).not.toHaveBeenCalled();
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 1,
+    } as never);
+    await nextTick();
     connection.connectionStatus = "reconnecting";
     await nextTick();
     connection.connectionStatus = "connected";
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 1,
+    } as never);
     await nextTick();
 
     expect(sendMock.mock.calls.map(([event]) => event.type)).toEqual(["draw_stroke", "player_ready"]);
     expect(draftClearMock).toHaveBeenCalledTimes(1);
     expect(store.players.get("p1")?.drawing).toBe("data:image/webp;base64,DRAWING");
+  });
+
+  it("drops a drawing left unsent when the rejoin snapshot shows the next round", async () => {
+    const store = useGameStore();
+    const connection = useGameConnection();
+    connection.connectionStatus = "reconnecting";
+    sendMock.mockReturnValue(false);
+    const wrapper = mountPhase();
+    await fireEvent.click(wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLElement);
+
+    sendMock.mockReset();
+    sendMock.mockReturnValue(true);
+    connection.connectionStatus = "connected";
+    await nextTick();
+    store.applyRoomState({
+      type: "room_state",
+      players: [{ id: "p1", name: "Alice" }],
+      gamePhase: "drawing",
+      currentRound: 2,
+    } as never);
+    await nextTick();
+
+    expect(sendMock).not.toHaveBeenCalled();
   });
 
   it("starts as submitted when the room snapshot already holds this player's drawing", () => {
