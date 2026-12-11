@@ -10,7 +10,7 @@ draw, guess, and see the round results in real time.
 - `src/composables/`: canvas, timer, sound, and room lifecycle logic; `connection/` holds
   the WebSocket client and its message handlers
 - `src/stores/`: reactive auth, game, and drawing state
-- `src/router/`: the two routes below
+- `src/router/`: the routes below
 - `src/lib/`: the HTTP API client, drawing image encoding, and Zod setup
 - `src/config/`: backend host, game settings bounds and timings, pens and brush sizes
 - `src/locales/`: one translation catalog per language
@@ -29,6 +29,7 @@ message syntax and compile during the Vite build; other languages load on demand
 
 - `/`: home and room entry flow
 - `/rooms/:roomCode`: live room experience
+- `/__ds`: the design-system page, which the axe scans and overlay tests use
 
 The room route shows a different screen for the lobby, drawing, guessing, round
 results, final results, and spectators. The server's current state decides which one.
