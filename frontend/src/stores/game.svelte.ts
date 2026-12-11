@@ -1,6 +1,6 @@
 import { SvelteMap } from "svelte/reactivity";
 
-import { AVATAR_COLORS, type AvatarColor, getAvatarColor } from "@/composables/useAvatar";
+import { AVATAR_COLORS, type AvatarColor } from "@/composables/useAvatar";
 import { LOBBY_MAX_POINTS, LOBBY_MAX_STROKE_POINTS, LOBBY_MAX_STROKES } from "@/config/drawing";
 import { GAME_SETTINGS, STORAGE_KEYS } from "@/config/gameConfig";
 import type { ServerEventOf } from "@/generated/protocol";
@@ -158,10 +158,10 @@ function createGameStore() {
   // --- Computed ---
   let localPlayer = $derived.by(() => players.get(localPlayerId));
   // The local player's avatar colour: the one the room assigned (what everyone else sees),
-  // else the picked one, else a per-id one.
+  // else the picked one, else the one an empty room gives first.
   let localAvatarColor = $derived.by(
     // The server only assigns colour tokens, so a room colour is an AvatarColor.
-    () => (localPlayer?.color as AvatarColor | undefined) ?? localPlayerColor ?? getAvatarColor(localPlayerId),
+    () => (localPlayer?.color as AvatarColor | undefined) ?? localPlayerColor ?? AVATAR_COLORS[0],
   );
   let playersList = $derived.by(() => Array.from(players.values()));
   let canStartGame = $derived.by(() => players.size >= 2 && gamePhase === "lobby");
@@ -193,7 +193,7 @@ function createGameStore() {
 
   function addPlayer(id: string, name: string) {
     if (!players.has(id)) {
-      const player = $state({ id, name, score: 0, color: getAvatarColor(id), connected: true });
+      const player = $state({ id, name, score: 0, color: AVATAR_COLORS[0], connected: true });
       players.set(id, player);
     }
     if (players.size === 1 && !hostId) {
@@ -217,8 +217,8 @@ function createGameStore() {
         id: incoming.id,
         name: incoming.name,
         score: incoming.score ?? existing?.score ?? 0,
-        // The server always sends a colour; the per-id one only fills the nullable contract field.
-        color: incoming.color ?? existing?.color ?? getAvatarColor(incoming.id),
+        // The server always sends one; callers in tests may leave it out.
+        color: incoming.color ?? existing?.color ?? AVATAR_COLORS[0],
         currentCard: existing?.currentCard,
         drawing: existing?.drawing,
         connected: incoming.connected ?? existing?.connected ?? true,
@@ -476,7 +476,7 @@ function createGameStore() {
     const serverLastRound = Math.max(0, ...history.map((e) => e.round));
     if (serverLastRound > lastCapturedRound || (roomState.currentRound ?? 0) < lastCapturedRound) {
       if ((roomState.currentRound ?? 0) < lastCapturedRound) totalGuessesMade = 0;
-      drawingHistory = history.map((entry) => ({ ...entry, color: entry.color ?? getAvatarColor(entry.playerId) }));
+      drawingHistory = history.map((entry) => ({ ...entry }));
       lastCapturedRound = serverLastRound;
     }
     // The shared lobby doodle: a late joiner or reconnect sees the strokes drawn before it

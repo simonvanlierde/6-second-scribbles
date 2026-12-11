@@ -166,7 +166,9 @@ def test_encoder_sends_the_text_json_dumps_sent(game_room: GameRoom, kind: str) 
     stroke = StrokeDelta(color="#0072b2", width=2.5, points=[0, PAD_SCALE, 17, 42])
     game_room.lobby_strokes.append(DrawStrokePayload(color=stroke.color, width=stroke.width, points=stroke.points))
     game_room.drawing_history.append(
-        GalleryDrawingPayload(round=1, playerId=PLAYER_ONE_ID, name="Zoë 🎨", color=None, drawing=DRAWING_DATA_URL)
+        GalleryDrawingPayload(
+            round=1, playerId=PLAYER_ONE_ID, name="Zoë 🎨", color="var(--avatar-1)", drawing=DRAWING_DATA_URL
+        )
     )
     message = {
         "room_state": lambda: game_room.room_state_event(for_player_id=PLAYER_ONE_ID),

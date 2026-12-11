@@ -68,7 +68,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     id: p.playerId,
     name: p.playerName,
     score: p.score,
-    color: null,
+    color: "var(--avatar-1)",
   }));
   return {
     localPlayerId: "p1",

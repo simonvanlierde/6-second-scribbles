@@ -1,5 +1,5 @@
 {
-  "x-protocol-version": 1,
+  "x-protocol-version": 2,
   "discriminator": {
     "mapping": {
       "default_locale_update": "#/$defs/DefaultLocaleUpdateServerEvent",
@@ -61,16 +61,8 @@
                 "type": "integer"
               },
               "color": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Color"
+                "title": "Color",
+                "type": "string"
               },
               "connected": {
                 "default": true,
@@ -78,7 +70,7 @@
                 "type": "boolean"
               }
             },
-            "required": ["id", "name"],
+            "required": ["color", "id", "name"],
             "title": "PlayerSnapshot",
             "type": "object"
           },
@@ -266,23 +258,15 @@
                 "type": "string"
               },
               "color": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Color"
+                "title": "Color",
+                "type": "string"
               },
               "drawing": {
                 "title": "Drawing",
                 "type": "string"
               }
             },
-            "required": ["drawing", "name", "playerId", "round"],
+            "required": ["color", "drawing", "name", "playerId", "round"],
             "title": "GalleryDrawingPayload",
             "type": "object"
           },
@@ -737,16 +721,8 @@
                 "type": "integer"
               },
               "color": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Color"
+                "title": "Color",
+                "type": "string"
               },
               "connected": {
                 "default": true,
@@ -754,7 +730,7 @@
                 "type": "boolean"
               }
             },
-            "required": ["id", "name"],
+            "required": ["color", "id", "name"],
             "title": "PlayerSnapshot",
             "type": "object"
           },

@@ -10,7 +10,7 @@ import HdReactionPad from "@/components/ui/HdReactionPad.svelte";
 import HdTimer from "@/components/ui/HdTimer.svelte";
 import HdToast from "@/components/ui/HdToast.svelte";
 import { showNotification } from "@/composables/notifications.svelte";
-import { AVATAR_COLORS, getAvatarColor, getAvatarInitial } from "@/composables/useAvatar";
+import { AVATAR_COLORS, getAvatarInitial } from "@/composables/useAvatar";
 import { type ReactionKey, useReactions } from "@/composables/useReactions.svelte";
 import { SOUND_KEYS, type SoundKey, useSound } from "@/composables/useSound.svelte";
 import { version } from "../../package.json";
@@ -26,10 +26,10 @@ const reactions = useReactions();
 
 const samplePlayers = ["simon", "maya", "jules", "anna", "rio", "kai"];
 const playerSwatches = $derived(
-  samplePlayers.map((name) => ({
+  samplePlayers.map((name, i) => ({
     name,
     initial: getAvatarInitial(name),
-    color: getAvatarColor(name),
+    color: AVATAR_COLORS[i % AVATAR_COLORS.length],
   })),
 );
 

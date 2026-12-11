@@ -382,7 +382,7 @@ describe("onRestartGame", () => {
 describe("applyRoomState", () => {
   const snapshot = {
     type: "room_state",
-    players: [{ id: "p1", name: "Alice", color: null, connected: true }],
+    players: [{ id: "p1", name: "Alice", color: "var(--avatar-1)", connected: true }],
     hostId: "p1",
     difficulty: "medium",
     maxRounds: 3,
@@ -698,14 +698,20 @@ describe("applyRoomState round state", () => {
       difficulty: "medium",
       maxRounds: 3,
       players: [
-        { id: "p1", name: "Alice", color: null, connected: true },
-        { id: "p2", name: "Bob", color: null, connected: true },
+        { id: "p1", name: "Alice", color: "var(--avatar-1)", connected: true },
+        { id: "p2", name: "Bob", color: "var(--avatar-1)", connected: true },
       ],
       ...fields,
     }) as never;
   const card = (category: string) => ({ category, items: ["x"] });
   const gallery = (...rounds: number[]) =>
-    rounds.map((round) => ({ round, playerId: "p2", name: "Bob", color: null, drawing: `data:r${round}` }));
+    rounds.map((round) => ({
+      round,
+      playerId: "p2",
+      name: "Bob",
+      color: "var(--avatar-1)",
+      drawing: `data:r${round}`,
+    }));
   const reveal = { playerId: "p2", category: "Kitchen", guesserId: "p1", guesses: [{ text: "whisk", matched: true }] };
   const result = { playerId: "p1", targetPlayerId: "p2", correctGuesses: 1, totalItems: 2, pointsEarned: 10 };
 
