@@ -7,6 +7,7 @@ import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdIconButton from "@/components/ui/HdIconButton.svelte";
 import HdToggle from "@/components/ui/HdToggle.svelte";
+import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
 import { useNotifications } from "@/composables/notifications.svelte";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { GAME_SETTINGS } from "@/config/gameConfig";
@@ -75,24 +76,7 @@ function toggleRoomPadVisibility() {
     <h1 class="sr-only">{t('roomAccess.lobby')}</h1>
     <div class="lobby-topbar">
       <HdButton variant="secondary" onclick={() => leaveDialog?.request()}> ← {t('lobby.leaveRoom')} </HdButton>
-      <button type="button" class="lobby-code" title={t('common.copyRoomCode')} onclick={copyRoomCode}>
-        <span class="lobby-code__label">{t('home.roomCodeLabel')}</span>
-        <span class="lobby-code__value">{roomCode}</span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-        </svg>
-      </button>
+      <RoomCodeChip code={roomCode} onclick={copyRoomCode} />
     </div>
 
     <div class="lobby-grid">
@@ -306,31 +290,6 @@ function toggleRoomPadVisibility() {
   padding-right: calc(var(--space-4) + 52px);
   margin-bottom: 24px;
   flex-wrap: wrap;
-}
-:global(.lobby-code) {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--color-highlighter-yellow);
-  color: var(--color-ink-fixed);
-  border: 2px dashed var(--color-ink);
-  border-radius: 12px 18px 14px 22px;
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  transition: transform var(--motion-fast) var(--ease-spring);
-}
-:global(.lobby-code):hover {
-  transform: translateY(-1px);
-}
-:global(.lobby-code__label) {
-  font-family: var(--font-body);
-  font-size: var(--text-label-md);
-}
-:global(.lobby-code__value) {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
 }
 :global(.lobby-grid) {
   display: grid;

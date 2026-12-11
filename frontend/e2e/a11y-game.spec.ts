@@ -1,13 +1,26 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, type BrowserContextOptions, expect, type Page, test } from "@playwright/test";
 
 import { expectNoViolations } from "./axe";
 
 // The in-room screens, which need the backend: kept out of a11y.spec.ts, whose CI
 // job (playwright.a11y.config.ts) runs the frontend alone.
 
-async function openPlayer(browser: Browser, name: string, colorScheme: "light" | "dark"): Promise<Page> {
-  const page = await (await browser.newContext({ colorScheme })).newPage();
-  await page.goto("/");
+const SETUPS = [
+  { label: "1280x720 light", options: { colorScheme: "light", viewport: { width: 1280, height: 720 } } },
+  {
+    label: "390x844 dark phone",
+    options: { colorScheme: "dark", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  },
+] satisfies { label: string; options: BrowserContextOptions }[];
+
+async function openPage(browser: Browser, options: BrowserContextOptions, path: string): Promise<Page> {
+  const page = await (await browser.newContext(options)).newPage();
+  await page.goto(path);
+  return page;
+}
+
+async function openPlayer(browser: Browser, options: BrowserContextOptions, name: string): Promise<Page> {
+  const page = await openPage(browser, options, "/");
   await page.getByRole("button", { name: /^settings$/i }).click();
   const nameInput = page.getByPlaceholder(/pick a name/i);
   await nameInput.fill(name);
@@ -16,19 +29,38 @@ async function openPlayer(browser: Browser, name: string, colorScheme: "light" |
   return page;
 }
 
-// One game per colour scheme, scanned at each screen as both players reach it.
-for (const scheme of ["light", "dark"] as const) {
-  test(`game screens have no WCAG A/AA violations — ${scheme}`, async ({ browser }) => {
-    test.setTimeout(90_000);
-    const host = await openPlayer(browser, "Host", scheme);
+// One one-round game per setup, scanned at each screen as players and a spectator reach it.
+for (const { label, options } of SETUPS) {
+  test(`room screens have no WCAG A/AA violations — ${label}`, async ({ browser }) => {
+    test.setTimeout(150_000);
+
+    await test.step("room not found", async () => {
+      const page = await openPage(browser, options, "/rooms/ZZZZZZ");
+      await expect(page.getByRole("heading", { name: /room not found/i })).toBeVisible({ timeout: 10_000 });
+      await expectNoViolations(page);
+      await page.context().close();
+    });
+
+    const host = await openPlayer(browser, options, "Host");
     await host.getByRole("button", { name: /create room/i }).click();
     await expect(host).toHaveURL(/\/rooms\/[A-Z0-9]{6}$/);
     const roomCode = host.url().split("/rooms/")[1] ?? "";
 
-    const guest = await openPlayer(browser, "Guest", scheme);
+    const guest = await openPlayer(browser, options, "Guest");
     await guest.locator("input.hd-input--code").fill(roomCode);
     await guest.getByRole("button", { name: /join room/i }).click();
     await expect(host.getByRole("heading", { name: /players \(2\)/i })).toBeVisible();
+
+    const decrease = host.getByRole("button", { name: "Decrease Rounds" });
+    while (!(await decrease.isDisabled())) await decrease.click();
+    await expect(guest.getByText(/^1 rounds$/i)).toBeVisible();
+
+    // A visitor with no saved name opens the invite link.
+    const spectator = await openPage(browser, options, `/rooms/${roomCode}`);
+    await test.step("room access, empty name", async () => {
+      await expect(spectator.getByRole("button", { name: /join room/i })).toBeDisabled();
+      await expectNoViolations(spectator);
+    });
 
     await test.step("lobby", async () => {
       await expectNoViolations(host);
@@ -36,11 +68,18 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     await host.getByRole("button", { name: /start game/i }).click();
+    await expect(host.getByRole("button", { name: /^finish$/i }).first()).toBeVisible({ timeout: 10_000 });
+    await spectator.reload();
+    await spectator.getByRole("textbox").fill("Watcher");
+    await spectator.getByRole("button", { name: /watch room/i }).click();
+
     await test.step("drawing", async () => {
       for (const page of [host, guest]) {
         await expect(page.getByRole("button", { name: /^finish$/i }).first()).toBeVisible({ timeout: 10_000 });
         await expectNoViolations(page);
       }
+      await expect(spectator.getByRole("heading", { name: /drawing round/i })).toBeVisible({ timeout: 10_000 });
+      await expectNoViolations(spectator);
     });
 
     for (const page of [host, guest]) {
@@ -54,17 +93,31 @@ for (const scheme of ["light", "dark"] as const) {
         await expect(page.getByRole("button", { name: /submit guesses/i })).toBeVisible({ timeout: 15_000 });
         await expectNoViolations(page);
       }
+      await expect(spectator.getByRole("heading", { name: /guessing round/i })).toBeVisible({ timeout: 10_000 });
+      await expectNoViolations(spectator);
     });
 
     for (const page of [host, guest]) {
       await page.getByRole("textbox", { name: /guess 1/i }).fill("cat");
       await page.getByRole("button", { name: /submit guesses/i }).click();
     }
-    await test.step("results", async () => {
+    await test.step("round results", async () => {
       for (const page of [host, guest]) {
         await expect(page.getByRole("heading", { name: /round 1 results/i })).toBeVisible({ timeout: 15_000 });
         await expectNoViolations(page);
       }
+      await expect(spectator.getByRole("heading", { name: /round results/i })).toBeVisible({ timeout: 10_000 });
+      await expectNoViolations(spectator);
+    });
+
+    // The results countdown runs 15 s before the final screen.
+    await test.step("final results", async () => {
+      for (const page of [host, guest]) {
+        await expect(page.getByRole("heading", { name: /game over/i })).toBeVisible({ timeout: 30_000 });
+        await expectNoViolations(page);
+      }
+      await expect(spectator.getByRole("heading", { name: /final results/i })).toBeVisible({ timeout: 10_000 });
+      await expectNoViolations(spectator);
     });
   });
 }

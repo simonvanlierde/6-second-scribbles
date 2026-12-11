@@ -90,7 +90,7 @@ describe("LobbyView", () => {
     seedLobby();
     const wrapper = mountLobby();
 
-    await fireEvent.click(wrapper.container.querySelector(".lobby-code")!);
+    await fireEvent.click(wrapper.container.querySelector(".room-code-chip")!);
 
     expect(copyMock).toHaveBeenCalledWith("ABC123");
     expect(showNotificationMock).toHaveBeenCalledWith("Copied!");
@@ -101,7 +101,7 @@ describe("LobbyView", () => {
     copyMock.mockRejectedValueOnce(new DOMException("Write permission denied.", "NotAllowedError"));
     const wrapper = mountLobby();
 
-    await fireEvent.click(wrapper.container.querySelector(".lobby-code")!);
+    await fireEvent.click(wrapper.container.querySelector(".room-code-chip")!);
     await flushPromises();
 
     expect(copyMock).toHaveBeenCalledWith("ABC123");
