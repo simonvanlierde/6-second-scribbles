@@ -106,6 +106,10 @@ function react(drawingId: string, key: ReactionKey): void {
 .reveal__cell > :global(.thumb) {
   width: 100%;
 }
+/* Captions differ in length: keep each row's reaction buttons on one line. */
+.reveal__cell > :global(.hd-rpad) {
+  margin-top: auto;
+}
 @keyframes reveal-in {
   from {
     opacity: 0;
