@@ -38,6 +38,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
+### Added
+
+- Hosts can pick a room preset in the lobby: Quick (3 rounds, 45 seconds), Classic (5 rounds, 60 seconds) or Relaxed (3 rounds, 90 seconds, easy words). The steppers stay for custom values.
 
 ## [0.4.0] - 2026-11-11
 
