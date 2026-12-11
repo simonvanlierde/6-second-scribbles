@@ -66,7 +66,9 @@ for (const { label, options } of SETUPS) {
     // A visitor with no saved name opens the invite link.
     const spectator = await openPage(browser, options, `/rooms/${roomCode}`);
     await test.step("room access, empty name", async () => {
-      await expect(spectator.getByRole("button", { name: /join room/i })).toBeDisabled();
+      // Join stays enabled; an empty submit shows the reason, and that error state is scanned too.
+      await spectator.getByRole("button", { name: /join room/i }).click();
+      await expect(spectator.getByText("Enter your name to join")).toBeVisible();
       await expectNoViolations(spectator);
     });
 
