@@ -110,7 +110,8 @@ def test_backend_defaults_match_the_lobby() -> None:
     source = GAME_CONFIG.read_text()
 
     def frontend_default(key: str) -> int:
-        match = re.search(rf"{key}: \{{ DEFAULT: (\d+)", source)
+        # Any key order, spacing, line breaks or digit separators inside the entry's braces.
+        match = re.search(rf"\b{key}\s*:\s*\{{[^}}]*?\bDEFAULT\s*:\s*([\d_]+)", source)
         assert match is not None, key
         return int(match.group(1))
 
