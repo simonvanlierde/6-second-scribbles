@@ -25,7 +25,9 @@ client events it flags what the new server would reject from an open page: a new
 field, a removed event type or union branch, a removed enum value, or a tightened bound or
 pattern. `format`, `multipleOf` and `uniqueItems` count like a pattern, and a changed type or
 const counts in both. A new optional field, a new event type, a removed client field and a client
-field that only widens (`integer` to `number`, or `X` to `X | None`) pass. It cannot see a
+field that only widens (`integer` to `number`, or `X` to `X | None`) pass. So does a server
+field that only narrows (`X | None` to `X`, or `str | int` to `int`): an open page still accepts
+what is left. It cannot see a
 field that keeps its shape but changes meaning, or a Pydantic validator the schema does not show,
 so bump by hand for those.
 

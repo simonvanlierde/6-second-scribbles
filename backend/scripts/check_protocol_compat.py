@@ -6,6 +6,7 @@ now. Both directions break such a page (contracts/README.md):
 
 - Server events: the page drops a whole message when a field it requires is gone or no longer
   required, a type or const changed, an enum gained a value, or a bound or pattern was loosened.
+  A union that lost a branch (`X | None` -> `X`) only narrows what the page meets, so it passes.
 - Client events: the server rejects what the page sends when a field became required, an event
   type or union branch is gone, a type or const changed, an enum lost a value, or a bound or
   pattern was tightened. It drops fields it does not know, so a removed field is safe.
@@ -45,6 +46,8 @@ LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minLength", "minItems", "minProp
 NARROWING_KEYS = ("pattern", "format", "multipleOf", "uniqueItems")
 # The last step of a flattened path: `.field` or `|tag`, and the path it hangs from.
 BRANCH_STEP = "|"
+# The characters a step below a path can start with.
+STEP_STARTS = ".[{|"
 LAST_STEP = re.compile(r"(?P<parent>.*)(?P<sep>[.|])[^.|\[\]{}]+")
 type JsonObject = dict[str, Any]
 # (path, keyword, value in the stricter schema, value in the looser one)
@@ -60,12 +63,18 @@ def _flatten(node: object, path: str, out: dict[str, JsonObject]) -> dict[str, J
         _flatten(child, f"{path}.{name}", out)
     for key, suffix in (("items", "[]"), ("additionalProperties", "{}")):
         _flatten(node.get(key), f"{path}{suffix}", out)
-    for key in ("oneOf", "anyOf"):
-        for index, branch in enumerate(node.get(key, [])):
-            # Event variants are keyed by their `type` tag, so adding or reordering one moves nothing.
-            tag = branch.get("properties", {}).get("type", {}).get("const", index)
-            _flatten(branch, f"{path}|{tag}", out)
+    for key in ("oneOf", ANY_OF_KEY):
+        for branch_path, branch in _branches(node, key, path):
+            _flatten(branch, branch_path, out)
     return out
+
+
+def _branches(node: JsonObject, key: str, path: str) -> list[tuple[str, JsonObject]]:
+    # Event variants are keyed by their `type` tag, so adding or reordering one moves nothing.
+    return [
+        (f"{path}|{branch.get('properties', {}).get('type', {}).get('const', index)}", branch)
+        for index, branch in enumerate(node.get(key, []))
+    ]
 
 
 def _loosened(strict: dict[str, JsonObject], loose: dict[str, JsonObject]) -> list[Loosening]:
@@ -100,11 +109,38 @@ def _fits_a_branch(strict: JsonObject, loose: JsonObject, path: str) -> bool:
     )
 
 
-def breaking_changes(old: JsonObject, new: JsonObject) -> list[str]:
+def breaking_changes(old: JsonObject, new: JsonObject, path: str = "$") -> list[str]:
     """List the server-event changes in `new` that make a page built against `old` reject a message."""
-    old_nodes, new_nodes = _flatten(old, "$", {}), _flatten(new, "$", {})
-    removed = [f"{path}: removed" for path in old_nodes if path not in new_nodes]
-    return removed + [f"{path}: {key} {was!r} -> {now!r}" for path, key, was, now in _loosened(old_nodes, new_nodes)]
+    old_nodes, new_nodes = _flatten(old, path, {}), _flatten(new, path, {})
+    dropped = [
+        branch
+        for at, node in old_nodes.items()
+        if at in new_nodes
+        for branch in _dropped_branches(at, node, new_nodes[at])
+    ]
+    removed = [
+        f"{at}: removed"
+        for at in old_nodes
+        if at not in new_nodes and not any(at == b or (at.startswith(b) and at[len(b)] in STEP_STARTS) for b in dropped)
+    ]
+    return removed + [f"{at}: {key} {was!r} -> {now!r}" for at, key, was, now in _loosened(old_nodes, new_nodes)]
+
+
+def _dropped_branches(path: str, old: JsonObject, new: JsonObject) -> list[str]:
+    """Paths of the `anyOf` branches at `path` that the new server no longer sends, so an old page never meets them.
+
+    A union that keeps some branches compares the rest one by one in `_loosened`. One that collapsed
+    to a single schema (`X | None` -> `X`) drops all its branches once that schema fits one of them
+    whole, removed fields included; otherwise they are reported as removed.
+    Event types (`oneOf`) are not covered: a page may wait for an event that no longer comes.
+    """
+    old_branches = _branches(old, ANY_OF_KEY, path)
+    if ANY_OF_KEY in new:
+        kept = {branch_path for branch_path, _ in _branches(new, ANY_OF_KEY, path)}
+        return [branch_path for branch_path, _ in old_branches if branch_path not in kept]
+    if any(not breaking_changes(branch, new, path) for _, branch in old_branches):
+        return [branch_path for branch_path, _ in old_branches]
+    return []
 
 
 def rejected_client_events(old: JsonObject, new: JsonObject) -> list[str]:

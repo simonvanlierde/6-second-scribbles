@@ -27,6 +27,15 @@ ROOM_STATE = {
             "items": {"type": "object", "properties": {"name": {"type": "string", "maxLength": 80}}},
         },
         "serverTime": {"type": "integer", "minimum": 0, "maximum": 10_000, "multipleOf": 1000},
+        "drawerId": {"anyOf": [{"type": "string", "maxLength": 36}, {"type": "null"}]},
+        "answer": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
+        "hint": {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]},
+        "round": {
+            "anyOf": [
+                {"type": "object", "properties": {"number": {"type": "integer"}, "word": {"type": "string"}}},
+                {"type": "null"},
+            ]
+        },
     },
     "required": ["gamePhase", "players", "type"],
 }
@@ -41,7 +50,12 @@ def _drop(key: str) -> Callable[[dict[str, Any]], None]:
     return lambda s: _room_state(s)["properties"].pop(key)
 
 
-BREAKING: dict[str, Callable[[dict[str, Any]], None]] = {
+def _keep_branch(key: str, index: int) -> Callable[[dict[str, Any]], None]:
+    """Collapse the union `key` to its branch `index`, as `X | None` -> `X` does."""
+    return lambda s: _room_state(s)["properties"].update({key: _room_state(s)["properties"][key]["anyOf"][index]})
+
+
+BREAKING: dict[str, Callable[[dict[str, Any]], object]] = {
     "removed field": _drop("serverTime"),
     "removed nested field": lambda s: _room_state(s)["properties"]["players"]["items"]["properties"].pop("name"),
     "changed type": lambda s: _room_state(s)["properties"]["serverTime"].update(type="string"),
@@ -58,6 +72,15 @@ BREAKING: dict[str, Callable[[dict[str, Any]], None]] = {
     "became nullable": lambda s: _room_state(s)["properties"].update(
         serverTime={"anyOf": [_room_state(OLD)["properties"]["serverTime"], {"type": "null"}]}
     ),
+    "no longer nullable, with a dropped bound": lambda s: (
+        _keep_branch("drawerId", 0)(s),
+        _room_state(s)["properties"]["drawerId"].pop("maxLength"),
+    ),
+    "no longer nullable, with a removed field": lambda s: (
+        _keep_branch("round", 0)(s),
+        _room_state(s)["properties"]["round"]["properties"].pop("word"),
+    ),
+    "union branch became a new type": lambda s: _room_state(s)["properties"].update(answer={"type": "boolean"}),
 }
 COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "added field": lambda s: _room_state(s)["properties"].update(protocolVersion={"type": "integer"}),
@@ -65,17 +88,22 @@ COMPATIBLE: dict[str, Callable[[dict[str, Any]], None]] = {
     "dropped enum value": lambda s: _room_state(s)["properties"]["gamePhase"]["enum"].remove("drawing"),
     "optional field became required": lambda s: _room_state(s)["required"].append("serverTime"),
     "tightened bounds": lambda s: _room_state(s)["properties"]["serverTime"].update(minimum=1, maximum=9_000),
+    # A page that accepts `X | None` also accepts `X`.
+    "no longer nullable": _keep_branch("drawerId", 0),
+    "nullable object no longer nullable": _keep_branch("round", 0),
+    "dropped a non-null union branch": _keep_branch("answer", 1),
+    "dropped the null branch of a wider union": lambda s: _room_state(s)["properties"]["hint"]["anyOf"].pop(),
 }
 
 
-def _changed(change: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+def _changed(change: Callable[[dict[str, Any]], object]) -> dict[str, Any]:
     new = copy.deepcopy(OLD)
     change(new)
     return new
 
 
 @pytest.mark.parametrize("change", BREAKING.values(), ids=BREAKING.keys())
-def test_flags_changes_that_break_open_pages(change: Callable[[dict[str, Any]], None]) -> None:
+def test_flags_changes_that_break_open_pages(change: Callable[[dict[str, Any]], object]) -> None:
     """Each of these makes a page built against OLD drop room_state."""
     assert check_protocol_compat.breaking_changes(OLD, _changed(change))
 
