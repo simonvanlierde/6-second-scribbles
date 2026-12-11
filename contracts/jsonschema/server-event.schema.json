@@ -25,6 +25,7 @@
       "reaction_received": "#/$defs/ReactionReceivedServerEvent",
       "ready_status": "#/$defs/ReadyStatusEvent",
       "restart_game": "#/$defs/RestartGameEvent",
+      "results_timer": "#/$defs/ResultsTimerServerEvent",
       "room_state": "#/$defs/RoomStateEvent",
       "round_complete": "#/$defs/RoundCompleteServerEvent",
       "settings_update": "#/$defs/SettingsUpdateEvent",
@@ -628,6 +629,40 @@
           },
           "title": "Crowdfavorites",
           "type": "array"
+        },
+        "resultsTimer": {
+          "anyOf": [
+            {
+              "description": "When the round results end: the server moves on at startTime + seconds.",
+              "properties": {
+                "type": {
+                  "const": "results_timer",
+                  "title": "Type",
+                  "type": "string"
+                },
+                "startTime": {
+                  "title": "Starttime",
+                  "type": "integer"
+                },
+                "seconds": {
+                  "title": "Seconds",
+                  "type": "integer"
+                },
+                "held": {
+                  "default": false,
+                  "title": "Held",
+                  "type": "boolean"
+                }
+              },
+              "required": ["seconds", "startTime", "type"],
+              "title": "ResultsTimerServerEvent",
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "readyCount": {
           "default": 0,
@@ -1503,6 +1538,32 @@
       },
       "required": ["drawingId", "reactionKey", "senderId", "type"],
       "title": "ReactionReceivedServerEvent",
+      "type": "object"
+    },
+    {
+      "description": "When the round results end: the server moves on at startTime + seconds.",
+      "properties": {
+        "type": {
+          "const": "results_timer",
+          "title": "Type",
+          "type": "string"
+        },
+        "startTime": {
+          "title": "Starttime",
+          "type": "integer"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "held": {
+          "default": false,
+          "title": "Held",
+          "type": "boolean"
+        }
+      },
+      "required": ["seconds", "startTime", "type"],
+      "title": "ResultsTimerServerEvent",
       "type": "object"
     },
     {

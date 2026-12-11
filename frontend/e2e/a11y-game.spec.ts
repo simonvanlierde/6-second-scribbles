@@ -143,7 +143,7 @@ for (const { label, options } of SETUPS) {
       await expectNoViolations(spectator);
     });
 
-    // The results countdown runs 15 s before the final screen.
+    // The last round's results stay up for the server's game_complete delay before the final screen.
     await test.step("final results", async () => {
       for (const page of [host, guest]) {
         await expect(page.getByRole("heading", { name: /game over/i })).toBeVisible({ timeout: 30_000 });

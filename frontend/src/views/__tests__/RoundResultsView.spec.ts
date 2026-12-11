@@ -14,6 +14,11 @@ import RoundResultsView from "@/views/RoundResultsView.svelte";
 
 const leaveRoomMock = vi.fn();
 const playMock = vi.fn();
+const sendMock = vi.fn();
+
+vi.mock("@/composables/useGameConnection.svelte", () => ({
+  useGameConnection: () => ({ send: sendMock }),
+}));
 
 vi.mock("@/composables/useLeaveRoom", () => ({
   useLeaveRoom: () => ({ leaveRoom: leaveRoomMock }),
@@ -61,6 +66,7 @@ describe("RoundResultsView", () => {
     useGameStore().localPlayerId = "";
     leaveRoomMock.mockReset();
     playMock.mockReset();
+    sendMock.mockReset();
     seedRoundResults();
   });
 
@@ -100,15 +106,60 @@ describe("RoundResultsView", () => {
     ]);
   });
 
-  it("counts down once per second", async () => {
+  it("counts down to the server's deadline, in one place only", async () => {
+    const store = useGameStore();
+    // A reconnect 3 s into a 15 s countdown.
+    store.onResultsTimer({ startTime: store.serverNow() - 3_000, seconds: 15, held: false });
     const wrapper = render(RoundResultsView);
+    const timer = () => wrapper.container.querySelector(".game-header__timer")?.textContent?.trim();
 
-    expect(wrapper.container.querySelector(".game-header__timer")?.textContent).toContain("15");
-
+    expect(timer()).toBe("12");
     vi.advanceTimersByTime(2_000);
     await flushPromises();
+    expect(timer()).toBe("10");
+    expect(wrapper.container.querySelector(".round-results__lead")?.textContent).not.toMatch(/\d/);
 
-    expect(wrapper.container.querySelector(".game-header__timer")?.textContent).toContain("13");
+    store.onResultsTimer({ startTime: store.serverNow(), seconds: 120, held: true });
+    await flushPromises();
+    expect(timer()).toBe("120");
+  });
+
+  it("gives the host Pause and Next, and Next alone once paused", async () => {
+    const store = useGameStore();
+    store.setHost("p2");
+    store.onResultsTimer({ startTime: store.serverNow(), seconds: 15, held: false });
+    const wrapper = render(RoundResultsView);
+    const buttons = () => Array.from(wrapper.container.querySelectorAll(".round-results__actions button"));
+
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Pause", "Next round"]);
+    await fireEvent.click(buttons()[0]!);
+    expect(sendMock).toHaveBeenLastCalledWith({ type: "hold_results" });
+
+    store.onResultsTimer({ startTime: store.serverNow(), seconds: 120, held: true });
+    await flushPromises();
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Next round"]);
+    expect(wrapper.getByRole("status").textContent).toContain("Start the next round when everyone has had a look");
+    await fireEvent.click(buttons()[0]!);
+    expect(sendMock).toHaveBeenLastCalledWith({ type: "advance_round" });
+  });
+
+  it("tells everyone else who paused, and gives them no controls", async () => {
+    const store = useGameStore();
+    store.setHost("p1");
+    store.onResultsTimer({ startTime: store.serverNow(), seconds: 120, held: true });
+    const wrapper = render(RoundResultsView);
+
+    expect(wrapper.container.querySelector(".round-results__actions")).toBeNull();
+    expect(wrapper.getByRole("status").textContent).toBe("Paused. Waiting for Alice to start the next round.");
+  });
+
+  it("has no Pause or Next after the last round", () => {
+    const store = useGameStore();
+    store.setHost("p2");
+    store.currentRound = 3;
+    store.onResultsTimer({ startTime: store.serverNow(), seconds: 5, held: false });
+
+    expect(render(RoundResultsView).container.querySelector(".round-results__actions")).toBeNull();
   });
 
   it("leaves immediately when no confirmation is required", async () => {
@@ -126,7 +177,7 @@ describe("RoundResultsView", () => {
   it("says the next round is coming, and after the last round that the final results are", () => {
     const store = useGameStore();
     expect(render(RoundResultsView).container.querySelector(".round-results__lead")?.textContent).toContain(
-      "Next round",
+      "next round starts",
     );
 
     store.currentRound = 3;

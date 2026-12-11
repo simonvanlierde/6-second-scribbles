@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from app.categories import service as category_service
+from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import player_lifecycle, rounds
 from app.rooms.manager import GameRoom
@@ -157,3 +158,13 @@ async def test_next_round_hides_the_previous_round_results(room: GameRoom) -> No
 
     assert ROUND_COMPLETE_FIELD not in snapshot
     assert {entry["round"] for entry in snapshot["drawingHistory"]} == {1}
+
+
+async def test_round_results_end_at_a_server_deadline(room: GameRoom) -> None:
+    """round_complete is followed by the countdown the server will act on; here, to the final results."""
+    await _play_round(room, {})
+
+    sent = [json.loads(text)["type"] for text in cast("TestWebSocket", room.players[ANNA].websocket).sent_texts]
+    assert sent.index("round_complete") < sent.index("results_timer")
+    timer = _sent(room, ANNA, "results_timer")
+    assert (timer["seconds"], timer["held"]) == (settings.game_complete_delay_seconds, False)

@@ -1,24 +1,31 @@
 <script lang="ts">
-import { onDestroy, onMount } from "svelte";
+import { onMount } from "svelte";
 import GameHeader from "@/components/game/GameHeader.svelte";
 import LeaveRoomDialog from "@/components/LeaveRoomDialog.svelte";
 import DrawingRevealGrid from "@/components/results/DrawingRevealGrid.svelte";
 import RoundHighlights from "@/components/results/RoundHighlights.svelte";
 import HdAvatar from "@/components/ui/HdAvatar.svelte";
+import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
+import { useGameConnection } from "@/composables/useGameConnection.svelte";
+import { useGameTimer } from "@/composables/useGameTimer.svelte";
 import { useSound } from "@/composables/useSound.svelte";
-import { GAME_TIMINGS } from "@/config/gameConfig";
 import { t } from "@/i18n";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
 const { play } = useSound();
+const { send } = useGameConnection();
 
-let countdown = $state(GAME_TIMINGS.ROUND_RESULTS_COUNTDOWN_S);
 let leaveDialog: { request(): void } | undefined = $state();
-let countdownInterval: number | null = null;
+// The server's deadline; it starts the next round or the final results itself.
+const timer = useGameTimer({
+  startTime: () => store.resultsTimer?.startTime,
+  duration: () => store.resultsTimer?.seconds ?? 0,
+  warningThreshold: 5,
+});
 
 const currentScores = $derived([...store.playersList].sort((a, b) => b.score - a.score));
 
@@ -44,36 +51,32 @@ const resultsByPlayer = $derived.by(() => {
 });
 
 const isLastRound = $derived(store.currentRound >= store.maxRounds);
+const held = $derived(store.resultsTimer?.held ?? false);
+const hostName = $derived((store.hostId && store.players.get(store.hostId)?.name) || t("common.unknown"));
+const status = $derived.by(() => {
+  if (isLastRound) return t("roundResults.upNextFinal");
+  if (!held) return t("roundResults.upNextRound");
+  return store.isHost ? t("roundResults.pausedHost") : t("roundResults.pausedGuest", { name: hostName });
+});
 
 onMount(() => {
   play("reveal");
-  countdownInterval = window.setInterval(() => {
-    countdown--;
-    if (countdown <= 0) {
-      clearInterval(countdownInterval ?? undefined);
-      countdownInterval = null;
-    }
-  }, 1000);
-});
-
-onDestroy(() => {
-  if (countdownInterval) {
-    clearInterval(countdownInterval);
-    countdownInterval = null;
-  }
 });
 </script>
 
   <main class="round-results">
-    <GameHeader timeLeft={countdown} onleave={() => leaveDialog?.request()} />
+    <GameHeader timeLeft={timer.timeLeft} onleave={() => leaveDialog?.request()} />
 
     <div class="round-results__body">
       <div class="round-results__intro">
         <h1 class="round-results__title">{t("roundResults.title", { round: store.currentRound })}</h1>
-        <p class="round-results__lead">
-          {isLastRound ? t("roundResults.finalResultsSoon") : t("roundResults.nextRoundSoon")}
-          {t("common.countdownIn", { count: countdown })}
-        </p>
+        <p class="round-results__lead" role="status">{status}</p>
+        {#if store.isHost && !isLastRound && store.resultsTimer}<div class="round-results__actions">
+          {#if !held}<HdButton variant="secondary" onclick={() => send({ type: "hold_results" })}>
+            {t("roundResults.pause")}
+          </HdButton>{/if}
+          <HdButton onclick={() => send({ type: "advance_round" })}>{t("roundResults.nextRound")}</HdButton>
+        </div>{/if}
       </div>
 
       <DrawingRevealGrid />
@@ -159,6 +162,12 @@ onDestroy(() => {
   font-family: var(--font-body);
   font-size: var(--text-body-md);
   color: var(--color-ink-muted);
+}
+:global(.round-results__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 :global(.round-results__columns) {
   display: grid;

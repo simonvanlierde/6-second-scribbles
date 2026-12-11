@@ -19,6 +19,8 @@ import type {
   RoundResult,
 } from "@/shared/types";
 
+type ResultsTimer = Omit<ServerEventOf<"results_timer">, "type">;
+
 function createGameStore() {
   // --- Drawing ---
   // Raw, so Svelte does not walk every point of the doodle on each fragment;
@@ -132,6 +134,8 @@ function createGameStore() {
   let lastRoundResults = $state<RoundResult[]>([]);
   let lastHighlights = $state<RoundHighlights | null>(null);
   let lastReveal = $state<DrawingReveal[]>([]);
+  // When the server ends the round results, and whether the host is holding them.
+  let resultsTimer = $state<ResultsTimer | null>(null);
   // Session-only accumulators for the end-of-game gallery + stats. Not persisted
   // (base64 PNGs are large) — rebuilt round-by-round as each round completes.
   let drawingHistory = $state<GalleryDrawing[]>([]);
@@ -322,7 +326,12 @@ function createGameStore() {
     // next start_round clears them. currentRound still names the finished round.
     captureRoundDrawings(currentRound);
     enterPhase("round_results");
-    // The server starts the next round after its countdown and sends start_round.
+    // The server sends results_timer next, then start_round or game_complete at its deadline.
+    resultsTimer = null;
+  }
+
+  function onResultsTimer(event: ResultsTimer) {
+    resultsTimer = { startTime: event.startTime, seconds: event.seconds, held: event.held };
   }
 
   function onGameComplete(
@@ -452,6 +461,7 @@ function createGameStore() {
     localPlayerCard = roomState.card ?? ownCard;
     // Sent only while the room shows final results, so a reconnect there sees the award.
     crowdFavorites = roomState.crowdFavorites ?? [];
+    resultsTimer = roomState.resultsTimer ?? null;
     // Only sent while the room shows round results: a reconnect there gets the same screen.
     if (roomState.roundComplete) {
       lastRoundResults = roomState.roundComplete.results;
@@ -612,6 +622,9 @@ function createGameStore() {
       gamePhase = value;
     },
     serverNow,
+    get resultsTimer() {
+      return resultsTimer;
+    },
     get roundStartTime() {
       return roundStartTime;
     },
@@ -789,6 +802,7 @@ function createGameStore() {
     onStartRound,
     onStartGuessing,
     onRoundComplete,
+    onResultsTimer,
     onGameComplete,
     onRestartGame,
     setReadyStatus,

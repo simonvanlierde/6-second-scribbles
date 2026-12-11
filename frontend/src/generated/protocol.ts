@@ -150,6 +150,19 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
           .describe("A drawing that drew the most reactions over the whole game."),
       )
       .optional(),
+    resultsTimer: z
+      .union([
+        z
+          .object({
+            type: z.literal("results_timer"),
+            startTime: z.number().int(),
+            seconds: z.number().int(),
+            held: z.boolean().default(false),
+          })
+          .describe("When the round results end: the server moves on at startTime + seconds."),
+        z.null(),
+      ])
+      .default(null),
     readyCount: z.number().int().default(0),
     totalPlayers: z.number().int().default(0),
     padVisibility: z.boolean(),
@@ -322,6 +335,14 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
   }),
   z
     .object({
+      type: z.literal("results_timer"),
+      startTime: z.number().int(),
+      seconds: z.number().int(),
+      held: z.boolean().default(false),
+    })
+    .describe("When the round results end: the server moves on at startTime + seconds."),
+  z
+    .object({
       type: z.literal("draw_stroke_batch"),
       fragments: z.array(
         z
@@ -463,6 +484,12 @@ export const ClientEventSchema = z.discriminatedUnion("type", [
     type: z.literal("request_game_state"),
     playerId: z.union([z.string().min(1).max(64), z.null()]).default(null),
   }),
+  z
+    .object({ type: z.literal("hold_results") })
+    .describe("The host keeps the round results up until Next or the hold's cap."),
+  z
+    .object({ type: z.literal("advance_round") })
+    .describe("The host starts the next round now instead of at the results deadline."),
   z.object({
     type: z.literal("reaction_send"),
     drawingId: z.string().min(1).max(64),

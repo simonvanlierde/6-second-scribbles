@@ -784,6 +784,26 @@ describe("applyRoomState round state", () => {
       },
     },
     {
+      name: "a reconnect during a paused round results restores the pause and its deadline",
+      first: { gamePhase: "guessing", currentRound: 1 },
+      next: {
+        gamePhase: "round_results",
+        currentRound: 1,
+        resultsTimer: { type: "results_timer", startTime: 1_000, seconds: 120, held: true },
+      },
+      check: (s) => expect(s.resultsTimer).toMatchObject({ startTime: 1_000, seconds: 120, held: true }),
+    },
+    {
+      name: "leaving round results drops the results deadline",
+      first: {
+        gamePhase: "round_results",
+        currentRound: 1,
+        resultsTimer: { type: "results_timer", startTime: 1_000, seconds: 15, held: false },
+      },
+      next: { gamePhase: "drawing", currentRound: 2 },
+      check: (s) => expect(s.resultsTimer).toBeNull(),
+    },
+    {
       name: "the gallery keeps each drawing's prompt and guesses",
       first: { gamePhase: "lobby", currentRound: 0 },
       next: { gamePhase: "final_results", currentRound: 1, drawingHistory: [{ ...gallery(1)[0], ...reveal }] },

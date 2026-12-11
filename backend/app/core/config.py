@@ -84,6 +84,8 @@ class Settings(BaseSettings):
     game_start_delay_seconds: int = 1
     drawing_to_guessing_buffer_seconds: int = 2
     round_results_countdown_seconds: int = 15
+    # How long the host may hold the round results before the next round starts anyway.
+    round_results_hold_seconds: int = 120
     game_complete_delay_seconds: int = 5
     # How long the final results stay up before the server sends the room back to the lobby.
     final_results_restart_seconds: int = 180

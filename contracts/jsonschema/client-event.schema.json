@@ -1,12 +1,14 @@
 {
   "discriminator": {
     "mapping": {
+      "advance_round": "#/$defs/AdvanceRoundEvent",
       "cast_kick_vote": "#/$defs/CastKickVoteEvent",
       "default_locale_update": "#/$defs/DefaultLocaleUpdateEvent",
       "draw_stroke": "#/$defs/DrawStrokeEvent",
       "draw_stroke_partial": "#/$defs/DrawStrokePartialEvent",
       "drawpad_clear": "#/$defs/DrawpadClearEvent",
       "heartbeat": "#/$defs/HeartbeatEvent",
+      "hold_results": "#/$defs/HoldResultsEvent",
       "initiate_kick": "#/$defs/InitiateKickEvent",
       "join": "#/$defs/JoinEvent",
       "leave": "#/$defs/LeaveEvent",
@@ -526,6 +528,32 @@
       },
       "required": ["type"],
       "title": "RequestGameStateEvent",
+      "type": "object"
+    },
+    {
+      "description": "The host keeps the round results up until Next or the hold's cap.",
+      "properties": {
+        "type": {
+          "const": "hold_results",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": ["type"],
+      "title": "HoldResultsEvent",
+      "type": "object"
+    },
+    {
+      "description": "The host starts the next round now instead of at the results deadline.",
+      "properties": {
+        "type": {
+          "const": "advance_round",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": ["type"],
+      "title": "AdvanceRoundEvent",
       "type": "object"
     },
     {
