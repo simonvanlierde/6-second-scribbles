@@ -17,8 +17,8 @@ from app.rooms import kick_vote, player_lifecycle
 from app.rooms import manager as manager_module
 from app.rooms import router as room_router
 from app.rooms.manager import ClientRoomLimitError, GameRoom, PlayerInfo, RoomCapacityError, RoomManager, room_manager
-from app.rooms.player_lifecycle import KICKED_ERROR
-from tests.constants import FULL, JOIN_ERROR, ROOM_FULL
+from app.rooms.player_lifecycle import JoinRefusedError
+from tests.constants import FULL, JOIN_ERROR, KICKED, ROOM_FULL
 from tests.support import TestWebSocket, as_websocket
 
 WS_TRY_AGAIN_LATER = 1013
@@ -137,8 +137,9 @@ class TestPlayerLimitEnforcement:
 
         assert len(room.players) == 10
 
-        with pytest.raises(ValueError, match="Room is full"):
+        with pytest.raises(JoinRefusedError, match="Room is full") as refused:
             await player_lifecycle.add_player(room, PLAYER_11_ID, "Player 11", as_websocket(make_ws()))
+        assert refused.value.code == ROOM_FULL
 
         assert len(room.players) == 10
 
@@ -158,7 +159,7 @@ class TestPlayerLimitEnforcement:
         await player_lifecycle.add_player(room, "player_10", "Player 10", as_websocket(make_ws()))
         assert len(room.players) == 10
 
-        with pytest.raises(ValueError, match="Room is full"):
+        with pytest.raises(JoinRefusedError, match="Room is full"):
             await player_lifecycle.add_player(room, "player_5", "Player 5", as_websocket(make_ws()))
 
 
@@ -295,8 +296,9 @@ async def test_kicked_player_cannot_rejoin(make_ws: Callable[..., TestWebSocket]
 
     await kick_vote.kick_player(room, "troll")
 
-    with pytest.raises(ValueError, match=KICKED_ERROR):
+    with pytest.raises(JoinRefusedError) as refused:
         await player_lifecycle.add_player(room, "troll", "Troll", as_websocket(make_ws()), rejoin_key="troll-key")
+    assert refused.value.code == KICKED
     await room.scheduler.shutdown()
 
 

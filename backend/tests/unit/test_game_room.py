@@ -18,7 +18,7 @@ from app.rooms import actions, kick_vote, player_lifecycle, rounds
 from app.rooms import manager as manager_module
 from app.rooms.kick_vote import HOST_CANNOT_BE_VOTE_KICKED_ERROR, VOTE_KICK_PUBLIC_ONLY_ERROR, get_required_votes
 from app.rooms.manager import GameRoom, PlayerInfo, RoomManager
-from app.rooms.player_lifecycle import ABSENT_BINDING_GRACE_SECONDS, MAX_ABSENT_BINDINGS, SEATS_BUSY_ERROR
+from app.rooms.player_lifecycle import ABSENT_BINDING_GRACE_SECONDS, MAX_ABSENT_BINDINGS, JoinRefusedError
 from app.rooms.protocol import (
     DrawpadClearEvent,
     DrawStrokeBatchServerEvent,
@@ -30,6 +30,7 @@ from app.rooms.session import RoomWebSocketSession
 from app.rooms.state import GuessSubmissionState, PlayerPromptAssignmentState
 from tests.constants import (
     HOST_ONE,
+    IDENTITY_CONFLICT,
     KICK_VOTE_STARTED,
     KICK_VOTE_UPDATED,
     MEDIUM,
@@ -45,6 +46,7 @@ from tests.constants import (
     ROOM_NO_CATEGORIES,
     ROOM_STATE,
     ROUND_COMPLETE,
+    SEATS_BUSY,
     TEST_ROOM_ID,
 )
 from tests.support import TestWebSocket, as_websocket
@@ -161,10 +163,11 @@ class TestGameRoom:
             game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws_alice), user_id="user-alice"
         )
 
-        with pytest.raises(ValueError, match="identity_conflict"):
+        with pytest.raises(JoinRefusedError) as refused:
             await player_lifecycle.add_player(
                 game_room, PLAYER_ONE_ID, "Mallory", as_websocket(ws_mallory), user_id="user-mallory"
             )
+        assert refused.value.code == IDENTITY_CONFLICT
 
         # Alice keeps her seat, host role, and live socket — no takeover occurred.
         assert game_room.host_id == PLAYER_ONE_ID
@@ -1337,8 +1340,9 @@ async def test_absent_player_bindings_are_bounded(make_ws: Callable[..., TestWeb
         )
         await player_lifecycle.remove_player(room, f"visitor-{i}")
 
-    with pytest.raises(ValueError, match=SEATS_BUSY_ERROR):
+    with pytest.raises(JoinRefusedError) as refused:
         await player_lifecycle.add_player(room, LATECOMER, "Late", as_websocket(make_ws()), rejoin_key="late-key")
+    assert refused.value.code == SEATS_BUSY
 
     departed_at = room.metadata.player_departed_at
     for pid in departed_at:
