@@ -269,7 +269,7 @@ Single page column, desktop first. Views centre at 1100 to 1200 px (`max-width`)
 and use a two-column grid (`1.4fr 1fr` on results, `minmax(300px, 500px) 1fr` in the lobby) that
 collapses to one column at 768 px (900 px in the lobby). Spacing follows a 4 px base
 (4, 8, 12, 16, 20, 24, 32). In-game screens (drawing, guessing) lock to `100dvh` with an internal
-scroll, under a dark game header that holds back, mute, timer, round and score.
+scroll, under a dark game header that holds back, mute, timer, round, score and settings.
 
 Phones (target of roadmap step 1): the prompt list, toolbar, canvas and Finish stack in one column.
 The canvas keeps at least 260 px of height, Finish stays in view, and the guess list scrolls inside
@@ -333,8 +333,9 @@ ballpoint-blue outline with a 2 px offset.
 ### Navigation
 
 - **Game header:** an ink-coloured bar (inverts in dark mode) with a back button, mute, the yellow
-  timer, round and score. The timer pulses on the last 10 s, in red.
-- **Settings:** a gear button fixed top right on every screen.
+  timer, round, score and the settings gear. At 360 px and below the mute button hides; Settings
+  holds the same switch. The timer pulses on the last 10 s, in red.
+- **Settings:** a gear button fixed top right on every screen without a game header.
 
 ### Drawing canvas (signature)
 
