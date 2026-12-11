@@ -43,7 +43,7 @@ e2e-dev:
     # the group holds the caller, which would die too.
     trap 'trap - EXIT INT TERM; kill $(jobs -p) 2>/dev/null || true' EXIT INT TERM
     port="${BACKEND_PORT:-8000}"
-    (cd ../backend && ROOM_CREATION_RATE_LIMIT=1000 MAX_ROOMS_PER_CLIENT=1000 exec \
+    (cd ../backend && ROOM_CREATION_RATE_LIMIT=1000 MAX_ROOMS_PER_CLIENT=1000 AUTH_GUEST_DAILY_LIMIT=100000 exec \
         uv run uvicorn app.main:app --host localhost --port "$port") &
     until curl -sf "http://localhost:$port/api/health" >/dev/null; do sleep 1; done
     pnpm run dev -- --host localhost

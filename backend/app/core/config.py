@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     session_cookie_name: str = "scribbles_session"
     auth_guest_rate_limit: int = 20
     auth_guest_rate_window_seconds: int = 60
+    # Guest sign-ups one IP (or IPv6 /64) may make per day. A visitor needs one per
+    # 30-day session; the cap keeps a few networks from filling Redis with sessions.
+    auth_guest_daily_limit: int = 30
     category_locale_availability_ttl_seconds: int = 120
     category_cache_ttl_seconds: int = 60 * 60 * 24
 
@@ -128,6 +131,10 @@ class Settings(BaseSettings):
                     "Wildcard origin ('*') is not permitted in production. "
                     "Set `allowed_origins` to a concrete list of origins in .env.prod."
                 )
+                raise ValueError(msg)
+            # The default is the dev password from .env.example.
+            if self.postgres_password == type(self).model_fields["postgres_password"].default:
+                msg = "Production ENV detected with the default database password. Set POSTGRES_PASSWORD in .env.prod."
                 raise ValueError(msg)
         return self
 

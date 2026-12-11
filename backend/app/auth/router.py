@@ -35,11 +35,18 @@ async def create_guest_auth_session(
     db: AsyncSessionDep,
 ) -> UserResponse:
     """Create a guest user and authenticated session."""
+    client = get_client_identifier(http_request)
     await enforce_rate_limit(
         bucket="auth_guest",
-        identifier=get_client_identifier(http_request),
+        identifier=client,
         limit=settings.auth_guest_rate_limit,
         window_seconds=settings.auth_guest_rate_window_seconds,
+    )
+    await enforce_rate_limit(
+        bucket="auth_guest_daily",
+        identifier=client,
+        limit=settings.auth_guest_daily_limit,
+        window_seconds=60 * 60 * 24,
     )
     user = await create_guest_user(
         db,

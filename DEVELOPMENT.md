@@ -127,7 +127,8 @@ two files that git does not track:
 - `.env`, from [`.env.example`](.env.example): the tunnel token, plus `COMPOSE_FILE` and `COMPOSE_PROFILES`, so
   a plain `docker compose up -d` runs the prod config with `cloudflared`.
 - `backend/.env.prod`, from `backend/.env.example`: the database password and `ALLOWED_ORIGINS` set to the
-  site's origin. The backend refuses to start in prod without `ALLOWED_ORIGINS`.
+  site's origin. The backend refuses to start in prod without `ALLOWED_ORIGINS`, or with the example's
+  database password `password`.
 
 Before you update, read the `[Unreleased]` section of [CHANGELOG.md](CHANGELOG.md) for upgrade notes. To update,
 run this in the checkout on the app server:

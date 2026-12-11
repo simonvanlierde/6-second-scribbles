@@ -8,6 +8,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Upgrade notes
 
+- Before deploying, check that `POSTGRES_PASSWORD` in `backend/.env.prod` is not `password`, or the backend will not start. If it is, change the password in the running database first, because Postgres reads `POSTGRES_PASSWORD` only when it creates its volume: run `docker compose exec database psql -U postgres -c '\password postgres'` (with your `POSTGRES_USER` if it is not `postgres`), then put the same password in `backend/.env.prod`. Recreate the cache container (`just up-prod` does) so it picks up the memory cap; Redis saves its snapshot on shutdown, so saved rooms and sessions come back.
 - Deploy the frontend and backend together. Refresh any open game tabs. The WebSocket contract changed: a join must carry a rejoin key, and the room state carries the server's clock. The word decks and the database have no changes, so no reseed or migration is needed.
 
 ### Added
@@ -62,6 +63,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rate limits now count all addresses in an IPv6 /64 network as one client, so one network cannot get around the limits on guest sign-ups and new rooms by switching addresses.
 - A seat first joined without a rejoin key could be taken over by anyone who joined with its player id. Every join now needs a rejoin key.
 - For contributors: Ctrl-C on `just dev` now stops the Vite server too.
+- Redis has a memory cap of 96 MB. When it fills up, it drops the guest sessions that were idle longest, instead of growing until the container is killed and every saved room is lost with it. One network can now create at most 30 guest sign-ups a day.
+- The backend refuses to start in production with the example database password `password`.
 
 ## [0.4.0] - 2026-11-11
 
