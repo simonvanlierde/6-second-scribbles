@@ -68,12 +68,12 @@ repos:
 
   # Runs from its own image: nothing to install, but it needs the Docker daemon.
   - repo: https://github.com/hadolint/hadolint
-    rev: 2eece55955ced00200be9729e9728cb7dacca505 # frozen: v2.15.1
+    rev: 362774a60f0f9bec4aabb7c6c367a7c40630ee00 # frozen: v2.16.1
     hooks:
       - id: hadolint-docker
 
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: bbae6c7d03f733058116f922c835a7fd500ce30a # frozen: v0.3.10
+    rev: 0bed07a4161aeba394138efd3aa7ff0eb1e21e99 # frozen: v0.4.1
     hooks:
       - id: rumdl
         args: [--fix]
