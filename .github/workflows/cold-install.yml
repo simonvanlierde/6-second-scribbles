@@ -38,7 +38,7 @@ jobs:
           # The weekly run saves the cache; a pull request only reads it.
           save-cache: ${{ github.event_name != 'pull_request' }}
           version: "0.13.6"
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: just@1.59.0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
