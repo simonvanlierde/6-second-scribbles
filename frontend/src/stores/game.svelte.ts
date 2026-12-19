@@ -106,6 +106,9 @@ class GameStore {
     // The server only assigns colour tokens, so a room colour is an AvatarColor.
     (this.localPlayer?.color as AvatarColor | undefined) ?? this.localPlayerColor ?? AVATAR_COLORS[0],
   );
+  // The name the room shows for the local player ("Sam 2", cleaned), else the typed one, which
+  // stays in localPlayerName so the next join sends it again.
+  localDisplayName = $derived(this.localPlayer?.name || this.localPlayerName);
   playersList = $derived(Array.from(this.players.values()));
   canStartGame = $derived(this.players.size >= 2 && this.gamePhase === "lobby");
   isHost = $derived(this.hostId === this.localPlayerId);

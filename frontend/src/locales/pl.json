@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "Kody pokoju mają 6 znaków z A–Z i 0–9. Sprawdź kod i spróbuj ponownie.",
   "roomEntry.tryGoBack": "Spróbuj wrócić do lobby i ponownie wpisać kod.",
   "roomEntry.nameRequired": "Wpisz swoje imię, aby dołączyć",
+  "roomEntry.nameNotVisible": "Imię musi mieć co najmniej jedną literę, cyfrę lub symbol",
   "roomEntry.yourName": "Twoje imię",
   "roomEntry.back": "Wstecz",
   "roomEntry.backToHome": "Powrót do strony głównej",

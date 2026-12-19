@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "房间代码为 6 位，使用 A–Z 和 0–9。请检查代码后再试。",
   "roomEntry.tryGoBack": "试着返回大厅并重新输入代码。",
   "roomEntry.nameRequired": "输入你的名字才能加入",
+  "roomEntry.nameNotVisible": "名字里至少要有一个文字、数字或符号",
   "roomEntry.yourName": "你的名字",
   "roomEntry.back": "返回",
   "roomEntry.backToHome": "返回首页",

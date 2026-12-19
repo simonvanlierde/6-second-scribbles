@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, field_validator
 
 from app.core.types import (
     Difficulty,
@@ -36,6 +37,65 @@ OBSERVER_ID = "observer"
 # A finished round drawing as the client encodes it (lib/drawingImage.ts). Anything
 # else would be stored and replayed to every viewer as an <img> source.
 DRAWING_DATA_URL_PATTERN = r"^data:image/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]*={0,2}$"
+# Longest name clean_player_name keeps; the frontend's name inputs use the same limit. The wire
+# bound stays at 80 so the client schema, and pages loaded before a deploy, stay as they were.
+PLAYER_NAME_MAX_LENGTH = 20
+# Thai, Devanagari or Hebrew stack two or three marks on a letter; more is a mark flood.
+MAX_COMBINING_RUN = 4
+# Letters that render as nothing, so a name made of them looks blank.
+_BLANK_LETTERS = frozenset("\u115f\u1160\u2800\u3164\uffa0")
+# A name needs one letter, number, punctuation mark or symbol (Unicode major categories).
+_VISIBLE_CATEGORIES = frozenset("LNPS")  # cspell: disable-line
+# ZWNJ and ZWJ shape Persian and Indic text and join emoji (U+1F9D1 U+200D U+1F3A8 is one
+# artist), so they stay between two visible non-ASCII characters; in Latin text they only hide.
+NAME_JOINERS = "\u200c\u200d"
+# Tag digits, tag letters and the cancel tag spell a subdivision flag after U+1F3F4 (Scotland).
+_FLAG_TAGS = frozenset(map(chr, [*range(0xE0030, 0xE003A), *range(0xE0061, 0xE007B), 0xE007F]))
+_BLACK_FLAG = "\U0001f3f4"
+_JOINABLE_CATEGORIES = frozenset("LMNPS")  # cspell: disable-line
+
+
+def _joinable(char: str) -> bool:
+    return ord(char) > 0x7F and unicodedata.category(char)[0] in _JOINABLE_CATEGORIES and char not in _BLANK_LETTERS
+
+
+def clean_player_name(raw: str) -> str:
+    """Return the name to show for `raw`, or raise ValueError when nothing visible is left.
+
+    Drops control and format characters (bidi overrides and isolates, zero-width characters)
+    except a joiner between two joinable characters and the tags of a flag, combining marks past
+    MAX_COMBINING_RUN in a row and blank letters; folds whitespace runs to one space, then trims
+    to PLAYER_NAME_MAX_LENGTH.
+    """
+    text = unicodedata.normalize("NFC", raw)
+    kept: list[str] = []
+    marks = 0
+    for i, char in enumerate(text):
+        if char.isspace():
+            char = " "  # noqa: PLW2901 - tabs and newlines count as spaces
+        category = unicodedata.category(char)
+        if char in NAME_JOINERS:
+            # The previous character must be the kept one, so a run of joiners keeps none.
+            keep = bool(kept) and kept[-1] == text[i - 1] and _joinable(kept[-1])
+            keep = keep and i + 1 < len(text) and _joinable(text[i + 1])
+        elif char in _FLAG_TAGS:
+            keep = bool(kept) and (kept[-1] == _BLACK_FLAG or kept[-1] in _FLAG_TAGS)
+        else:
+            keep = category not in {"Cc", "Cf"} and char not in _BLANK_LETTERS
+        if not keep:
+            continue
+        marks = marks + 1 if category in {"Mn", "Me"} else 0
+        if marks <= MAX_COMBINING_RUN:
+            kept.append(char)
+    name = " ".join("".join(kept).split())[:PLAYER_NAME_MAX_LENGTH].rstrip(" " + NAME_JOINERS)
+    if not any(unicodedata.category(char)[0] in _VISIBLE_CATEGORIES for char in name):
+        msg = "name has no visible characters"
+        raise ValueError(msg)
+    return name
+
+
+PlayerName = Annotated[str, Field(max_length=80), AfterValidator(clean_player_name)]
+
 # Same bound as ws_max_message_bytes: a longer drawing cannot arrive in one frame anyway.
 MAX_DRAWING_CHARS = 64 * 1024
 
@@ -71,7 +131,7 @@ class ClientTargetPlayerEventModel(ClientEventModel):
 
 class JoinEvent(ClientPlayerEventModel):
     type: Literal["join"]
-    name: str = Field(max_length=80)
+    name: PlayerName
     preferred_locale: LanguageCode | None = Field(default=None, alias="preferredLocale")
     preferred_color: str | None = Field(default=None, alias="preferredColor")
     # Client-held secret for this player_id. player_ids are public (every roster

@@ -8,6 +8,7 @@ import { QuickPlayResponseSchema, RoomStatusResponseSchema } from "@/generated/a
 import { t } from "@/i18n";
 import { apiRequest } from "@/lib/api";
 import { generateRandomName } from "@/shared/nameGenerator";
+import { hasVisibleName } from "@/shared/playerName";
 import { isValidRoomCode, normalizeRoomCode } from "@/shared/roomCode";
 import { useGameStore } from "@/stores/game.svelte";
 
@@ -51,7 +52,7 @@ async function handleJoinRoom() {
 }
 
 async function handleQuickPlay() {
-  if (!store.localPlayerName.trim()) {
+  if (!hasVisibleName(store.localPlayerName)) {
     store.localPlayerName = generateRandomName();
   }
   isQuickPlaying = true;

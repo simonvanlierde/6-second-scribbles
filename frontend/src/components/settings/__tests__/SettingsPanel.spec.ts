@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import SettingsPanel from "@/components/settings/SettingsPanel.svelte";
 import { AVATAR_COLORS } from "@/composables/useAvatar";
 import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
+import { PLAYER_NAME_MAX_LENGTH } from "@/config/gameConfig";
 import { useGameStore } from "@/stores/game.svelte";
 
 vi.mock("@/composables/useLocaleAvailability.svelte", () => ({
@@ -35,6 +36,7 @@ describe("SettingsPanel", () => {
     const input = Array.from(w.container.querySelectorAll("input[type='text']")).find((i) => i.tagName === "INPUT");
     expect(input).toBeTruthy();
     expect((input as HTMLInputElement | undefined)?.value).toBe("Simon");
+    expect((input as HTMLInputElement | undefined)?.maxLength).toBe(PLAYER_NAME_MAX_LENGTH);
   });
 
   it("renders three theme options in the appearance segmented control", () => {

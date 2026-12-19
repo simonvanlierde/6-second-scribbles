@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "ルームコードは A–Z と 0–9 を使う 6 文字です。コードを確認してもう一度試してください。",
   "roomEntry.tryGoBack": "ロビーに戻ってコードをもう一度入力してください。",
   "roomEntry.nameRequired": "参加するには名前を入力してください",
+  "roomEntry.nameNotVisible": "名前には文字・数字・記号のどれかを1つ以上入れてください",
   "roomEntry.yourName": "あなたの名前",
   "roomEntry.back": "戻る",
   "roomEntry.backToHome": "ホームに戻る",

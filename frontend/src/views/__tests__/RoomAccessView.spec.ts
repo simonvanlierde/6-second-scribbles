@@ -192,6 +192,22 @@ describe("RoomAccessView", () => {
     expect(input.hasAttribute("aria-invalid")).toBe(false);
   });
 
+  it("says why a name of only invisible characters cannot join", async () => {
+    pointer("coarse");
+    useGameStore().localPlayerName = "\u200b\u3164";
+    const wrapper = render(RoomAccessView);
+    await flushPromises();
+    await tick();
+
+    await fireEvent.click(buttonNamed(wrapper.container, /join room/i)!);
+    await tick();
+
+    expect(wrapper.container.querySelector("#join-hint")?.textContent).toContain(
+      "Your name needs at least one letter, number or symbol",
+    );
+    expect(connectMock).not.toHaveBeenCalled();
+  });
+
   it("stops phones from autocorrecting the player name", async () => {
     const wrapper = render(RoomAccessView);
     await flushPromises();
