@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from app.rooms.manager import GameRoom
 
 # Distinct enough that no room code, id or message text contains them by chance.
-NAMES = {"p1": "Zelda Quillfeather", "p2": "Bram Inkwell", "p3": "Odette Smudge", "p4": "Kasimir Doodle"}
+NAMES = {"p1": "Penelope Inkwell", "p2": "Marcus Smudge", "p3": "Olive Scribble", "p4": "Felix Doodle"}
 
 
 async def _fill(room: GameRoom) -> None:
