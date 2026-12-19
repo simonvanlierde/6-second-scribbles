@@ -9,10 +9,13 @@ import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
+import { showNotification } from "@/composables/notifications.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
+import { saveFiles } from "@/composables/useDrawingExport";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { useSound } from "@/composables/useSound.svelte";
-import { t } from "@/i18n";
+import { i18n, t } from "@/i18n";
+import { buildGameSheet, renderGameSheet } from "@/lib/gameSheet";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
@@ -20,6 +23,7 @@ const { send } = useGameConnection();
 const { play } = useSound();
 
 let isReady = $state(false);
+let savingSheet = $state(false);
 let leaveDialog: { request(): void } | undefined = $state();
 
 const finalScores = $derived(store.getFinalScores());
@@ -72,6 +76,25 @@ function playAgain() {
 function backToLobby() {
   send({ type: "restart_game" });
   store.onRestartGame();
+}
+
+async function saveSheet() {
+  savingSheet = true;
+  try {
+    const date = new Date();
+    const sheet = buildGameSheet({
+      scores: finalScores,
+      drawings: store.drawingHistory,
+      rounds: store.currentRound,
+      date,
+      locale: i18n.locale,
+    });
+    await saveFiles(await renderGameSheet(sheet, date));
+  } catch {
+    showNotification(() => t("finalResults.sheetFailed"), "error");
+  } finally {
+    savingSheet = false;
+  }
 }
 
 onMount(() => {
@@ -141,7 +164,12 @@ onMount(() => {
           </HdCard>
         </section>
 
-        <section class="final-results__col"><AllDrawingsGallery drawings={store.drawingHistory} /></section>
+        <section class="final-results__col">
+          <HdButton class="final-results__sheet" variant="secondary" disabled={savingSheet} onclick={saveSheet}>
+            {savingSheet ? t("finalResults.savingSheet") : t("finalResults.saveSheet")}
+          </HdButton>
+          <AllDrawingsGallery drawings={store.drawingHistory} />
+        </section>
       </div>
 
       <div class="final-cta">

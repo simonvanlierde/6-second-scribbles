@@ -46,6 +46,24 @@ let storeMock: StoreMock;
 
 const START_GAME = { type: "start_game", difficulty: "hard", rounds: 3, drawingTimeLimit: 45, guessingTimeLimit: 30 };
 
+const renderSheetMock = vi.fn();
+const saveFilesMock = vi.fn();
+const notifyMock = vi.fn();
+
+vi.mock("@/lib/gameSheet", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/gameSheet")>()),
+  renderGameSheet: (...args: unknown[]) => renderSheetMock(...args),
+}));
+
+vi.mock("@/composables/useDrawingExport", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/composables/useDrawingExport")>()),
+  saveFiles: (...args: unknown[]) => saveFilesMock(...args),
+}));
+
+vi.mock("@/composables/notifications.svelte", () => ({
+  showNotification: (...args: unknown[]) => notifyMock(...args),
+}));
+
 vi.mock("@/router", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
@@ -101,6 +119,9 @@ beforeEach(() => {
   pushMock.mockClear();
   sendMock.mockClear();
   playMock.mockClear();
+  renderSheetMock.mockReset();
+  saveFilesMock.mockClear();
+  notifyMock.mockClear();
   storeMock = createStoreMock([
     { playerId: "p1", playerName: "Alice", score: 42 },
     { playerId: "p2", playerName: "Bob", score: 21 },
@@ -260,6 +281,33 @@ describe("ResultsView", () => {
       storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], { drawingHistory });
       expect(favorite()).toBeNull();
     });
+  });
+
+  it("saves the game sheet for the whole game, without the room code", async () => {
+    const files = [new File(["png"], "before-the-ink-dries-2026-12-19.png", { type: "image/png" })];
+    renderSheetMock.mockResolvedValueOnce(files);
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(saveFilesMock).toHaveBeenCalledWith(files));
+    const sheet = renderSheetMock.mock.calls[0]?.[0];
+    expect(sheet.standings.map((s: { name: string }) => s.name)).toEqual(["Alice", "Bob"]);
+    expect(JSON.stringify(sheet)).not.toContain(storeMock.roomCode);
+    await vi.waitFor(() =>
+      expect((getByRole("button", { name: "Save game sheet" }) as HTMLButtonElement).disabled).toBe(false),
+    );
+  });
+
+  it("says so when the game sheet cannot be made", async () => {
+    renderSheetMock.mockRejectedValueOnce(new Error("no canvas"));
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(notifyMock).toHaveBeenCalledWith(expect.any(Function), "error"));
+    expect(notifyMock.mock.calls[0]?.[0]()).toBe("We couldn't make the game sheet. Try again.");
+    expect(saveFilesMock).not.toHaveBeenCalled();
   });
 
   it("plays the winner stinger once on mount", () => {

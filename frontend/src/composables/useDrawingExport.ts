@@ -1,5 +1,5 @@
 /**
- * Save a single drawing as a PNG.
+ * Save a single drawing as a PNG, and share or download any finished images.
  *
  * New drawings arrive as opaque WebP over the drawing paper colour
  * (lib/drawingImage.ts); older or fallback ones can be transparent PNGs. The
@@ -26,10 +26,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function shareFile(file: File): Promise<boolean> {
-  if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) return false;
+async function shareFiles(files: File[]): Promise<boolean> {
+  if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files })) return false;
   try {
-    await navigator.share({ files: [file] });
+    await navigator.share({ files });
   } catch (error) {
     // The player closed the sheet: that is their answer, not a reason to download.
     if (error instanceof DOMException && error.name === "AbortError") return true;
@@ -38,13 +38,19 @@ async function shareFile(file: File): Promise<boolean> {
   return true;
 }
 
-function download(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
+function download(file: File): void {
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+}
+
+/** Offer the images to the share sheet on a phone, else download each one. Nothing leaves the device otherwise. */
+export async function saveFiles(files: File[]): Promise<void> {
+  if (await shareFiles(files)) return;
+  for (const file of files) download(file);
 }
 
 export function useDrawingExport() {
@@ -65,8 +71,7 @@ export function useDrawingExport() {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) return;
 
-    if (await shareFile(new File([blob], filename, { type: "image/png" }))) return;
-    download(blob, filename);
+    await saveFiles([new File([blob], filename, { type: "image/png" })]);
   }
 
   return { exportDrawing };

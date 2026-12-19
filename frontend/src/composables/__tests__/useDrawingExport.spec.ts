@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useDrawingExport } from "@/composables/useDrawingExport";
+import { saveFiles, useDrawingExport } from "@/composables/useDrawingExport";
 import { DRAWING_PAPER } from "@/config/drawing";
 
 class FakeImage {
@@ -94,12 +94,26 @@ describe("useDrawingExport", () => {
 
     await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
 
-    expect(URL.createObjectURL).toHaveBeenCalledWith(png);
+    expect(URL.createObjectURL).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "scribble-alice-r2.png", size: png.size }),
+    );
     expect(anchor.href).toBe("blob:drawing");
     expect(anchor.download).toBe("scribble-alice-r2.png");
     expect(anchor.click).toHaveBeenCalledOnce();
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:drawing");
+  });
+
+  it("shares several images in one sheet, or downloads each one", async () => {
+    const files = ["sheet-1.png", "sheet-2.png"].map((name) => new File([png], name, { type: "image/png" }));
+    const share = stubShare(true, () => Promise.resolve());
+    await saveFiles(files);
+    expect(share).toHaveBeenCalledWith({ files });
+
+    stubShare(false, () => Promise.resolve());
+    await saveFiles(files);
+    expect(anchor.click).toHaveBeenCalledTimes(2);
+    expect(anchor.download).toBe("sheet-2.png");
   });
 });

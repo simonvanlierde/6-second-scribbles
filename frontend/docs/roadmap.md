@@ -54,9 +54,8 @@ motion is respected.
 
 ## 3. Game-night keepsakes
 
-Status: not started.
+Status: device export done.
 
-Players can save a single drawing from the final results today. Extend that into
-one sheet of the shared wall, with the drawings and the funny guesses, that players
-can share or download to their device. Start with device export; persistent web
+Players can save a single drawing, or the whole game as a sheet with the drawings
+and the funny guesses, and share or download it on their device. Persistent web
 links and a server gallery are outside this milestone.
