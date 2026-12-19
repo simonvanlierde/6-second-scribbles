@@ -188,6 +188,10 @@ export function handleServerEvent(message: ServerEvent, ctx: HandlerContext): vo
       }
       break;
 
+    case "privacy_changed":
+      store.isPrivateRoom = message.isPrivate;
+      break;
+
     // ── Reactions ──
 
     case "reaction_received":

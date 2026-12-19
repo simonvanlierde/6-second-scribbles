@@ -21,6 +21,7 @@
       "player_left": "#/$defs/PlayerLeftEvent",
       "player_presence": "#/$defs/PlayerPresenceEvent",
       "player_ready_error": "#/$defs/PlayerReadyErrorEvent",
+      "privacy_changed": "#/$defs/PrivacyChangedEvent",
       "protocol_error": "#/$defs/ProtocolErrorEvent",
       "reaction_received": "#/$defs/ReactionReceivedServerEvent",
       "ready_status": "#/$defs/ReadyStatusEvent",
@@ -1897,6 +1898,22 @@
       },
       "required": ["type"],
       "title": "PadVisibilityEvent",
+      "type": "object"
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "privacy_changed",
+          "title": "Type",
+          "type": "string"
+        },
+        "isPrivate": {
+          "title": "Isprivate",
+          "type": "boolean"
+        }
+      },
+      "required": ["isPrivate", "type"],
+      "title": "PrivacyChangedEvent",
       "type": "object"
     }
   ]

@@ -78,6 +78,17 @@ describe("client message handlers", () => {
     expect(store.localPadVisible).toBe(true);
   });
 
+  it("applies privacy_changed to the store", () => {
+    const store = useGameStore();
+    store.isPrivateRoom = true;
+    const { handleMessage } = useGameConnection();
+
+    handleMessage({ type: "privacy_changed", isPrivate: false });
+    expect(store.isPrivateRoom).toBe(false);
+    handleMessage({ type: "privacy_changed", isPrivate: true });
+    expect(store.isPrivateRoom).toBe(true);
+  });
+
   it("applies settings_update to the store", () => {
     const store = useGameStore();
     store.localPlayerId = "p2";

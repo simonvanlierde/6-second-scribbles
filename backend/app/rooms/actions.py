@@ -265,7 +265,8 @@ async def handle_privacy_changed(session: RoomWebSocketSession, event: PrivacyCh
     if not await require_host(session, "change room privacy"):
         return
     session.room.metadata.is_private = event.is_private
-    await session.room.persist()
+    # Everyone needs it: vote kicks are shown only in public rooms.
+    await broadcast_and_persist(session, event)
 
 
 async def handle_initiate_kick(session: RoomWebSocketSession, event: InitiateKickEvent) -> None:
