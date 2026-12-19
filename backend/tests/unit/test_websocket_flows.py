@@ -184,6 +184,13 @@ def test_room_state_carries_the_server_clock(test_client: TestClient) -> None:
         assert before <= server_time <= int(time.time() * 1000)
 
 
+def _make_public(host_ws: WebSocketTestSession) -> None:
+    """Make the host's room public; the state reply orders later messages after the change."""
+    send_json(host_ws, {"type": "privacy_changed", "isPrivate": False})
+    send_json(host_ws, {"type": "request_game_state"})
+    receive_json(host_ws)
+
+
 def test_public_room_player_can_vote_kick_non_host_player(test_client: TestClient) -> None:
     """Non-host players can vote-kick other non-hosts in public rooms."""
     with joined_players(
@@ -191,6 +198,7 @@ def test_public_room_player_can_vote_kick_non_host_player(test_client: TestClien
         "VKICK1",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB), JoinedPlayer(PLAYER_3, CHARLIE)],
     ) as (ws1, ws2, ws3):
+        _make_public(ws1)
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_3})
 
         for ws in (ws1, ws2, ws3):
@@ -214,7 +222,8 @@ def test_public_room_players_cannot_vote_kick_the_host(test_client: TestClient) 
         test_client,
         "CODE15",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB)],
-    ) as (_ws1, ws2):
+    ) as (ws1, ws2):
+        _make_public(ws1)
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_1})
 
         assert receive_json(ws2) == {
@@ -225,13 +234,12 @@ def test_public_room_players_cannot_vote_kick_the_host(test_client: TestClient) 
 
 
 def test_private_room_players_cannot_start_vote_kick(test_client: TestClient) -> None:
-    """Vote-kick is hidden and rejected for private rooms."""
+    """Vote-kick is rejected in a private room, which a new room is."""
     with joined_players(
         test_client,
         "CODE18",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB), JoinedPlayer(PLAYER_3, CHARLIE)],
-    ) as (ws1, ws2, _ws3):
-        send_json(ws1, {"type": "privacy_changed", "isPrivate": True})
+    ) as (_ws1, ws2, _ws3):
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_3})
 
         assert receive_json(ws2) == {
