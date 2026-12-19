@@ -105,7 +105,7 @@ async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
         return
 
     try:
-        _player, is_reconnecting_host = await player_lifecycle.add_player(
+        player, is_reconnecting_host = await player_lifecycle.add_player(
             session.room,
             event.player_id,
             event.name,
@@ -127,7 +127,7 @@ async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
     await session.room.broadcast(
         PlayerJoinedEvent(
             playerId=event.player_id,
-            name=event.name,
+            name=player.name,
             players=session.room.get_player_list(),
             isHost=event.player_id == session.room.host_id,
         ),

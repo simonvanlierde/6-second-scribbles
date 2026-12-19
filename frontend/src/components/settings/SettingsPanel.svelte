@@ -9,6 +9,7 @@ import { getAvatarInitial } from "@/composables/useAvatar";
 import { useSettingsPanel } from "@/composables/useSettingsPanel.svelte";
 import { useSound } from "@/composables/useSound.svelte";
 import { type Theme, useTheme } from "@/composables/useTheme.svelte";
+import { PLAYER_NAME_MAX_LENGTH } from "@/config/gameConfig";
 import { t } from "@/i18n";
 import { formatLocaleLabel, SUPPORTED_LOCALES } from "@/shared/locales";
 import { useGameStore } from "@/stores/game.svelte";
@@ -134,6 +135,7 @@ function selectTheme(value: Theme) {
         <HdInput
           bind:this={nameInputRef}
           bind:modelValue={store.localPlayerName}
+          maxlength={PLAYER_NAME_MAX_LENGTH}
           ariaLabel={t("settings.yourName")}
           placeholder={t("settings.namePlaceholder")}
           onkeyup={(event) => {

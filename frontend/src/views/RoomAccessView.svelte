@@ -9,6 +9,7 @@ import HdPill from "@/components/ui/HdPill.svelte";
 import RoomCodeChip from "@/components/ui/RoomCodeChip.svelte";
 import { useCreateRoom } from "@/composables/useCreateRoom";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
+import { PLAYER_NAME_MAX_LENGTH } from "@/config/gameConfig";
 import { RoomStatusResponseSchema } from "@/generated/api";
 import { t } from "@/i18n";
 import { apiRequest } from "@/lib/api";
@@ -192,7 +193,7 @@ onDestroy(() => {
             bind:this={nameInput}
             bind:modelValue={playerNameDraft}
             class="name-input"
-            maxlength={20}
+            maxlength={PLAYER_NAME_MAX_LENGTH}
             autocorrect="off"
             spellcheck={false}
             aria-invalid={nameMissing && !hasName ? true : undefined}

@@ -14,7 +14,7 @@ from app.core.avatar import AVATAR_COLOR_TOKENS, pick_avatar_color
 from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import rounds
-from app.rooms.protocol import HostChangedEvent, PlayerLeftEvent, PlayerPresenceEvent
+from app.rooms.protocol import PLAYER_NAME_MAX_LENGTH, HostChangedEvent, PlayerLeftEvent, PlayerPresenceEvent
 from app.rooms.scheduler import create_logged_task
 
 if TYPE_CHECKING:
@@ -97,7 +97,7 @@ async def add_player(
 
     player = PlayerInfo(
         id=player_id,
-        name=name,
+        name=unique_name(room, player_id, name),
         websocket=websocket,
         last_activity=time.time(),
         color=color,
@@ -110,11 +110,33 @@ async def add_player(
         rejoin_key_hash=key_hash,
     )
 
-    _settle_host_on_join(room, player_id, name, is_reconnecting_host=is_reconnecting_host)
+    _settle_host_on_join(room, player_id, player.name, is_reconnecting_host=is_reconnecting_host)
     # Emptying the room cancelled the return to the lobby; whoever comes back restarts it.
     if room.metadata.game_phase == GamePhase.FINAL_RESULTS and not room.scheduler.is_restart_pending():
         room.scheduler.schedule_restart()
     return player, is_reconnecting_host
+
+
+def unique_name(room: GameRoom, player_id: str, name: str) -> str:
+    """Return `name`, suffixed ("Sam 2", "Sam 3") when another seat in the room has it.
+
+    Names compare case-insensitively. A rejoining seat keeps the name it has when that is
+    still free and fits `name`, so a reconnect does not rename "Sam 2" to "Sam".
+    """
+    taken = {p.name.casefold() for p in room.players.values() if p.id != player_id}
+
+    def with_suffix(n: int) -> str:
+        suffix = f" {n}"
+        return name[: PLAYER_NAME_MAX_LENGTH - len(suffix)].rstrip() + suffix
+
+    existing = room.players.get(player_id)
+    if existing is not None and existing.name.casefold() not in taken:
+        number = existing.name.rpartition(" ")[2]
+        if existing.name == name or (number.isdecimal() and existing.name == with_suffix(int(number))):
+            return existing.name
+    # One more candidate than taken names, plus one in case `name` itself looks like "X 2".
+    candidates = [name, *(with_suffix(n) for n in range(2, len(taken) + 3))]
+    return next(c for c in candidates if c.casefold() not in taken)
 
 
 def _check_identity(room: GameRoom, player_id: str, rejoin_key: str | None) -> str | None:

@@ -32,6 +32,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Two players with the same name in a room now get told apart: the second "Sam" joins as "Sam 2", the third as "Sam 3", and everyone, that player included, sees the numbered name. A player who reconnects keeps the name they had. Names that look blank or hide text (only spaces, invisible characters, or characters that flip the text direction) are refused or cleaned, and a name has at most 20 characters, also when you change it in Settings. Names in Thai, Hindi, Japanese, Chinese, Korean and other scripts keep their marks.
 - Round results open on the drawings: each one big, with what was on the card next to what its guesser typed. Highlights, points and standings follow below. On a phone each drawing gets the full width.
 - Shared game links show a new preview card: a cat scribbled on the game's own canvas, with the timer at 6. Chat apps pick up the new card instead of a cached old one.
 - Guessing fits short phones. Submit and the field you type in stay on screen, the drawing keeps a usable height, and each field shows its number. Placeholder text has more contrast.

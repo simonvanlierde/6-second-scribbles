@@ -150,6 +150,27 @@ describe("client message handlers", () => {
     expect(store.playersList.map((player) => player.id)).toEqual(["p1", "p2"]);
   });
 
+  it("shows the local player the name the server gave them", () => {
+    const store = useGameStore();
+    const { handleMessage } = useGameConnection();
+
+    store.setLocalPlayer("p2", "Sam");
+    store.addPlayer("p2", "Sam");
+
+    handleMessage({
+      type: "player_joined",
+      playerId: "p2",
+      name: "Sam 2",
+      players: [
+        { id: "p1", name: "Sam" },
+        { id: "p2", name: "Sam 2" },
+      ],
+      isHost: false,
+    });
+
+    expect(store.players.get("p2")?.name).toBe("Sam 2");
+  });
+
   it("removes kicked players from the roster", () => {
     const store = useGameStore();
     const { handleMessage } = useGameConnection();

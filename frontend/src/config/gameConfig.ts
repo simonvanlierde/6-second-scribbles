@@ -16,6 +16,10 @@ export const GAME_SETTINGS = {
   guessingTimeLimitSeconds: { DEFAULT: 60, MIN: 15, MAX: 180 },
 } as const;
 
+// Longest player name the server keeps (PLAYER_NAME_MAX_LENGTH in backend/app/rooms/protocol.py);
+// it trims a longer one and numbers a duplicate within the same length ("Sam 2").
+export const PLAYER_NAME_MAX_LENGTH = 20;
+
 export const UI_TIMINGS = {
   HEARTBEAT_INTERVAL_MS: 60_000,
   JOIN_ERROR_REDIRECT_MS: 2_000,
