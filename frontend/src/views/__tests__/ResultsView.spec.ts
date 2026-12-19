@@ -46,6 +46,24 @@ let storeMock: StoreMock;
 
 const START_GAME = { type: "start_game", difficulty: "hard", rounds: 3, drawingTimeLimit: 45, guessingTimeLimit: 30 };
 
+const renderSheetMock = vi.fn();
+const saveFilesMock = vi.fn();
+const notifyMock = vi.fn();
+
+vi.mock("@/lib/gameSheet", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/gameSheet")>()),
+  renderGameSheet: (...args: unknown[]) => renderSheetMock(...args),
+}));
+
+vi.mock("@/composables/useDrawingExport", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/composables/useDrawingExport")>()),
+  saveFiles: (...args: unknown[]) => saveFilesMock(...args),
+}));
+
+vi.mock("@/composables/notifications.svelte", () => ({
+  showNotification: (...args: unknown[]) => notifyMock(...args),
+}));
+
 vi.mock("@/router", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
@@ -82,6 +100,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     totalPlayers: 0,
     maxRounds: 5,
     currentRound: 5,
+    lastCapturedRound: 5,
     playersList,
     players: new Map(playersList.map((p) => [p.id, p])),
     difficulty: "medium",
@@ -101,6 +120,9 @@ beforeEach(() => {
   pushMock.mockClear();
   sendMock.mockClear();
   playMock.mockClear();
+  renderSheetMock.mockReset();
+  saveFilesMock.mockClear();
+  notifyMock.mockClear();
   storeMock = createStoreMock([
     { playerId: "p1", playerName: "Alice", score: 42 },
     { playerId: "p2", playerName: "Bob", score: 21 },
@@ -260,6 +282,111 @@ describe("ResultsView", () => {
       storeMock = createStoreMock([{ playerId: "p1", playerName: "Alice", score: 42 }], { drawingHistory });
       expect(favorite()).toBeNull();
     });
+  });
+
+  it("saves the game sheet for the whole game, without the room code", async () => {
+    const files = [new File(["png"], "before-the-ink-dries-2026-12-19.png", { type: "image/png" })];
+    renderSheetMock.mockResolvedValueOnce(files);
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(saveFilesMock).toHaveBeenCalledWith(files));
+    const sheet = renderSheetMock.mock.calls[0]?.[0];
+    expect(sheet.standings.map((s: { name: string }) => s.name)).toEqual(["Alice", "Bob"]);
+    expect(JSON.stringify(sheet)).not.toContain(storeMock.roomCode);
+    await vi.waitFor(() =>
+      expect((getByRole("button", { name: "Save game sheet" }) as HTMLButtonElement).disabled).toBe(false),
+    );
+  });
+
+  it("leaves the round a game ended in out of the sheet", async () => {
+    // not_enough_players during round 3's drawing: round 3 was never scored or captured.
+    const drawingHistory = [1, 2].map((round) => ({
+      round,
+      playerId: "p1",
+      name: "Alice",
+      color: "#fff",
+      drawing: "data:,",
+    }));
+    storeMock = createStoreMock(
+      [
+        { playerId: "p1", playerName: "Alice", score: 42 },
+        { playerId: "p2", playerName: "Bob", score: 21 },
+      ],
+      { currentRound: 3, lastCapturedRound: 2, drawingHistory, gameEndReason: "not_enough_players" },
+    );
+    renderSheetMock.mockResolvedValueOnce([]);
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(renderSheetMock).toHaveBeenCalled());
+    expect(renderSheetMock.mock.calls[0]?.[0].rounds.map((r: { round: number }) => r.round)).toEqual([1, 2]);
+  });
+
+  it("keeps the sheet button focusable while the sheet is made, and ignores a second press", async () => {
+    let finish: (files: File[]) => void = () => {};
+    renderSheetMock.mockReturnValueOnce(
+      new Promise<File[]>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { getByRole } = render(ResultsView);
+    const button = getByRole("button", { name: "Save game sheet" }) as HTMLButtonElement;
+
+    await fireEvent.click(button);
+    const busy = getByRole("button", { name: "Drawing up the sheet…" }) as HTMLButtonElement;
+    expect(busy.disabled).toBe(false);
+    expect(busy.getAttribute("aria-disabled")).toBe("true");
+    await fireEvent.click(busy);
+    expect(renderSheetMock).toHaveBeenCalledOnce();
+
+    finish([]);
+    await vi.waitFor(() =>
+      expect(getByRole("button", { name: "Save game sheet" }).getAttribute("aria-disabled")).toBe("false"),
+    );
+  });
+
+  it("asks for a second tap to share when the share sheet was refused after painting", async () => {
+    const files = [new File(["png"], "before-the-ink-dries-2026-12-19.png", { type: "image/png" })];
+    renderSheetMock.mockResolvedValueOnce(files);
+    saveFilesMock.mockResolvedValueOnce("refused").mockResolvedValueOnce("shared");
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+    const share = await vi.waitFor(() => getByRole("button", { name: "Share game sheet" }));
+    expect(share.getAttribute("aria-disabled")).toBe("false");
+    expect(notifyMock).not.toHaveBeenCalled();
+
+    await fireEvent.click(share);
+    await vi.waitFor(() => getByRole("button", { name: "Save game sheet" }));
+    expect(renderSheetMock).toHaveBeenCalledOnce();
+    expect(saveFilesMock.mock.calls).toEqual([[files], [files]]);
+  });
+
+  it("drops a sheet waiting to be shared when the view goes away", async () => {
+    renderSheetMock.mockResolvedValue([new File(["png"], "sheet.png", { type: "image/png" })]);
+    saveFilesMock.mockResolvedValue("refused");
+    const first = render(ResultsView);
+    await fireEvent.click(first.getByRole("button", { name: "Save game sheet" }));
+    await vi.waitFor(() => first.getByRole("button", { name: "Share game sheet" }));
+    first.unmount();
+
+    const { getByRole } = render(ResultsView);
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+    await vi.waitFor(() => expect(renderSheetMock).toHaveBeenCalledTimes(2));
+  });
+
+  it("says so when the game sheet cannot be made", async () => {
+    renderSheetMock.mockRejectedValueOnce(new Error("no canvas"));
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(notifyMock).toHaveBeenCalledWith(expect.any(Function), "error"));
+    expect(notifyMock.mock.calls[0]?.[0]()).toBe("We couldn't make the game sheet. Try again.");
+    expect(saveFilesMock).not.toHaveBeenCalled();
   });
 
   it("plays the winner stinger once on mount", () => {

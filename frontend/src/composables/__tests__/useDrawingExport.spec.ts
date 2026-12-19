@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useDrawingExport } from "@/composables/useDrawingExport";
+import { saveFiles, useDrawingExport } from "@/composables/useDrawingExport";
 import { DRAWING_PAPER } from "@/config/drawing";
 
 class FakeImage {
@@ -94,12 +94,42 @@ describe("useDrawingExport", () => {
 
     await useDrawingExport().exportDrawing("data:image/png;base64,IN", "scribble-alice-r2.png");
 
-    expect(URL.createObjectURL).toHaveBeenCalledWith(png);
+    expect(URL.createObjectURL).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "scribble-alice-r2.png", size: png.size }),
+    );
     expect(anchor.href).toBe("blob:drawing");
     expect(anchor.download).toBe("scribble-alice-r2.png");
     expect(anchor.click).toHaveBeenCalledOnce();
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:drawing");
+  });
+
+  describe("saveFiles", () => {
+    const files = ["sheet-1.png", "sheet-2.png"].map((name) => new File([png], name, { type: "image/png" }));
+
+    it("shares several images at once", async () => {
+      const share = stubShare(true, () => Promise.resolve());
+      expect(await saveFiles(files)).toBe("shared");
+      expect(share).toHaveBeenCalledWith({ files });
+      expect(anchor.click).not.toHaveBeenCalled();
+    });
+
+    it("downloads each one where files cannot be shared", async () => {
+      stubShare(false, () => Promise.resolve());
+      expect(await saveFiles(files)).toBe("unavailable");
+      expect(anchor.click).toHaveBeenCalledTimes(2);
+      expect(anchor.download).toBe("sheet-2.png");
+    });
+
+    it.each([
+      ["cancelled", "AbortError"],
+      // The tap's activation ran out during a long paint: the caller asks for a fresh tap.
+      ["refused", "NotAllowedError"],
+    ])("reports %s and downloads nothing on %s", async (outcome, name) => {
+      stubShare(true, () => Promise.reject(new DOMException("no", name)));
+      expect(await saveFiles(files)).toBe(outcome);
+      expect(anchor.click).not.toHaveBeenCalled();
+    });
   });
 });

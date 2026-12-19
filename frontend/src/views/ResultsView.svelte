@@ -9,10 +9,13 @@ import HdAvatar from "@/components/ui/HdAvatar.svelte";
 import HdButton from "@/components/ui/HdButton.svelte";
 import HdCard from "@/components/ui/HdCard.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
+import { showNotification } from "@/composables/notifications.svelte";
 import { getAvatarInitial } from "@/composables/useAvatar";
+import { saveFiles } from "@/composables/useDrawingExport";
 import { useGameConnection } from "@/composables/useGameConnection.svelte";
 import { useSound } from "@/composables/useSound.svelte";
-import { t } from "@/i18n";
+import { i18n, t } from "@/i18n";
+import { buildGameSheet, renderGameSheet } from "@/lib/gameSheet";
 import { useGameStore } from "@/stores/game.svelte";
 
 const store = useGameStore();
@@ -20,6 +23,10 @@ const { send } = useGameConnection();
 const { play } = useSound();
 
 let isReady = $state(false);
+let sheetBusy = $state<"painting" | "sharing" | null>(null);
+// A painted sheet whose share was refused, waiting for a fresh tap. Component state, so it is
+// dropped when the view unmounts, which a new game or leaving the room always does.
+let sheetToShare = $state<File[] | null>(null);
 let leaveDialog: { request(): void } | undefined = $state();
 
 const finalScores = $derived(store.getFinalScores());
@@ -72,6 +79,33 @@ function playAgain() {
 function backToLobby() {
   send({ type: "restart_game" });
   store.onRestartGame();
+}
+
+async function saveSheet() {
+  if (sheetBusy) return;
+  try {
+    let files = sheetToShare;
+    if (!files) {
+      sheetBusy = "painting";
+      const date = new Date();
+      const sheet = buildGameSheet({
+        scores: finalScores,
+        drawings: store.drawingHistory,
+        // The last scored round: a game that ended early stops mid-round, and that round has no drawings.
+        rounds: store.lastCapturedRound,
+        date,
+        locale: i18n.locale,
+      });
+      files = await renderGameSheet(sheet, date);
+    }
+    sheetBusy = "sharing";
+    sheetToShare = (await saveFiles(files)) === "refused" ? files : null;
+  } catch {
+    sheetToShare = null;
+    showNotification(() => t("finalResults.sheetFailed"), "error");
+  } finally {
+    sheetBusy = null;
+  }
 }
 
 onMount(() => {
@@ -141,7 +175,16 @@ onMount(() => {
           </HdCard>
         </section>
 
-        <section class="final-results__col"><AllDrawingsGallery drawings={store.drawingHistory} /></section>
+        <section class="final-results__col">
+          <HdButton class="final-results__sheet" variant="secondary" aria-disabled={sheetBusy !== null} onclick={saveSheet}>
+            {sheetBusy === "painting"
+              ? t("finalResults.savingSheet")
+              : sheetToShare
+                ? t("finalResults.shareSheet")
+                : t("finalResults.saveSheet")}
+          </HdButton>
+          <AllDrawingsGallery drawings={store.drawingHistory} />
+        </section>
       </div>
 
       <div class="final-cta">

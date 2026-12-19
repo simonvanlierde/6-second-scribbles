@@ -24,10 +24,10 @@ friends on a voice call, using a mix of phones and laptops.
 ## Capabilities and Constraints
 
 The game has room links, timed drawing, guessing, scores, a shared reveal wall of
-each round's drawings, and saving a single drawing. It plays on laptops and on
-phones held upright. The phone layouts are tested in a desktop browser at phone
-sizes, not yet on real phones or in Safari. A sketchbook look for the drawing rush
-and a downloadable game-night sheet are future work, specified in the
+each round's drawings, and saving a single drawing or a game-night sheet of the
+whole game. It plays on laptops and on phones held upright. The phone layouts are
+tested in a desktop browser at phone sizes, not yet on real phones or in Safari. A
+sketchbook look for the drawing rush is future work, specified in the
 [roadmap](docs/roadmap.md).
 
 ## Product Principles
