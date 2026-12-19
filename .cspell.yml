@@ -23,6 +23,7 @@ ignorePaths:
   - ".cspell.yml"
   - "backend/alembic/versions/**"
   - "backend/scripts/seed_data.yaml"
+  - "tests/fixtures/answer-normaliser-pairs.json"
   - "contracts/openapi.json"
   - "contracts/room-events.json"
   - "contracts/jsonschema/**"
