@@ -51,7 +51,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Removed
 
 - Guest accounts. The game no longer creates an account and a 30-day session cookie on every visit, and no longer stores your name and language on the server. Your browser already kept both, and the private rejoin key it keeps next to your player ID is what protects your seat and host role when you reconnect. `GET /api/me` and `POST /api/auth/guest` are gone, and so are the `AUTH_GUEST_*`, `AUTH_SESSION_TTL_SECONDS` and `SESSION_COOKIE_NAME` settings: remove them from `.env` files.
-- For contributors: the local patch to `@sveltejs/vite-plugin-svelte` and the `deepmerge` override in `pnpm-workspace.yaml`. Version 7.3.3 merges its options with its own function instead of `deepmerge`, which had a security advisory, and arrays and class instances still replace, as the patch made them.
+- For contributors: the local patch to `@sveltejs/vite-plugin-svelte` and the `deepmerge` override in `pnpm-workspace.yaml`. Version 7.3.3 merges its options with its own function instead of `deepmerge`, which had a security advisory, and option arrays still replace instead of concatenating, as the patch made them.
 
 ### Fixed
 
