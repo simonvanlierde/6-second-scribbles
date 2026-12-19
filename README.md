@@ -22,7 +22,7 @@ It's a Svelte 5 frontend and a FastAPI backend, kept in sync by committed, gener
 - [Architecture](docs/architecture.md), including how production runs, and the [design decisions](docs/adr/)
 - [Capacity](docs/capacity.md): how many rooms one backend holds
 - [Frontend](frontend/README.md), [backend](backend/README.md), and [contracts](contracts/README.md)
-- [Accessibility statement](frontend/docs/accessibility.md)
+- [Accessibility statement](frontend/docs/accessibility.md) and [privacy](docs/privacy.md): what the game keeps about you
 - [Contributing](CONTRIBUTING.md) and [development](DEVELOPMENT.md): setup, checks, adding a language or a category, deploy
 
 ## Attribution

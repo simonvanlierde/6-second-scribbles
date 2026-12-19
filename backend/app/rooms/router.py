@@ -59,7 +59,7 @@ async def create_room(request: Request) -> CreateRoomResponse:
     would not see the room created here.
     """
     await _enforce_room_creation_limit(request)
-    code = await _reserve_new_room_code(creator=client_network(get_client_identifier(request)))
+    code = await _reserve_new_room_code(creator=client_network(get_client_identifier(request)), is_private=True)
     return CreateRoomResponse(room_code=code)
 
 
@@ -75,7 +75,7 @@ async def quick_play(request: Request) -> QuickPlayResponse:
     if existing:
         return QuickPlayResponse(room_code=existing, kind="existing")
 
-    code = await _reserve_new_room_code(creator=client_network(get_client_identifier(request)))
+    code = await _reserve_new_room_code(creator=client_network(get_client_identifier(request)), is_private=False)
     return QuickPlayResponse(room_code=code, kind="created")
 
 
@@ -89,7 +89,7 @@ async def _enforce_room_creation_limit(request: Request) -> None:
     )
 
 
-async def _reserve_new_room_code(*, creator: str) -> str:
+async def _reserve_new_room_code(*, creator: str, is_private: bool) -> str:
     """Reserve a unique room code in Redis and create the in-memory room, counted against ``creator``."""
     r = await get_redis()
     attempts = 10
@@ -105,6 +105,7 @@ async def _reserve_new_room_code(*, creator: str) -> str:
             # while Redis still considers the code taken).
             try:
                 room = room_manager.get_or_create_room(code, creator=creator)
+                room.metadata.is_private = is_private
                 await room.persist()
             except ClientRoomLimitError as exc:
                 await r.delete(key)

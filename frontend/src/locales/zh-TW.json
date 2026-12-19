@@ -278,6 +278,7 @@
   "about.madeBy": "作者：Simon van Lierde",
   "about.source": "原始碼",
   "about.license": "MIT 授權",
+  "about.privacy": "遊戲如何處理你的資料",
   "settings.title": "設定",
   "common.loading": "載入中…",
   "roomAccess.title": "加入房間 {code}",

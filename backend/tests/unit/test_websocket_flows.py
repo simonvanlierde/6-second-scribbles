@@ -184,6 +184,32 @@ def test_room_state_carries_the_server_clock(test_client: TestClient) -> None:
         assert before <= server_time <= int(time.time() * 1000)
 
 
+def _set_privacy(host_ws: WebSocketTestSession, *others: WebSocketTestSession, is_private: bool) -> None:
+    """Change the room's privacy and check that every socket hears it before anything else."""
+    send_json(host_ws, {"type": "privacy_changed", "isPrivate": is_private})
+    # Each socket asks for the state: the change must arrive first, not the state reply.
+    for ws in (host_ws, *others):
+        send_json(ws, {"type": "request_game_state"})
+        assert receive_json(ws) == {"type": "privacy_changed", "isPrivate": is_private}
+        assert receive_json(ws)["type"] == ROOM_STATE
+
+
+def test_privacy_change_reaches_players_and_spectators(test_client: TestClient) -> None:
+    """Every socket learns the new privacy, so each page shows or hides vote kicks to match."""
+    with (
+        joined_players(test_client, "PRIV01", [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB)]) as (
+            ws1,
+            ws2,
+        ),
+        test_client.websocket_connect("/ws/PRIV01") as watcher,
+    ):
+        send_json(watcher, {"type": "watch"})
+        receive_json(watcher)
+
+        _set_privacy(ws1, ws2, watcher, is_private=False)
+        _set_privacy(ws1, ws2, watcher, is_private=True)
+
+
 def test_public_room_player_can_vote_kick_non_host_player(test_client: TestClient) -> None:
     """Non-host players can vote-kick other non-hosts in public rooms."""
     with joined_players(
@@ -191,6 +217,7 @@ def test_public_room_player_can_vote_kick_non_host_player(test_client: TestClien
         "VKICK1",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB), JoinedPlayer(PLAYER_3, CHARLIE)],
     ) as (ws1, ws2, ws3):
+        _set_privacy(ws1, ws2, ws3, is_private=False)
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_3})
 
         for ws in (ws1, ws2, ws3):
@@ -214,7 +241,8 @@ def test_public_room_players_cannot_vote_kick_the_host(test_client: TestClient) 
         test_client,
         "CODE15",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB)],
-    ) as (_ws1, ws2):
+    ) as (ws1, ws2):
+        _set_privacy(ws1, ws2, is_private=False)
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_1})
 
         assert receive_json(ws2) == {
@@ -225,13 +253,12 @@ def test_public_room_players_cannot_vote_kick_the_host(test_client: TestClient) 
 
 
 def test_private_room_players_cannot_start_vote_kick(test_client: TestClient) -> None:
-    """Vote-kick is hidden and rejected for private rooms."""
+    """Vote-kick is rejected in a private room, which a new room is."""
     with joined_players(
         test_client,
         "CODE18",
         [JoinedPlayer(PLAYER_1, ALICE), JoinedPlayer(PLAYER_2, BOB), JoinedPlayer(PLAYER_3, CHARLIE)],
-    ) as (ws1, ws2, _ws3):
-        send_json(ws1, {"type": "privacy_changed", "isPrivate": True})
+    ) as (_ws1, ws2, _ws3):
         send_json(ws2, {"type": "initiate_kick", "playerId": PLAYER_2, "targetPlayerId": PLAYER_3})
 
         assert receive_json(ws2) == {

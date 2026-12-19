@@ -49,10 +49,20 @@ it("closes with Close and tells screen readers each link opens a new tab", async
   const { container, getByRole } = render(AboutDialog, { open: true });
   expect(getByRole("button", { name: "Close" })).toBeTruthy();
   const links = [...container.querySelectorAll("a")];
-  expect(links).toHaveLength(5);
+  expect(links).toHaveLength(6);
   for (const link of links) {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.querySelector(".sr-only")?.textContent).toBe("(opens in a new tab)");
     expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   }
+});
+
+it("links the privacy page next to the privacy note", async () => {
+  await setLocale("en");
+  const { getByRole } = render(AboutDialog, { open: true });
+  const link = getByRole("link", { name: /How the game handles your data/ });
+  expect(link.getAttribute("href")).toBe(
+    "https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/privacy.md",
+  );
+  expect(link.closest("p")?.textContent).toContain("Privacy: there are no accounts.");
 });

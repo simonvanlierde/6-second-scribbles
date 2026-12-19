@@ -14,10 +14,18 @@ from tests.support import JoinedPlayer, joined_players, receive_json, send_json
 
 if TYPE_CHECKING:
     from fastapi.testclient import TestClient
+    from starlette.testclient import WebSocketTestSession
 
 
 def _find_public_room() -> str | None:
     return room_manager.find_random_public_room(max_players=settings.max_players)
+
+
+def _set_privacy(ws: WebSocketTestSession, player_id: str, *, is_private: bool) -> None:
+    send_json(ws, {"type": "privacy_changed", "isPrivate": is_private})
+    # The server sends nothing back, so a state request orders the next check after the change.
+    send_json(ws, {"type": "request_game_state", "playerId": player_id})
+    receive_json(ws)
 
 
 class TestFindPublicRoom:
@@ -30,17 +38,18 @@ class TestFindPublicRoom:
     def test_find_public_room(self, test_client: TestClient) -> None:
         """Test that a public room waiting for players is matched."""
         room_id = "CODE22"
-        with joined_players(test_client, room_id, [JoinedPlayer("player1", "Test Player")]):
+        with joined_players(test_client, room_id, [JoinedPlayer("player1", "Test Player")]) as (ws,):
+            _set_privacy(ws, "player1", is_private=False)
             assert _find_public_room() == room_id
 
     def test_private_room_not_returned(self, test_client: TestClient) -> None:
-        """Test that private rooms are not matched."""
+        """A new room is private, and private rooms are not matched."""
         room_id = "CODE19"
 
         with joined_players(test_client, room_id, [JoinedPlayer("host1", "Host")]):
             room = room_manager.get_room(room_id)
             assert room is not None
-            room.metadata.is_private = True
+            assert room.metadata.is_private
 
             assert _find_public_room() is None
 
@@ -99,13 +108,12 @@ class TestPrivacyToggle:
         room_id = "CODE17"
 
         with joined_players(test_client, room_id, [JoinedPlayer("host1", "Host")]) as (ws,):
+            assert _find_public_room() is None
+
+            _set_privacy(ws, "host1", is_private=False)
             assert _find_public_room() == room_id
 
-            send_json(ws, {"type": "privacy_changed", "isPrivate": True})
-            # The server sends nothing back, so a state request orders the check after the change.
-            send_json(ws, {"type": "request_game_state", "playerId": "host1"})
-            receive_json(ws)
-
+            _set_privacy(ws, "host1", is_private=True)
             assert _find_public_room() is None
 
     def test_non_host_cannot_set_privacy(self, test_client: TestClient) -> None:
@@ -117,8 +125,8 @@ class TestPrivacyToggle:
             room_id,
             [JoinedPlayer("host1", "Host"), JoinedPlayer("player2", "Player 2")],
         ) as (_, ws2):
-            send_json(ws2, {"type": "privacy_changed", "isPrivate": True})
+            _set_privacy(ws2, "player2", is_private=False)
 
             room = room_manager.get_room(room_id)
             assert room is not None
-            assert not room.metadata.is_private
+            assert room.metadata.is_private

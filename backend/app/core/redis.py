@@ -9,6 +9,7 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 import redis.asyncio as redis
+from pydantic import ValidationError
 
 from app.core.config import settings
 from app.rooms.state import RoomState
@@ -97,8 +98,13 @@ async def load_all_room_states() -> list[RoomState]:
             continue
         try:
             states.append(RoomState.model_validate_json(value))
-        except ValueError:
-            logger.exception("[Redis] Skipped unreadable room state %s", key)
+        except ValidationError as exc:
+            # The error text would quote the stored guesses and player ids.
+            logger.warning(
+                "[Redis] Skipped unreadable room state %s: %s",
+                key,
+                exc.errors(include_input=False, include_url=False),
+            )
     return states
 
 
