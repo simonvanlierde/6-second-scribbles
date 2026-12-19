@@ -37,7 +37,11 @@ const attribution = $derived(
       {/if}
     {/each}
   </p>
-  <p class="about-text">{t("home.privacyNote")}</p>
+  <p class="about-text">
+    {t("home.privacyNote")}
+    <a href="https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/privacy.md" target="_blank" rel="noopener">
+      {t("about.privacy")}{@render newTab()}</a>
+  </p>
 </HdDialog>
 
 <style>

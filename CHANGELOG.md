@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - The home page says what the game is in one line under the tagline: get a category, scribble as many of its words as you can before time runs out, then guess your friends' drawings. Free, no sign-up. Link previews use the same sentence. How to play on the home page no longer names a fixed number of seconds; in a room it shows the room's time.
+- A [privacy page](docs/privacy.md) lists what the game keeps, where and for how long. The About dialog and the README link to it.
 - For contributors: the backend logs an anonymous line when a game starts and when it ends (player and spectator counts, rounds, room language, outcome and length; no names, ids, addresses or room codes), so the number of games played can be counted from the logs. [DEVELOPMENT.md](DEVELOPMENT.md#deploy) has the command.
 - After an update that changes how the game talks to the server, an open page shows "A new version is ready" with a Reload button, instead of quietly missing updates. It never reloads by itself, so a drawing in progress is safe. Screen readers read the message out once when the banner appears.
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.
@@ -35,6 +36,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Create room now makes a private room: Quick play no longer sends strangers into it. The host can still make it public in the lobby. Quick play rooms stay public.
+- For contributors: server log lines name players by their id only, never by name. A rejected WebSocket message is logged without the values it carried.
 - The game has its own name, Before the Ink Dries, with the tagline "Is that a horse?", translated into every language. The name stays in English. The home page and the About dialog say it is inspired by Six Second Scribbles by Hazel Reynolds (Gamely Games). The address stays 6ss.duinlab.nl.
 - Two players with the same name in a room now get told apart: the second "Sam" joins as "Sam 2", the third as "Sam 3", and everyone, that player included, sees the numbered name. A player who reconnects keeps the name they had. Names that look blank or hide text (only spaces, invisible characters, or characters that flip the text direction) are refused or cleaned, and a name has at most 20 characters, also when you change it in Settings. The join page and Settings say when a name has no letter, number or symbol. Names in Thai, Hindi, Persian, Japanese, Chinese, Korean and other scripts keep their marks and joins, and emoji such as 🧑‍🎨 and flags stay whole.
 - Round results open on the drawings: each one big, with what was on the card next to what its guesser typed. Highlights, points and standings follow below. On a phone each drawing gets the full width.

@@ -278,6 +278,7 @@
   "about.madeBy": "Made by Simon van Lierde",
   "about.source": "Source code",
   "about.license": "MIT licence",
+  "about.privacy": "How the game handles your data",
   "settings.title": "Settings",
   "common.loading": "Loading…",
   "roomAccess.title": "Join room {code}",
