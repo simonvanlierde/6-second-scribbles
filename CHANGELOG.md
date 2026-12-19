@@ -14,6 +14,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The home page says what the game is in one line under the tagline: get a category, scribble as many of its words as you can before time runs out, then guess your friends' drawings. Free, no sign-up. Link previews use the same sentence. How to play on the home page no longer names a fixed number of seconds; in a room it shows the room's time.
 - For contributors: the backend logs an anonymous line when a game starts and when it ends (player and spectator counts, rounds, room language, outcome and length; no names, ids, addresses or room codes), so the number of games played can be counted from the logs. [DEVELOPMENT.md](DEVELOPMENT.md#deploy) has the command.
 - After an update that changes how the game talks to the server, an open page shows "A new version is ready" with a Reload button, instead of quietly missing updates. It never reloads by itself, so a drawing in progress is safe. Screen readers read the message out once when the banner appears.
 - When the game cannot reconnect, a "Connection lost" banner with a Retry button appears. The game also reconnects by itself when your device comes back online or you return to the tab.

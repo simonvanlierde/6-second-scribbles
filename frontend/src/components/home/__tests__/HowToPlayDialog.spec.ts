@@ -13,6 +13,13 @@ describe("HowToPlayDialog", () => {
     expect(Array.from(wrapper.container.querySelectorAll("li"))).toHaveLength(5);
   });
 
+  it("names no number of seconds without a room's time", () => {
+    const wrapper = render(HowToPlayDialog, { props: { open: true } });
+
+    expect(wrapper.container.textContent!).toContain("before the timer runs out");
+    expect(wrapper.container.textContent!).not.toMatch(/\d+ seconds/);
+  });
+
   it("uses the time and item count it is given", () => {
     const wrapper = render(HowToPlayDialog, {
       props: { open: true, time: 30, count: 8 },
