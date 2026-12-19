@@ -27,6 +27,9 @@ export default defineConfig({
     tailwindcss(),
     ogCardVersion,
   ],
+  // The lingui-for-svelte transform adds this import, which the dependency scan cannot see.
+  // Found later, Vite reloads the page once, mid-test on a cold cache.
+  optimizeDeps: { include: ["lingui-for-svelte/runtime"] },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
