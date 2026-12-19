@@ -23,7 +23,10 @@ const { send } = useGameConnection();
 const { play } = useSound();
 
 let isReady = $state(false);
-let savingSheet = $state(false);
+let sheetBusy = $state<"painting" | "sharing" | null>(null);
+// A painted sheet whose share was refused, waiting for a fresh tap. Component state, so it is
+// dropped when the view unmounts, which a new game or leaving the room always does.
+let sheetToShare = $state<File[] | null>(null);
 let leaveDialog: { request(): void } | undefined = $state();
 
 const finalScores = $derived(store.getFinalScores());
@@ -79,23 +82,29 @@ function backToLobby() {
 }
 
 async function saveSheet() {
-  if (savingSheet) return;
-  savingSheet = true;
+  if (sheetBusy) return;
   try {
-    const date = new Date();
-    const sheet = buildGameSheet({
-      scores: finalScores,
-      drawings: store.drawingHistory,
-      // The last scored round: a game that ended early stops mid-round, and that round has no drawings.
-      rounds: store.lastCapturedRound,
-      date,
-      locale: i18n.locale,
-    });
-    await saveFiles(await renderGameSheet(sheet, date));
+    let files = sheetToShare;
+    if (!files) {
+      sheetBusy = "painting";
+      const date = new Date();
+      const sheet = buildGameSheet({
+        scores: finalScores,
+        drawings: store.drawingHistory,
+        // The last scored round: a game that ended early stops mid-round, and that round has no drawings.
+        rounds: store.lastCapturedRound,
+        date,
+        locale: i18n.locale,
+      });
+      files = await renderGameSheet(sheet, date);
+    }
+    sheetBusy = "sharing";
+    sheetToShare = (await saveFiles(files)) === "refused" ? files : null;
   } catch {
+    sheetToShare = null;
     showNotification(() => t("finalResults.sheetFailed"), "error");
   } finally {
-    savingSheet = false;
+    sheetBusy = null;
   }
 }
 
@@ -167,8 +176,12 @@ onMount(() => {
         </section>
 
         <section class="final-results__col">
-          <HdButton class="final-results__sheet" variant="secondary" aria-disabled={savingSheet} onclick={saveSheet}>
-            {savingSheet ? t("finalResults.savingSheet") : t("finalResults.saveSheet")}
+          <HdButton class="final-results__sheet" variant="secondary" aria-disabled={sheetBusy !== null} onclick={saveSheet}>
+            {sheetBusy === "painting"
+              ? t("finalResults.savingSheet")
+              : sheetToShare
+                ? t("finalResults.shareSheet")
+                : t("finalResults.saveSheet")}
           </HdButton>
           <AllDrawingsGallery drawings={store.drawingHistory} />
         </section>

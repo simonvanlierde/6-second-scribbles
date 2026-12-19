@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "Alle tekeningen",
   "finalResults.saveDrawing": "Tekening van {name} bewaren",
   "finalResults.saveSheet": "Spelblad bewaren",
+  "finalResults.shareSheet": "Spelblad delen",
   "finalResults.savingSheet": "Spelblad maken…",
   "finalResults.sheetFailed": "We konden het spelblad niet maken. Probeer het nog eens.",
   "finalResults.sheetNoDrawing": "Geen tekening",

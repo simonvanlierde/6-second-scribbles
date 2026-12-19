@@ -26,16 +26,25 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function shareFiles(files: File[]): Promise<boolean> {
-  if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files })) return false;
+/**
+ * What became of a save: shared (or the share sheet was closed: cancelled), downloaded
+ * because this device cannot share files (unavailable), or refused because the tap that
+ * started it is too long ago. Only "refused" asks for more: a fresh tap can share the same files.
+ */
+export type SaveOutcome = "shared" | "cancelled" | "refused" | "unavailable";
+
+async function shareFiles(files: File[]): Promise<SaveOutcome> {
+  if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files })) return "unavailable";
   try {
     await navigator.share({ files });
   } catch (error) {
     // The player closed the sheet: that is their answer, not a reason to download.
-    if (error instanceof DOMException && error.name === "AbortError") return true;
-    return false;
+    if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    // Sharing needs a recent tap; a long paint before this call uses that up.
+    if (error instanceof DOMException && error.name === "NotAllowedError") return "refused";
+    throw error;
   }
-  return true;
+  return "shared";
 }
 
 function download(file: File): void {
@@ -48,9 +57,10 @@ function download(file: File): void {
 }
 
 /** Offer the images to the share sheet on a phone, else download each one. Nothing leaves the device otherwise. */
-export async function saveFiles(files: File[]): Promise<void> {
-  if (await shareFiles(files)) return;
-  for (const file of files) download(file);
+export async function saveFiles(files: File[]): Promise<SaveOutcome> {
+  const outcome = await shareFiles(files);
+  if (outcome === "unavailable") for (const file of files) download(file);
+  return outcome;
 }
 
 export function useDrawingExport() {
@@ -71,7 +81,10 @@ export function useDrawingExport() {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) return;
 
-    await saveFiles([new File([blob], filename, { type: "image/png" })]);
+    const file = new File([blob], filename, { type: "image/png" });
+    // One drawing paints fast, so a refused or failed share is not worth a second tap: download it.
+    const outcome = await saveFiles([file]).catch(() => "refused" as const);
+    if (outcome === "refused") download(file);
   }
 
   return { exportDrawing };

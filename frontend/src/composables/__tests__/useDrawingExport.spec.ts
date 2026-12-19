@@ -105,15 +105,31 @@ describe("useDrawingExport", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:drawing");
   });
 
-  it("shares several images in one sheet, or downloads each one", async () => {
+  describe("saveFiles", () => {
     const files = ["sheet-1.png", "sheet-2.png"].map((name) => new File([png], name, { type: "image/png" }));
-    const share = stubShare(true, () => Promise.resolve());
-    await saveFiles(files);
-    expect(share).toHaveBeenCalledWith({ files });
 
-    stubShare(false, () => Promise.resolve());
-    await saveFiles(files);
-    expect(anchor.click).toHaveBeenCalledTimes(2);
-    expect(anchor.download).toBe("sheet-2.png");
+    it("shares several images at once", async () => {
+      const share = stubShare(true, () => Promise.resolve());
+      expect(await saveFiles(files)).toBe("shared");
+      expect(share).toHaveBeenCalledWith({ files });
+      expect(anchor.click).not.toHaveBeenCalled();
+    });
+
+    it("downloads each one where files cannot be shared", async () => {
+      stubShare(false, () => Promise.resolve());
+      expect(await saveFiles(files)).toBe("unavailable");
+      expect(anchor.click).toHaveBeenCalledTimes(2);
+      expect(anchor.download).toBe("sheet-2.png");
+    });
+
+    it.each([
+      ["cancelled", "AbortError"],
+      // The tap's activation ran out during a long paint: the caller asks for a fresh tap.
+      ["refused", "NotAllowedError"],
+    ])("reports %s and downloads nothing on %s", async (outcome, name) => {
+      stubShare(true, () => Promise.reject(new DOMException("no", name)));
+      expect(await saveFiles(files)).toBe(outcome);
+      expect(anchor.click).not.toHaveBeenCalled();
+    });
   });
 });

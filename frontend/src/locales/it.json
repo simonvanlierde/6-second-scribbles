@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "Tutti i disegni",
   "finalResults.saveDrawing": "Salva il disegno di {name}",
   "finalResults.saveSheet": "Salva il foglio della partita",
+  "finalResults.shareSheet": "Condividi il foglio della partita",
   "finalResults.savingSheet": "Preparo il foglio…",
   "finalResults.sheetFailed": "Non siamo riusciti a creare il foglio della partita. Riprova.",
   "finalResults.sheetNoDrawing": "Nessun disegno",

@@ -348,6 +348,36 @@ describe("ResultsView", () => {
     );
   });
 
+  it("asks for a second tap to share when the share sheet was refused after painting", async () => {
+    const files = [new File(["png"], "before-the-ink-dries-2026-12-19.png", { type: "image/png" })];
+    renderSheetMock.mockResolvedValueOnce(files);
+    saveFilesMock.mockResolvedValueOnce("refused").mockResolvedValueOnce("shared");
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+    const share = await vi.waitFor(() => getByRole("button", { name: "Share game sheet" }));
+    expect(share.getAttribute("aria-disabled")).toBe("false");
+    expect(notifyMock).not.toHaveBeenCalled();
+
+    await fireEvent.click(share);
+    await vi.waitFor(() => getByRole("button", { name: "Save game sheet" }));
+    expect(renderSheetMock).toHaveBeenCalledOnce();
+    expect(saveFilesMock.mock.calls).toEqual([[files], [files]]);
+  });
+
+  it("drops a sheet waiting to be shared when the view goes away", async () => {
+    renderSheetMock.mockResolvedValue([new File(["png"], "sheet.png", { type: "image/png" })]);
+    saveFilesMock.mockResolvedValue("refused");
+    const first = render(ResultsView);
+    await fireEvent.click(first.getByRole("button", { name: "Save game sheet" }));
+    await vi.waitFor(() => first.getByRole("button", { name: "Share game sheet" }));
+    first.unmount();
+
+    const { getByRole } = render(ResultsView);
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+    await vi.waitFor(() => expect(renderSheetMock).toHaveBeenCalledTimes(2));
+  });
+
   it("says so when the game sheet cannot be made", async () => {
     renderSheetMock.mockRejectedValueOnce(new Error("no canvas"));
     const { getByRole } = render(ResultsView);

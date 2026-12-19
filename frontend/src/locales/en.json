@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "All drawings",
   "finalResults.saveDrawing": "Save {name}’s drawing",
   "finalResults.saveSheet": "Save game sheet",
+  "finalResults.shareSheet": "Share game sheet",
   "finalResults.savingSheet": "Drawing up the sheet…",
   "finalResults.sheetFailed": "We couldn't make the game sheet. Try again.",
   "finalResults.sheetNoDrawing": "No drawing",

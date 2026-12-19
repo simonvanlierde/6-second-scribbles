@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "Alle Zeichnungen",
   "finalResults.saveDrawing": "Zeichnung von {name} speichern",
   "finalResults.saveSheet": "Spielblatt speichern",
+  "finalResults.shareSheet": "Spielblatt teilen",
   "finalResults.savingSheet": "Spielblatt wird erstellt…",
   "finalResults.sheetFailed": "Wir konnten das Spielblatt nicht erstellen. Versuch es noch mal.",
   "finalResults.sheetNoDrawing": "Keine Zeichnung",

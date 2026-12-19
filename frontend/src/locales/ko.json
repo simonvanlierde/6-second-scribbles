@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "모든 그림",
   "finalResults.saveDrawing": "{name}님의 그림 저장",
   "finalResults.saveSheet": "게임 기록 저장",
+  "finalResults.shareSheet": "게임 기록 공유",
   "finalResults.savingSheet": "기록 만드는 중…",
   "finalResults.sheetFailed": "게임 기록을 만들지 못했어요. 다시 시도해 주세요.",
   "finalResults.sheetNoDrawing": "그림 없음",

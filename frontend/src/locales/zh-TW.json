@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "所有畫作",
   "finalResults.saveDrawing": "儲存{name}的畫作",
   "finalResults.saveSheet": "儲存本局長圖",
+  "finalResults.shareSheet": "分享本局長圖",
   "finalResults.savingSheet": "正在產生長圖…",
   "finalResults.sheetFailed": "長圖產生失敗，請再試一次。",
   "finalResults.sheetNoDrawing": "沒有畫作",

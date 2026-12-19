@@ -238,6 +238,7 @@
   "finalResults.allDrawings": "すべての絵",
   "finalResults.saveDrawing": "{name}さんの絵を保存",
   "finalResults.saveSheet": "ゲームの記録を保存",
+  "finalResults.shareSheet": "ゲームの記録を共有",
   "finalResults.savingSheet": "記録を作成中…",
   "finalResults.sheetFailed": "ゲームの記録を作成できませんでした。もう一度お試しください。",
   "finalResults.sheetNoDrawing": "絵なし",
