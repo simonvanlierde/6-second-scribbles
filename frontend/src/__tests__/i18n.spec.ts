@@ -65,8 +65,8 @@ describe("locale files", () => {
   const enMessages = en as Record<string, string>;
 
   it("writes English UI copy in sentence case", () => {
-    // Proper nouns: the product name, the original game's publisher, the author.
-    const names = new Set(["home.title", "home.footerText", "about.madeBy"]);
+    // Proper nouns: the product name, the original game, its designer and publisher, the author.
+    const names = new Set(["home.title", "home.footerText", "home.inspiredBy", "about.madeBy"]);
     const titleCase = Object.entries(enMessages).filter(([key, value]) => {
       if (names.has(key)) return false;
       const words = value.split(/\s+/);

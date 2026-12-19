@@ -1,5 +1,5 @@
 ---
-name: Six Second Scribbles
+name: Before the Ink Dries
 description: A paper-notebook party game with hard-offset stickers today, heading for a chaotic sketchbook.
 colors:
   paper: "#fdfbf7"
@@ -154,7 +154,7 @@ components:
     textColor: "#ffffff"
 ---
 
-# Design System: Six Second Scribbles
+# Design System: Before the Ink Dries
 
 Source of truth for tokens is `frontend/src/styles/tokens.css`; components are the `Hd*` set in
 `frontend/src/components/ui/`, shown at `/__ds`. The YAML header holds the light value of every
@@ -170,7 +170,7 @@ direction step 2 of the roadmap moves it toward.
 
 Today the app is a tidy paper notebook: warm off-white pages, ink-brown outlines, wobbly corners,
 hard-offset shadows like cut-out stickers and a yellow post-it for tips. Display type is handwritten
-(Kalam), body is a friendly hand (Patrick Hand), the tone is "Doodle. Guess. Laugh."
+(Kalam), body is a friendly hand (Patrick Hand), the tone is "Is that a horse?"
 
 The approved direction keeps that material world and turns the volume up where friends laugh:
 rough marks, oversized handwriting and unruly motion on the drawing rush and the reveal, while

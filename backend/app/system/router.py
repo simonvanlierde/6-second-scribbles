@@ -52,7 +52,7 @@ async def health(response: Response) -> AppInfoResponse:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return AppInfoResponse(
         status="ok" if all_ok else "degraded",
-        service="Six Second Scribbles API",
+        service="Before the Ink Dries API",
         version=__version__,
         database=db_status,
         cache=cache_status,

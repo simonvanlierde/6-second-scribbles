@@ -114,7 +114,7 @@ describe("RoomView", () => {
     const announcer = useAnnouncer();
 
     const wrapper = render(RoomView);
-    expect(document.title).toBe("Lobby · Six Second Scribbles");
+    expect(document.title).toBe("Lobby · Before the Ink Dries");
 
     store.gamePhase = "drawing";
     await tick();
@@ -124,7 +124,7 @@ describe("RoomView", () => {
     expect(document.activeElement).toBe(heading);
     expect(heading.getAttribute("tabindex")).toBe("-1");
     expect(announcer.message).toBe("Round 1: drawing");
-    expect(document.title).toBe("Round 1: drawing · Six Second Scribbles");
+    expect(document.title).toBe("Round 1: drawing · Before the Ink Dries");
     wrapper.unmount();
   });
 
@@ -137,7 +137,7 @@ describe("RoomView", () => {
 
     const wrapper = render(RoomView);
 
-    expect(document.title).toBe(`${title} · Six Second Scribbles`);
+    expect(document.title).toBe(`${title} · Before the Ink Dries`);
     wrapper.unmount();
   });
 
@@ -147,7 +147,7 @@ describe("RoomView", () => {
 
     const wrapper = render(RoomView);
     expect(wrapper.container.querySelector("h1")?.textContent).toBe("Connecting…");
-    expect(document.title).toBe("Connecting… · Six Second Scribbles");
+    expect(document.title).toBe("Connecting… · Before the Ink Dries");
 
     store.gamePhase = "drawing";
     await tick();
@@ -165,7 +165,7 @@ describe("RoomView", () => {
     store.gamePhase = "drawing";
 
     const wrapper = render(RoomView);
-    expect(document.title).toBe("Watching room · Six Second Scribbles");
+    expect(document.title).toBe("Watching room · Before the Ink Dries");
 
     store.gamePhase = "guessing";
     await tick();

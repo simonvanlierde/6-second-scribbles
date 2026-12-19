@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <title>Six Second Scribbles</title>
+  <title>Before the Ink Dries</title>
   <!-- Dark colours from tokens.css. No <style>: Safari checks a favicon's styles against the page CSP. -->
   <!-- Wobbly card: four distinct corner radii, matching the r-card token. -->
   <path d="M8 1 H22 A9 9 0 0 1 31 10 V25 A6 6 0 0 1 25 31 H9 A8 8 0 0 1 1 23 V8 A7 7 0 0 1 8 1 Z"

@@ -1,4 +1,4 @@
-"""Game Room Manager for Six Second Scribbles.
+"""Game Room Manager for Before the Ink Dries.
 
 Architecture: server-driven room and game orchestration.
 - Server owns room state, card assignment, phase transitions, scoring, and completion

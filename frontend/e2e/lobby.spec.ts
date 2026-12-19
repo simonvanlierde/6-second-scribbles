@@ -15,7 +15,7 @@ test.describe("Home page", () => {
   });
 
   test("renders key UI elements", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /before the ink dries/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /create room/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /join room/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /quick-play/i })).toBeVisible();

@@ -13,7 +13,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("Home has no WCAG A/AA violations", async ({ page }) => {
       await page.goto("/");
-      await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /before the ink dries/i })).toBeVisible();
       await expectNoViolations(page);
     });
 
@@ -40,7 +40,7 @@ test.describe("Accessibility (axe) — German", () => {
   test("Home has no WCAG A/AA violations and lang follows the locale", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
-    await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /before the ink dries/i })).toBeVisible();
     await expectNoViolations(page);
   });
 });

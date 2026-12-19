@@ -1,4 +1,4 @@
-# Developing 6 Second Scribbles
+# Developing Before the Ink Dries
 
 How to set up the project, run its checks, change its content and deploy it. [The README](README.md) is for
 the people who play it.

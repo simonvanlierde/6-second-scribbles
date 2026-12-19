@@ -90,8 +90,8 @@ CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "800
 FROM runtime-base AS prod
 
 LABEL org.opencontainers.image.source="https://github.com/simonvanlierde/6-second-scribbles" \
-      org.opencontainers.image.title="6 Second Scribbles backend" \
-      org.opencontainers.image.description="FastAPI backend and WebSocket server for 6 Second Scribbles" \
+      org.opencontainers.image.title="Before the Ink Dries backend" \
+      org.opencontainers.image.description="FastAPI backend and WebSocket server for Before the Ink Dries" \
       org.opencontainers.image.licenses="MIT"
 
 COPY --chown=appuser:appuser --from=prod-deps /opt/.venv /opt/.venv

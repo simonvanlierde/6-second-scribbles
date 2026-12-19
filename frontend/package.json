@@ -1,7 +1,7 @@
 {
   "name": "six-second-scribbles-multiplayer",
   "version": "0.4.0",
-  "description": "Multiplayer web implementation of Six Second Scribbles party drawing game",
+  "description": "Before the Ink Dries, a multiplayer drawing and guessing party game",
   "private": true,
   "type": "module",
   "engines": {

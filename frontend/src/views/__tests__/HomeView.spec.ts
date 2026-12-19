@@ -6,8 +6,17 @@ describe("HomeView", () => {
   it("renders the home create/join panel", () => {
     const wrapper = render(HomeView);
 
-    expect(wrapper.container.textContent).toContain("Six Second Scribbles");
+    expect(wrapper.container.textContent).toContain("Before the Ink Dries");
     expect(wrapper.container.querySelector(".home-main")).not.toBeNull();
+  });
+
+  it("credits the original game on the page", () => {
+    const wrapper = render(HomeView);
+
+    expect(wrapper.container.querySelector(".home-tagline")?.textContent).toBe("Is that a horse?");
+    expect(wrapper.container.querySelector(".home-credit")?.textContent).toBe(
+      "Inspired by Six Second Scribbles by Hazel Reynolds (Gamely Games)",
+    );
   });
 
   it("opens the footer dialogs", async () => {
