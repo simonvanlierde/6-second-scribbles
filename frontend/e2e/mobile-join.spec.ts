@@ -1,3 +1,4 @@
+// cspell:ignore Raum beitreten Schnellstart
 import { expect, type Page, test } from "@playwright/test";
 
 // Phone widths from the roadmap: the smallest phone, and a 390 px phone with the
@@ -99,6 +100,25 @@ for (const size of SIZES) {
     });
   });
 }
+
+test.describe("home fits a phone before any scrolling, pitch included", () => {
+  // German has the longest pitch.
+  test.use({ hasTouch: true, isMobile: true, locale: "de-DE" });
+
+  test("320x568: the room code field and Join are on screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/");
+    await expect(page.locator(".home-pitch")).toBeVisible();
+    await expect(page.locator("input.hd-input--code")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: /raum beitreten/i })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("390x844: Quick play is on screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /schnellstart/i })).toBeInViewport({ ratio: 1 });
+  });
+});
 
 test.describe("invite page fits a phone before any scrolling", () => {
   test.use({ hasTouch: true, isMobile: true });

@@ -22,6 +22,7 @@ let aboutOpen = $state(false);
         />
       </svg>
       <p class="home-tagline">{t("home.tagline")}</p>
+      <p class="home-pitch">{t("home.pitch")}</p>
     </header>
 
     <main class="home-main"><HomeCreateJoin /></main>
@@ -94,6 +95,25 @@ let aboutOpen = $state(false);
   font-size: var(--text-body-lg);
   color: var(--color-ink-muted);
   margin: 0;
+}
+:global(.home-pitch) {
+  max-width: 34rem;
+  margin: 12px auto 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: 1.45;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+/* Short phones: a smaller hero keeps the room code field and Join above the fold. */
+@media (max-height: 600px) {
+  :global(.home-page) {
+    padding-top: 20px;
+  }
+  :global(.home-logo) {
+    --logo-size: 48px;
+    margin-bottom: 12px;
+  }
 }
 :global(.home-footer) {
   display: flex;
