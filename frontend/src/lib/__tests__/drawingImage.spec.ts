@@ -163,6 +163,29 @@ describe("encodeDrawing", () => {
     expect(await encodeDrawing(source, "#fff")).toBe("data:image/webp;base64,sync");
   });
 
+  it("encodes synchronously where reading the blob fails", async () => {
+    vi.stubGlobal(
+      "FileReader",
+      class extends FakeReader {
+        override readAsDataURL() {
+          setTimeout(() => this.onerror?.());
+        }
+      },
+    );
+    vi.spyOn(document, "createElement").mockImplementation(() => {
+      const canvas = {
+        width: 0,
+        height: 0,
+        getContext: () => ({ fillRect: vi.fn(), drawImage: vi.fn() }),
+        toBlob: (callback: (blob: object) => void) => callback({}),
+        toDataURL: vi.fn((type: string) => `data:${type};base64,sync`),
+      };
+      return canvas as unknown as HTMLElement;
+    });
+
+    expect(await encodeDrawing(source, "#fff")).toBe("data:image/webp;base64,sync");
+  });
+
   it("returns the smallest attempt when nothing fits", async () => {
     stubCanvases((type, _quality, width) => `data:${type};base64,${"x".repeat(MAX_DRAWING_CHARS + width)}`);
 

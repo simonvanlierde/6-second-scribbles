@@ -15,14 +15,16 @@ const LOSSY_TYPES = ["image/webp", "image/jpeg"];
 // toBlob encodes off the main thread where the browser can (Chromium, Firefox);
 // one dense drawing took up to four synchronous toDataURL calls, 140 ms on a fast desktop.
 function encode(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<string> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
+    // A rejection would leave the drawing unsent and the player not ready, so both
+    // failures fall back to the synchronous path.
+    const encodeSync = () => resolve(canvas.toDataURL(type, quality));
     canvas.toBlob(
       (blob) => {
-        // null: the browser could not encode at all; the synchronous path still can.
-        if (!blob) return resolve(canvas.toDataURL(type, quality));
+        if (!blob) return encodeSync();
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(reader.error);
+        reader.onerror = encodeSync;
         reader.readAsDataURL(blob);
       },
       type,
