@@ -225,6 +225,27 @@ describe("DrawingPhase", () => {
     expect(sendMock.mock.calls.map(([event]) => event.type)).toEqual(["draw_stroke", "player_ready"]);
   });
 
+  it("drops a drawing whose round ended while it encoded", async () => {
+    const store = useGameStore();
+    store.currentRound = 1;
+    let finishEncode = (_value: string) => {};
+    encodeDrawingMock.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishEncode = resolve;
+        }),
+    );
+    const wrapper = mountPhase();
+    await fireEvent.click(wrapper.container.querySelector(".drawing-phase__finish-desktop") as HTMLElement);
+
+    store.currentRound = 2;
+    finishEncode("data:image/webp;base64,DRAWING");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
   it("drops a drawing left unsent when the rejoin snapshot shows the next round", async () => {
     const store = useGameStore();
     const connection = useGameConnection();

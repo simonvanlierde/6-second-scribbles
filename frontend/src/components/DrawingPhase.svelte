@@ -105,12 +105,18 @@ export async function endDrawingPhase() {
   // ticks for everyone else after this player submits early.
 
   const el = canvas.canvasRef;
+  const round = store.currentRound;
   encoding = true;
   let drawing: string | null = null;
   try {
     drawing = el && (await encodeDrawing(el, DRAWING_PAPER));
   } finally {
     encoding = false;
+  }
+  // draw_stroke carries no round: a drawing sent after the round moved on would count for the next one.
+  if (store.currentRound !== round) {
+    unsent = null;
+    return;
   }
   // send() is false while the socket is not open; the drawing must not count as sent then.
   const failed =
