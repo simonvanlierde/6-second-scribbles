@@ -57,6 +57,8 @@ class PlayerInfo:
     id: str
     name: str
     websocket: WebSocket
+    # The name the player sent before unique_name numbered it; "" for observers and fixtures.
+    chosen_name: str = ""
     last_activity: float = field(default_factory=time.time)
     # add_player always picks one; the default covers observers and test fixtures.
     color: str = AVATAR_COLOR_TOKENS[0]
@@ -104,6 +106,7 @@ async def add_player(
     player = PlayerInfo(
         id=player_id,
         name=unique_name(room, player_id, name),
+        chosen_name=name,
         websocket=websocket,
         last_activity=time.time(),
         color=color,
@@ -128,7 +131,8 @@ def unique_name(room: GameRoom, player_id: str, name: str) -> str:
 
     Names compare case-insensitively and without joiners, and also against players who left this
     round, whose names stay in its results. A rejoining seat keeps the name it has when that is
-    still free and fits `name`, so a reconnect does not rename "Sam 2" to "Sam".
+    still free and the player sends the same name again, so a reconnect does not rename "Sam 2"
+    to "Sam", while a player who typed "Room 42" and comes back as "Room" gets "Room".
     """
     others = [*room.players.values(), *room.departed_players.values()]
     taken = {_name_key(p.name) for p in others if p.id != player_id}
@@ -138,10 +142,8 @@ def unique_name(room: GameRoom, player_id: str, name: str) -> str:
         return name[: PLAYER_NAME_MAX_LENGTH - len(suffix)].rstrip() + suffix
 
     existing = room.players.get(player_id)
-    if existing is not None and _name_key(existing.name) not in taken:
-        number = existing.name.rpartition(" ")[2]
-        if existing.name == name or (number.isdecimal() and existing.name == with_suffix(int(number))):
-            return existing.name
+    if existing is not None and existing.chosen_name == name and _name_key(existing.name) not in taken:
+        return existing.name
     # One more candidate than taken names, plus one in case `name` itself looks like "X 2".
     candidates = [name, *(with_suffix(n) for n in range(2, len(taken) + 3))]
     return next(c for c in candidates if _name_key(c) not in taken)

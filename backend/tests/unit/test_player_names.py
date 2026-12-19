@@ -116,3 +116,11 @@ async def test_joiners_do_not_make_a_name_new() -> None:
     room.departed_players["p1"] = room.players.pop("p1")  # left mid-round, still in its results
     names.append(await _join(room, "p3", "жора"))
     assert names == ["Жора", hidden + " 2", "жора 3"]
+
+
+async def test_rejoin_with_a_new_name_drops_only_a_suffix_the_server_added() -> None:
+    """A number the player typed is part of the name: "Room 42" renamed to "Room" becomes "Room"."""
+    room = GameRoom("NAMES5")
+    names = [await _join(room, "p1", "Room 42"), await _join(room, "p1", "Room")]
+    names += [await _join(room, "p2", "Room"), await _join(room, "p2", "Room")]
+    assert names == ["Room 42", "Room", "Room 2", "Room 2"]
