@@ -26,7 +26,7 @@ const sound = useSound();
 const settings = useSettingsPanel();
 
 let score = $derived.by(() => store.localPlayer?.score ?? 0);
-let initial = $derived.by(() => getAvatarInitial(store.localPlayerName || "?"));
+let initial = $derived.by(() => getAvatarInitial(store.localDisplayName || "?"));
 let avatarColor = $derived.by(() => store.localAvatarColor);
 </script>
 

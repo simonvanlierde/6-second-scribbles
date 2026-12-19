@@ -22,6 +22,17 @@ describe("GameHeader", () => {
     expect(wrapper.container.textContent!).toContain("2");
   });
 
+  it("shows the initial of the name the server kept, not the typed one", () => {
+    const store = useGameStore();
+    store.setLocalPlayer("p1", "\u202eSam");
+    store.setPlayers([{ id: "p1", name: "Sam" }]);
+
+    const wrapper = render(GameHeader, { props: { timeLeft: 30 } });
+
+    expect(wrapper.container.querySelector(".game-header__avatar")?.textContent?.trim()).toBe("S");
+    expect(store.localPlayerName).toBe("\u202eSam");
+  });
+
   it("emits leave when the leave button is clicked", async () => {
     const onleave = vi.fn();
     const wrapper = render(GameHeader, { props: { timeLeft: 30, onleave } });
