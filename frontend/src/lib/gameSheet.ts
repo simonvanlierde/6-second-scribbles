@@ -256,9 +256,11 @@ function list(entries: SheetText[], muteMissed: boolean, width: number, y: numbe
   placed.forEach((p, i) => {
     const entry = entries[i];
     if (!entry) return;
-    // A highlighter swipe behind what was guessed right.
-    if (entry.matched)
-      ops.push({ kind: "box", x: p.x - 3, y: y + p.y + 3, w: p.w + 6, h: LIST_LINE - 4, fill: MEADOW_GREEN });
+    // A highlighter swipe behind what was guessed right, stopping before the comma.
+    if (entry.matched) {
+      const w = p.text.endsWith(",") ? measure(p.text.slice(0, -1), words[i]?.font ?? body(LIST_SIZE)) : p.w;
+      ops.push({ kind: "box", x: p.x - 3, y: y + p.y + 3, w: w + 6, h: LIST_LINE - 4, fill: MEADOW_GREEN });
+    }
     const color = !entry.matched && muteMissed ? INK_MUTED : INK;
     ops.push({ kind: "text", x: p.x, y: y + p.y + 2, text: p.text, font: words[i]?.font ?? body(LIST_SIZE), color });
   });

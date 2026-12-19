@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   buildGameSheet,
+  layoutCell,
   layoutSheet,
   type Measure,
   paginate,
@@ -196,6 +197,29 @@ describe("layoutSheet", () => {
     expect(texts(pages[0]?.ops ?? [])).toContain("Final standings");
     expect(texts(pages[1]?.ops ?? [])).not.toContain("Final standings");
     expect(texts(pages[1]?.ops ?? [])).toContain(`December 19, 2026 · 2/${pages.length}`);
+  });
+
+  it("highlights a guessed word without the comma after it", () => {
+    const cell = {
+      name: "Ada",
+      color: "#fff",
+      drawing: null,
+      category: "Kitchen",
+      items: [
+        { text: "kettle", matched: true },
+        { text: "whisk", matched: true },
+      ],
+      guesser: "",
+      guesses: [],
+    };
+    const { ops } = layoutCell(cell, SHEET.tile, measure);
+    const swipes = ops.filter((op) => op.kind === "box" && op.fill === "#b5e6b5");
+    const font = '700 22px "Patrick Hand", system-ui, sans-serif';
+    // 3 px of overhang each side.
+    expect(swipes.map((op) => (op.kind === "box" ? op.w : 0))).toEqual([
+      measure("kettle", font) + 6,
+      measure("whisk", font) + 6,
+    ]);
   });
 
   it("draws a placeholder where a drawing is missing", () => {
