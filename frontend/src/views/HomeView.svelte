@@ -105,6 +105,10 @@ let aboutOpen = $state(false);
   color: var(--color-ink);
   text-wrap: pretty;
 }
+/* Japanese has no spaces: break between phrases, not inside a word. */
+:global(.home-pitch:lang(ja)) {
+  word-break: auto-phrase;
+}
 /* Short phones: a smaller hero keeps the room code field and Join above the fold. */
 @media (max-height: 600px) {
   :global(.home-page) {
