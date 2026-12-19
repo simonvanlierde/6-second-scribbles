@@ -46,7 +46,7 @@ def test_health_ok_returns_200(monkeypatch: pytest.MonkeyPatch, test_client: Tes
     assert response.status_code == 200
     assert response.json() == {
         "status": OK,
-        "service": "Six Second Scribbles API",
+        "service": "Before the Ink Dries API",
         "version": tomllib.loads(PYPROJECT.read_text())["project"]["version"],
         "database": OK,
         "cache": OK,

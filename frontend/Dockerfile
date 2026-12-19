@@ -40,8 +40,8 @@ RUN pnpm run build
 FROM caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS prod
 
 LABEL org.opencontainers.image.source="https://github.com/simonvanlierde/6-second-scribbles" \
-      org.opencontainers.image.title="6 Second Scribbles frontend" \
-      org.opencontainers.image.description="Caddy serving the 6 Second Scribbles web app and proxying /api to the backend" \
+      org.opencontainers.image.title="Before the Ink Dries frontend" \
+      org.opencontainers.image.description="Caddy serving the Before the Ink Dries web app and proxying /api to the backend" \
       org.opencontainers.image.licenses="MIT"
 
 # Takes Alpine security fixes the base image has not been rebuilt with yet. Docker

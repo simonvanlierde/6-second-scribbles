@@ -69,7 +69,7 @@ test.describe("Waiting room", () => {
     await page.getByRole("button", { name: /leave room/i }).click();
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { name: /six second scribbles/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /before the ink dries/i })).toBeVisible();
   });
 
   test("local drawpad toggle hides and shows the shared canvas", async ({ page }) => {

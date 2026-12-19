@@ -1,4 +1,4 @@
-# 6 Second Scribbles
+# Before the Ink Dries
 
 [![CI](https://github.com/simonvanlierde/6-second-scribbles/actions/workflows/ci.yml/badge.svg)](https://github.com/simonvanlierde/6-second-scribbles/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/simonvanlierde/6-second-scribbles/branch/main/graph/badge.svg)](https://codecov.io/gh/simonvanlierde/6-second-scribbles)
@@ -6,7 +6,7 @@
 [![6ss.duinlab.nl](https://img.shields.io/website?url=https%3A%2F%2F6ss.duinlab.nl&up_message=online&down_message=offline)](https://6ss.duinlab.nl)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-6 Second Scribbles is a real-time multiplayer drawing and guessing game. Everyone races through their own list of prompts, then each player guesses another player's drawings.
+*Is that a horse?* Before the Ink Dries is a real-time multiplayer drawing and guessing game. Everyone races through their own list of prompts, then each player guesses another player's drawings.
 
 Play it live at [6ss.duinlab.nl](https://6ss.duinlab.nl). The layout is built for desktop for now. It's a Svelte 5 frontend and a FastAPI backend, kept in sync by committed, generated contracts.
 
@@ -25,7 +25,7 @@ Play it live at [6ss.duinlab.nl](https://6ss.duinlab.nl). The layout is built fo
 
 ## Attribution
 
-Inspired by *Six Second Scribbles* by Hazel Reynolds, published by [Gamely Games](https://gamelygames.com/products/six-second-scribbles), and the solo web version by [Oliver Culley de Lange](https://github.com/OliverCulleyDeLange/6ss).
+Before the Ink Dries is inspired by *Six Second Scribbles* by Hazel Reynolds, published by [Gamely Games](https://gamelygames.com/products/six-second-scribbles), and the solo web version by [Oliver Culley de Lange](https://github.com/OliverCulleyDeLange/6ss). It is not affiliated with or endorsed by Gamely Games. The repository, the address 6ss.duinlab.nl and the `6ss` abbreviation in the code keep the old working title; the [name decision](docs/adr/0003-product-name.md) says why.
 
 ## License
 

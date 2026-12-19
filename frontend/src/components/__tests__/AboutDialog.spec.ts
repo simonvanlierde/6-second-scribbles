@@ -1,4 +1,4 @@
-// cspell:ignore multijoueur Inspiré Créé s’ouvre dans nouvel onglet
+// cspell:ignore Inspiré Créé s’ouvre dans nouvel onglet
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, expect, it } from "vitest";
@@ -14,15 +14,13 @@ it("renders translated attribution and preserves links when the locale changes",
   const { container } = render(AboutDialog, { open: true });
   const paragraph = container.querySelector(".about-credit");
   if (!paragraph) throw new Error("About attribution is missing");
-  expect(paragraph.textContent).toContain("A multiplayer web version of");
-  expect(paragraph.textContent).toContain("by Gamely Games");
   expect(paragraph.textContent).toContain("Inspired by");
+  expect(paragraph.textContent).toContain("by Hazel Reynolds (Gamely Games) and by");
 
   await setLocale("fr");
   await tick();
-  expect(paragraph.textContent).toContain("Une version Web multijoueur de");
-  expect(paragraph.textContent).toContain("par Gamely Games");
-  expect(paragraph.textContent).toContain("Inspiré par");
+  expect(paragraph.textContent).toContain("Inspiré de");
+  expect(paragraph.textContent).toContain("de Hazel Reynolds (Gamely Games) et de");
   expect([...paragraph.querySelectorAll("a")].map((link) => [link.textContent?.trim(), link.href])).toEqual([
     ["Six Second Scribbles (s’ouvre dans un nouvel onglet)", "https://gamelygames.com/products/six-second-scribbles"],
     [

@@ -33,6 +33,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The game has its own name, Before the Ink Dries, with the tagline "Is that a horse?", translated into every language. The name stays in English. The home page and the About dialog say it is inspired by Six Second Scribbles by Hazel Reynolds (Gamely Games). The address stays 6ss.duinlab.nl.
 - Two players with the same name in a room now get told apart: the second "Sam" joins as "Sam 2", the third as "Sam 3", and everyone, that player included, sees the numbered name. A player who reconnects keeps the name they had. Names that look blank or hide text (only spaces, invisible characters, or characters that flip the text direction) are refused or cleaned, and a name has at most 20 characters, also when you change it in Settings. The join page and Settings say when a name has no letter, number or symbol. Names in Thai, Hindi, Persian, Japanese, Chinese, Korean and other scripts keep their marks and joins, and emoji such as 🧑‍🎨 and flags stay whole.
 - Round results open on the drawings: each one big, with what was on the card next to what its guesser typed. Highlights, points and standings follow below. On a phone each drawing gets the full width.
 - Shared game links show a new preview card: a cat scribbled on the game's own canvas, with the timer at 6. Chat apps pick up the new card instead of a cached old one.

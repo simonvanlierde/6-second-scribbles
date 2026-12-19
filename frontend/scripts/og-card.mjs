@@ -61,7 +61,7 @@ try {
       const { useGameStore } = await import("/src/stores/game.svelte.ts");
       const store = useGameStore();
       store.setLocalPlayer("p1", "Mo");
-      store.setRoomCode("ABC234");
+      store.roomCode = "ABC234";
       store.applyRoomState({
         gamePhase: "drawing",
         players: [{ id: "p1", name: "Mo", score: 0, connected: true }],

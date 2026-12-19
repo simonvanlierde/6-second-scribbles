@@ -31,6 +31,7 @@ let aboutOpen = $state(false);
       <span class="home-footer__sep" aria-hidden="true">·</span>
       <button type="button" class="home-footer__link" onclick={() => { aboutOpen = true; }}>{t("settings.about")}</button>
     </footer>
+    <p class="home-credit">{t("home.inspiredBy")}</p>
 
     <HowToPlayDialog bind:open={howOpen} />
     <AboutDialog bind:open={aboutOpen} />
@@ -111,6 +112,13 @@ let aboutOpen = $state(false);
   cursor: pointer;
   min-height: 44px;
   padding: 8px 12px;
+}
+:global(.home-credit) {
+  margin: -16px 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
+  color: var(--color-ink-muted);
 }
 :global(.home-footer__sep) {
   color: var(--color-ink-muted);

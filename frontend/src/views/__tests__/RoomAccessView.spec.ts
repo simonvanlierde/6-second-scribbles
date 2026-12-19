@@ -65,7 +65,7 @@ describe("RoomAccessView", () => {
 
     const card = wrapper.container.querySelector(".access-card")!;
     expect(card.querySelector(".hd-logo")).not.toBeNull();
-    expect(card.querySelector(".access-brand")!.textContent).toContain("Six Second Scribbles");
+    expect(card.querySelector(".access-brand")!.textContent).toContain("Before the Ink Dries");
     expect(wrapper.getByRole("heading", { level: 1 }).textContent).toBe("Join room ROOM01");
     expect(card.querySelector(".access-phase")!.textContent!.trim()).toBe("Lobby");
     expect(card.textContent).toContain("The host starts the game when everyone is in.");

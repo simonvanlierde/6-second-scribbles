@@ -1,4 +1,4 @@
-"""FastAPI backend for Six Second Scribbles."""
+"""FastAPI backend for Before the Ink Dries."""
 
 import tomllib
 from pathlib import Path

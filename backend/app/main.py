@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     """Application lifespan: startup and shutdown logic."""
-    logger.info("Starting Six Second Scribbles API...")
+    logger.info("Starting Before the Ink Dries API...")
 
     try:
         await get_redis()
@@ -52,7 +52,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 
 application = FastAPI(
-    title="Six Second Scribbles API",
+    title="Before the Ink Dries API",
     description="Real-time multiplayer drawing game backend",
     version=__version__,
     lifespan=lifespan,

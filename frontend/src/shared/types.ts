@@ -1,5 +1,5 @@
 /**
- * Shared types for Six Second Scribbles
+ * Shared types for Before the Ink Dries
  * Used by both client and server
  */
 

@@ -1,9 +1,9 @@
 # Accessibility statement
 
-This page covers 6-second-scribbles at [6ss.duinlab.nl](https://6ss.duinlab.nl).
-Simon van Lierde builds 6-second-scribbles and is responsible for this page.
+This page covers Before the Ink Dries at [6ss.duinlab.nl](https://6ss.duinlab.nl).
+Simon van Lierde builds Before the Ink Dries and is responsible for this page.
 
-## Using 6-second-scribbles
+## Using Before the Ink Dries
 
 You can:
 
@@ -12,9 +12,9 @@ You can:
 
 The drawing canvas needs a mouse, finger or stylus. The game is built for desktop screens for now.
 
-## How accessible 6-second-scribbles is
+## How accessible Before the Ink Dries is
 
-6-second-scribbles aims to meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at level AA.
+Before the Ink Dries aims to meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at level AA.
 
 Its conformance is **not assessed**: nobody has checked it against every WCAG 2.2 rule yet.
 Simon van Lierde runs the checks below. No outside expert has tested it.
@@ -29,7 +29,7 @@ Simon van Lierde runs the checks below. No outside expert has tested it.
 
 ## Tell us about a problem
 
-If any part of 6-second-scribbles is hard or impossible for you to use, email
+If any part of Before the Ink Dries is hard or impossible for you to use, email
 [code@duinlab.nl](mailto:code@duinlab.nl). Tell us what you tried to do, what happened, and
 which browser and assistive technology you use, if any. If you have a GitHub account, you can also
 [open an issue](https://github.com/simonvanlierde/6-second-scribbles/issues/new).
@@ -50,7 +50,7 @@ These automatic checks run on every proposed change:
   mistakes such as missing alt text or invalid ARIA.
 
 Automatic tools find only some problems, so passing them doesn't mean there are none.
-Nobody has tested 6-second-scribbles by hand with only a keyboard or with a screen reader.
+Nobody has tested Before the Ink Dries by hand with only a keyboard or with a screen reader.
 It needs HTML, CSS and JavaScript to work.
 
 ## About this statement
