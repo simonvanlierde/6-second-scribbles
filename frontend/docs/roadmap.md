@@ -1,88 +1,62 @@
 # Product roadmap
 
 Approved on 2026-11-10. The [product brief](../PRODUCT.md) defines the audience,
-mission, vision and priorities. The work below is planned, not shipped.
-
-## Release 0.4.0
-
-Ship the completed fixes and this agreed product direction. The [changelog](../../CHANGELOG.md)
-records what the release changes. A complete round on a real phone and in Safari
-remains a release check; automated browser tests do not replace it.
-
-The redesign and keepsakes belong to the next milestone, in this order.
+mission, vision and priorities. The [changelog](../../CHANGELOG.md) records what
+each release changes. The three steps below run in this order.
 
 ## 1. Comfortable play across devices
 
-Make joining and a complete game comfortable on phones and laptops, both together
-and over a voice call.
+Status: built and on main; the check on real phones is still open.
 
-- Finish a game in portrait without requiring rotation.
-- Keep the drawing canvas, toolbar and prompts usable on a phone.
-- Keep guessing usable while the software keyboard is open.
-- Check joining, drawing, guessing and the reveal on real devices.
+Joining and a whole game should be comfortable on phones and laptops, both
+together and over a voice call. These parts are done:
 
-### Phone-layout assessment and implementation plan
+- A game can be played in portrait, without rotating the phone.
+- On a phone the drawing canvas keeps a usable height and starts in view, also on
+  short screens. The prompts and the toolbar stay reachable
+  ([#153](https://github.com/simonvanlierde/6-second-scribbles/pull/153),
+  [#203](https://github.com/simonvanlierde/6-second-scribbles/pull/203)).
+- Guessing fits short screens: Submit and the field you type in stay on screen
+  ([#150](https://github.com/simonvanlierde/6-second-scribbles/pull/150)).
+- Joining is tuned for phones: the room code types capitals without autocorrect
+  ([#152](https://github.com/simonvanlierde/6-second-scribbles/pull/152)).
 
-The portrait assessment found that the stacked drawing layout leaves too little
-space for the canvas. Browser measurements gave these results:
+The end-to-end tests in `frontend/e2e/mobile-*.spec.ts` check these layouts in
+Chromium with phone screen sizes and touch input. A short window stands in for the
+space a software keyboard leaves. That is not the same as a real keyboard or as
+Safari's viewport.
 
-| Viewport | Finding |
-| --- | --- |
-| 320 × 568 px | The drawing canvas has zero height. |
-| 390 × 844 px | The drawing canvas is only 202 px tall. |
-| 390 × 500 px | During guessing, the drawing frame takes 295 px and the guess panel gets 105 px. The submit control extends below 553 px. |
+Still open:
 
-The shortened 390 × 500 viewport approximates the space left by a software
-keyboard. It does not reproduce a real phone's keyboard or Safari's viewport
-behaviour. Joining still needs checks with the name field focused, validation
-messages visible and the keyboard open.
-
-Implement these changes in the next milestone, in this order:
-
-1. Rebalance `DrawingPhase.svelte` first. Give the mobile canvas panel a minimum
-   height that cannot shrink, and override the stage's `min-height: 0` with
-   matching selector specificity. Bound the prompt list and let its words scroll.
-   Preserve every prompt, check state and the persistent Finish button.
-2. In `GuessingPhase.svelte`, constrain the image stage's flex basis and image
-   dimensions. Use one scrolling field list and keep Submit outside it. Preserve
-   Enter-to-next-field and draft recovery. Add `visualViewport` handling only if
-   real-device testing shows CSS cannot keep the focused field visible.
-3. Preserve the working joining layout. In `HomeCreateJoin.svelte` and
-   `RoomAccessView.svelte`, set room-code capitalization and disable spelling
-   correction. Check paste, lowercase normalization, Enter, invalid and full rooms.
-   Compact `DrawingToolbar.svelte` only if needed to keep its controls reachable.
-
-Extend `frontend/e2e/mobile-touch.spec.ts` beyond the existing Finish check:
-
-- At 320 × 568 and 390 × 844, keep at least 260 px of drawable canvas, all prompts
-  and toolbar controls reachable, and no horizontal overflow.
-- Draw with touch without scrolling the canvas; scroll elsewhere and resize
-  without losing strokes. Check ten long translated prompts in both themes.
-- On real iOS Safari and Android Chrome, enter and edit ten guesses with the
-  keyboard open. Keep the focused field and Submit reachable. Dismiss the
-  keyboard and reconnect without losing the draft.
-- Complete a two-player mixed-device game through reveal without rotation.
-  Recheck desktop at 1280 × 720, increased text size and reduced motion.
-
-The measurements used Chromium emulation, synthetic game state, bundled fonts,
-a ten-word card and an 800 × 500 drawing. Joining at 320 px and 390 × 500 showed
-no horizontal overflow and kept Join visible. Real keyboard and Safari behavior
-still need testing. The 2026-11-10 release cut keeps UI implementation outside
-0.4.0; the assessment and plan are part of this release.
+- Play a complete round on a real iPhone in Safari and on a real Android phone in
+  Chrome. Enter and edit guesses with the keyboard open, dismiss the keyboard, and
+  reconnect without losing the draft.
+- Play a two-player game across a phone and a laptop through to the results.
+- Add `visualViewport` handling in `GuessingPhase.svelte` only if that check shows
+  CSS cannot keep the focused field visible.
 
 ## 2. Frantic drawing and a shared reveal wall
 
-Use a chaotic sketchbook direction: rough marks, oversized handwriting and playful,
-unruly motion. Keep controls predictable, text legible and reduced-motion support.
-The drawing phase should feel frantic; the reveal should give friends room to laugh.
+Status: the reveal wall is built; the sketchbook look is direction, not done.
 
-Show everyone's drawings together on a shared wall, with a short staggered entrance.
-On phones, let players tap a drawing to enlarge it. Preserve the shared view so
-friends can compare scribbles and funny guesses together.
+Round results open on a wall of the round's drawings, each next to what was on the
+card and what its guesser typed
+([#215](https://github.com/simonvanlierde/6-second-scribbles/pull/215)). Players
+tap a drawing to enlarge it, reactions float up from the drawing on every screen
+([#218](https://github.com/simonvanlierde/6-second-scribbles/pull/218)), and the
+host can hold the reveal to look longer
+([#219](https://github.com/simonvanlierde/6-second-scribbles/pull/219)).
+
+Still open: the chaotic sketchbook direction in [DESIGN.md](../DESIGN.md). Rough
+marks, oversized handwriting and playful, unruly motion should make the drawing
+phase feel frantic. Controls stay predictable, text stays legible, and reduced
+motion is respected.
 
 ## 3. Game-night keepsakes
 
-Extend the existing individual drawing download into one sheet of the shared wall,
-including drawings and funny guesses. Let players share or download it to their
-device. Start with device export; persistent web links and a server gallery are
-outside this milestone.
+Status: not started.
+
+Players can save a single drawing from the final results today. Extend that into
+one sheet of the shared wall, with the drawings and the funny guesses, that players
+can share or download to their device. Start with device export; persistent web
+links and a server gallery are outside this milestone.
