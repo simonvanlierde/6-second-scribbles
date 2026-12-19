@@ -8,7 +8,9 @@
 
 *Is that a horse?* Before the Ink Dries is a real-time multiplayer drawing and guessing game. Everyone races through their own list of prompts, then each player guesses another player's drawings.
 
-Play it live at [6ss.duinlab.nl](https://6ss.duinlab.nl) on a laptop or a phone held upright. The phone layouts are tested in a desktop browser at phone sizes; a check on real phones, Safari on iPhone included, is [still to come](frontend/docs/roadmap.md#1-comfortable-play-across-devices). It's a Svelte 5 frontend and a FastAPI backend, kept in sync by committed, generated contracts.
+Play it live at [6ss.duinlab.nl](https://6ss.duinlab.nl) on a laptop or a phone held upright. The phone layouts are tested in a desktop browser at phone sizes. A check on real phones, Safari on iPhone included, is [still to come](frontend/docs/roadmap.md#1-comfortable-play-across-devices).
+
+It's a Svelte 5 frontend and a FastAPI backend, kept in sync by committed, generated contracts.
 
 | The drawer's view | What the guessers see |
 | --- | --- |
