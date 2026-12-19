@@ -360,6 +360,9 @@ class DrawingReveal(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     player_id: str = Field(alias="playerId")
+    # The drawer's name and avatar colour, also once they left the room.
+    name: str
+    color: str
     # The drawer's card, in the drawer's language.
     category: str = ""
     items: list[RevealText] = Field(default_factory=list)
@@ -371,8 +374,6 @@ class GalleryDrawingPayload(DrawingReveal):
     """One completed drawing retained for the end-of-game gallery, with its reveal."""
 
     round: int
-    name: str
-    color: str
     drawing: str
 
 
@@ -554,7 +555,8 @@ class RoundHighlight(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     player_id: str = Field(alias="playerId")
-    # The same colour the end-of-game gallery gives this player, also once they left.
+    # The same name and colour the end-of-game gallery gives this player, also once they left.
+    name: str
     color: str
     # Non-localized data fragment (e.g. ratio "5/6" or the offending guess text);
     # the display label is supplied by i18n on the client.

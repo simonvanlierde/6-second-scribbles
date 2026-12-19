@@ -124,7 +124,7 @@ describe("connection handlers translations", () => {
         results: [],
         scores: { p1: 0 },
         highlights: {
-          bestGuesser: { playerId: "p1", color: "var(--avatar-1)", detail: "2/2" },
+          bestGuesser: { playerId: "p1", name: "Alice", color: "var(--avatar-1)", detail: "2/2" },
           speedDemon: null,
           wildestMiss: null,
         },
@@ -160,6 +160,15 @@ describe("connection handlers translations", () => {
         ],
         scores: { p1: 20, p2: 0 },
         highlights: null,
+        reveal: ["p1", "p2"].map((playerId) => ({
+          playerId,
+          name: playerId,
+          color: "var(--avatar-1)",
+          category: "",
+          items: [],
+          guesserId: null,
+          guesses: [],
+        })),
       },
       ctx,
     );

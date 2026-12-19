@@ -51,7 +51,7 @@ function seedRoundResults() {
     ],
     scores: { p1: 8, p2: 12, p3: 4 },
     highlights: {
-      bestGuesser: { playerId: "p2", color: "var(--avatar-2)", detail: "3/5" },
+      bestGuesser: { playerId: "p2", name: "Bob", color: "var(--avatar-2)", detail: "3/5" },
       speedDemon: null,
       wildestMiss: null,
     },
@@ -89,6 +89,26 @@ describe("RoundResultsView", () => {
     expect(standings[0]).toContain("12 pts");
     expect(standings[0]).toContain("You");
     expect(standings[2]).toContain("Carol");
+  });
+
+  it("names a drawer who left by the server's reveal, not Unknown", () => {
+    const store = useGameStore();
+    store.lastReveal = [
+      {
+        playerId: "p1",
+        name: "Alice",
+        color: "var(--avatar-1)",
+        category: "",
+        items: [],
+        guesserId: "p2",
+        guesses: [],
+      },
+    ];
+    store.removePlayer("p1");
+
+    const wrapper = render(RoundResultsView);
+
+    expect(wrapper.container.textContent).toContain("Alice's drawing");
   });
 
   it("puts the drawings before the highlights and the scores", () => {

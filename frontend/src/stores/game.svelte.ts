@@ -89,6 +89,8 @@ class GameStore {
   // so this dedupes a resent round_complete even for a round that produced no
   // drawings (where drawingHistory alone would stay empty and re-count).
   lastCapturedRound = $state(0);
+  // This round's drawings by players who left it, for its gallery entries on round_complete.
+  #departedDrawings = new Map<string, string>();
   readyCount = $state(0);
   totalPlayers = $state(0);
 
@@ -214,6 +216,8 @@ class GameStore {
   }
 
   removePlayer(id: string) {
+    const drawing = this.players.get(id)?.drawing;
+    if (drawing) this.#departedDrawings.set(id, drawing);
     // Replace the map to publish the changed roster.
     if (this.players.has(id)) {
       const next = new SvelteMap(this.players);
@@ -271,6 +275,7 @@ class GameStore {
     this.guessTargets = {};
     this.clearStrokes();
     this.localPlayerCard = undefined;
+    this.#departedDrawings.clear();
     for (const [playerId, player] of this.players) {
       player.currentCard = event.cards[playerId];
       player.drawing = undefined;
@@ -349,23 +354,17 @@ class GameStore {
    * Snapshot the round's drawings into the gallery and fold its correct-guess
    * count into the running total. Called on round_complete while players still
    * hold this round's `.drawing` (startRound clears them on the next round).
+   * Builds the entries the server keeps for room_state: one per revealed card
+   * with a drawing, named by the reveal, so a drawer who left is listed too.
    */
   #captureRoundDrawings(round: number) {
     // Idempotent: a resent/duplicate round_complete must not double-list
     // drawings in the gallery or double-count guesses in the running total.
     if (round <= this.lastCapturedRound) return;
     this.lastCapturedRound = round;
-    for (const player of this.players.values()) {
-      if (player.drawing) {
-        this.drawingHistory.push({
-          ...(this.lastReveal.find((entry) => entry.playerId === player.id) ?? { category: "", guesserId: null }),
-          round,
-          playerId: player.id,
-          name: player.name,
-          color: player.color,
-          drawing: player.drawing,
-        });
-      }
+    for (const entry of this.lastReveal) {
+      const drawing = this.players.get(entry.playerId)?.drawing ?? this.#departedDrawings.get(entry.playerId);
+      if (drawing) this.drawingHistory.push({ ...entry, round, drawing });
     }
     for (const result of this.lastRoundResults) {
       this.totalGuessesMade += result.correctGuesses;
@@ -433,6 +432,10 @@ class GameStore {
     for (const player of this.players.values()) {
       player.drawing = roomState.drawings?.[player.id] ?? (player.id === this.localPlayerId ? ownDrawing : undefined);
     }
+    // The server keeps a leaver's drawing for the round; it has no seat in `players` any more.
+    this.#departedDrawings = new Map(
+      Object.entries(roomState.drawings ?? {}).filter(([playerId]) => !this.players.has(playerId)),
+    );
     this.localPlayerCard = roomState.card ?? ownCard;
     // Sent only while the room shows final results, so a reconnect there sees the award.
     this.crowdFavorites = roomState.crowdFavorites ?? [];
@@ -517,6 +520,7 @@ class GameStore {
     this.lastHighlights = null;
     this.lastReveal = [];
     this.drawingHistory = [];
+    this.#departedDrawings.clear();
     this.totalGuessesMade = 0;
     this.gameEndReason = null;
     this.crowdFavorites = [];

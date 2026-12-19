@@ -37,6 +37,8 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         z
           .object({
             playerId: z.string(),
+            name: z.string(),
+            color: z.string(),
             category: z.string().default(""),
             items: z
               .array(
@@ -54,8 +56,6 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
               )
               .optional(),
             round: z.number().int(),
-            name: z.string(),
-            color: z.string(),
             drawing: z.string(),
           })
           .describe("One completed drawing retained for the end-of-game gallery, with its reveal."),
@@ -101,19 +101,34 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
               z.object({
                 bestGuesser: z
                   .union([
-                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.object({
+                      playerId: z.string(),
+                      name: z.string(),
+                      color: z.string(),
+                      detail: z.string().default(""),
+                    }),
                     z.null(),
                   ])
                   .default(null),
                 speedDemon: z
                   .union([
-                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.object({
+                      playerId: z.string(),
+                      name: z.string(),
+                      color: z.string(),
+                      detail: z.string().default(""),
+                    }),
                     z.null(),
                   ])
                   .default(null),
                 wildestMiss: z
                   .union([
-                    z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }),
+                    z.object({
+                      playerId: z.string(),
+                      name: z.string(),
+                      color: z.string(),
+                      detail: z.string().default(""),
+                    }),
                     z.null(),
                   ])
                   .default(null),
@@ -126,6 +141,8 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
               z
                 .object({
                   playerId: z.string(),
+                  name: z.string(),
+                  color: z.string(),
                   category: z.string().default(""),
                   items: z
                     .array(
@@ -283,13 +300,22 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
       .union([
         z.object({
           bestGuesser: z
-            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
+            .union([
+              z.object({ playerId: z.string(), name: z.string(), color: z.string(), detail: z.string().default("") }),
+              z.null(),
+            ])
             .default(null),
           speedDemon: z
-            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
+            .union([
+              z.object({ playerId: z.string(), name: z.string(), color: z.string(), detail: z.string().default("") }),
+              z.null(),
+            ])
             .default(null),
           wildestMiss: z
-            .union([z.object({ playerId: z.string(), color: z.string(), detail: z.string().default("") }), z.null()])
+            .union([
+              z.object({ playerId: z.string(), name: z.string(), color: z.string(), detail: z.string().default("") }),
+              z.null(),
+            ])
             .default(null),
         }),
         z.null(),
@@ -300,6 +326,8 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
         z
           .object({
             playerId: z.string(),
+            name: z.string(),
+            color: z.string(),
             category: z.string().default(""),
             items: z
               .array(

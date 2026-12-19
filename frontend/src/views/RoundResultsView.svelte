@@ -39,7 +39,9 @@ const resultsByPlayer = $derived.by(() => {
     const targetPlayer = store.players.get(result.targetPlayerId);
     const bucket = grouped[result.playerId] ?? [];
     bucket.push({
-      targetName: targetPlayer?.name || t("common.unknown"),
+      targetName:
+        (targetPlayer?.name ?? store.lastReveal.find((entry) => entry.playerId === result.targetPlayerId)?.name) ||
+        t("common.unknown"),
       correctGuesses: result.correctGuesses,
       totalItems: result.totalItems,
       pointsEarned: result.pointsEarned,
