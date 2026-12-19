@@ -223,15 +223,17 @@ describe("renderGameSheet", () => {
             },
       set: () => true,
     });
-    vi.spyOn(document, "createElement").mockImplementation(
-      () =>
-        ({
-          width: 0,
-          height: 0,
-          getContext: () => ctx,
-          toBlob: (cb: (b: Blob) => void, type: string) => cb(new Blob(["x"], { type })),
-        }) as unknown as HTMLCanvasElement,
-    );
+    const canvases: { width: number; height: number }[] = [];
+    vi.spyOn(document, "createElement").mockImplementation(() => {
+      const canvas = {
+        width: 0,
+        height: 0,
+        getContext: () => ctx,
+        toBlob: (cb: (b: Blob) => void, type: string) => cb(new Blob(["x"], { type })),
+      };
+      canvases.push(canvas);
+      return canvas as unknown as HTMLCanvasElement;
+    });
     vi.stubGlobal(
       "Image",
       class {
@@ -255,5 +257,7 @@ describe("renderGameSheet", () => {
     expect(calls.indexOf("fonts.load")).toBeLessThan(calls.findIndex((c) => c.startsWith("fillText")));
     expect(calls).toContain("fillText:No drawing");
     expect(files.map((f) => [f.name, f.type])).toEqual([["before-the-ink-dries-2026-12-19.png", "image/png"]]);
+    // Each page's pixels are given back once encoded: iOS Safari caps the canvas memory of a tab.
+    expect(canvases.filter((c) => c.width || c.height)).toEqual([]);
   });
 });

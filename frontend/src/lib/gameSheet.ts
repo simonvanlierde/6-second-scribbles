@@ -590,12 +590,18 @@ async function paintPage(page: SheetPage): Promise<Blob> {
     }
   }
 
-  // PNG keeps the handwriting crisp; a page too big for that falls back to JPEG.
-  for (const [type, quality] of [["image/png"], ["image/jpeg", 0.92], ["image/jpeg", 0.8]] as const) {
-    const blob = await toBlob(canvas, type, quality);
-    if (blob && blob.size <= MAX_SHEET_BYTES) return blob;
+  try {
+    // PNG keeps the handwriting crisp; a page too big for that falls back to JPEG.
+    for (const [type, quality] of [["image/png"], ["image/jpeg", 0.92], ["image/jpeg", 0.8]] as const) {
+      const blob = await toBlob(canvas, type, quality);
+      if (blob && blob.size <= MAX_SHEET_BYTES) return blob;
+    }
+    throw new Error("Game sheet over the size budget");
+  } finally {
+    // iOS Safari caps the canvas memory of a tab and frees a canvas late: give the pixels back now.
+    canvas.width = 0;
+    canvas.height = 0;
   }
-  throw new Error("Game sheet over the size budget");
 }
 
 /** All the text on the sheet, so the fonts load the glyphs it needs (Kalam ships per script). */
