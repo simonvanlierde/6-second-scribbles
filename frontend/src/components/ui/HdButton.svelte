@@ -59,14 +59,17 @@ interface Props {
   box-shadow: 0 0 0 var(--color-ink);
 }
 /* Flat, dashed and muted instead of faded: opacity dropped text below 3:1, and the shape says "off" without colour. */
-.hd-btn:disabled {
+/* aria-disabled: busy but still focusable, so keyboard focus is not dropped to the page. */
+.hd-btn:disabled,
+.hd-btn[aria-disabled="true"] {
   background: var(--color-card);
   color: var(--color-ink-muted);
   border-style: dashed;
   box-shadow: none;
   cursor: not-allowed;
 }
-.hd-btn--ghost:disabled {
+.hd-btn--ghost:disabled,
+.hd-btn--ghost[aria-disabled="true"] {
   background: transparent;
 }
 .hd-btn--primary {

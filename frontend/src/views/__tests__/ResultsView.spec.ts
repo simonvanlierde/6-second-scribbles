@@ -325,6 +325,29 @@ describe("ResultsView", () => {
     expect(renderSheetMock.mock.calls[0]?.[0].rounds.map((r: { round: number }) => r.round)).toEqual([1, 2]);
   });
 
+  it("keeps the sheet button focusable while the sheet is made, and ignores a second press", async () => {
+    let finish: (files: File[]) => void = () => {};
+    renderSheetMock.mockReturnValueOnce(
+      new Promise<File[]>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { getByRole } = render(ResultsView);
+    const button = getByRole("button", { name: "Save game sheet" }) as HTMLButtonElement;
+
+    await fireEvent.click(button);
+    const busy = getByRole("button", { name: "Drawing up the sheet…" }) as HTMLButtonElement;
+    expect(busy.disabled).toBe(false);
+    expect(busy.getAttribute("aria-disabled")).toBe("true");
+    await fireEvent.click(busy);
+    expect(renderSheetMock).toHaveBeenCalledOnce();
+
+    finish([]);
+    await vi.waitFor(() =>
+      expect(getByRole("button", { name: "Save game sheet" }).getAttribute("aria-disabled")).toBe("false"),
+    );
+  });
+
   it("says so when the game sheet cannot be made", async () => {
     renderSheetMock.mockRejectedValueOnce(new Error("no canvas"));
     const { getByRole } = render(ResultsView);

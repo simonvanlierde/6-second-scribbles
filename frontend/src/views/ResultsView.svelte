@@ -79,6 +79,7 @@ function backToLobby() {
 }
 
 async function saveSheet() {
+  if (savingSheet) return;
   savingSheet = true;
   try {
     const date = new Date();
@@ -166,7 +167,7 @@ onMount(() => {
         </section>
 
         <section class="final-results__col">
-          <HdButton class="final-results__sheet" variant="secondary" disabled={savingSheet} onclick={saveSheet}>
+          <HdButton class="final-results__sheet" variant="secondary" aria-disabled={savingSheet} onclick={saveSheet}>
             {savingSheet ? t("finalResults.savingSheet") : t("finalResults.saveSheet")}
           </HdButton>
           <AllDrawingsGallery drawings={store.drawingHistory} />
