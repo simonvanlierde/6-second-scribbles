@@ -404,9 +404,8 @@ class GameRoom:
                 idle_time = now - player.last_activity
                 if idle_time > settings.idle_timeout_seconds:
                     logger.info(
-                        "[GameRoom %s] Player %s (%s) is idle for %ss",
+                        "[GameRoom %s] Player %s is idle for %ss",
                         self.room_id,
-                        player.name,
                         player_id,
                         idle_time,
                     )
@@ -416,7 +415,7 @@ class GameRoom:
             for player_id in idle_players:
                 player = self.players.get(player_id)
                 if player:
-                    logger.info("[GameRoom %s] Disconnecting idle player: %s", self.room_id, player.name)
+                    logger.info("[GameRoom %s] Disconnecting idle player: %s", self.room_id, player_id)
                     with contextlib.suppress(Exception):
                         await player.websocket.close(code=1000, reason="Disconnected due to inactivity")
 
@@ -603,13 +602,13 @@ class GameRoom:
                         try:
                             await player.websocket.send_text(text)
                         except Exception:
-                            logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.name)
+                            logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.id)
                             self._drop(player)
                     return
             except TimeoutError:
                 # The send that ran out the clock is the stuck one; the rest get a new timer.
                 if player is not None:
-                    logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.name)
+                    logger.exception("[GameRoom %s] Error sending to %s", self.room_id, player.id)
                     self._drop(player)
 
     def _drop(self, player: PlayerInfo) -> None:

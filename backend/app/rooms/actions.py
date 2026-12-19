@@ -115,7 +115,7 @@ async def handle_join(session: RoomWebSocketSession, event: JoinEvent) -> None:
             rejoin_key=event.rejoin_key,
         )
     except JoinRefusedError as exc:
-        logger.warning("[Server] Player %s (%s) cannot join: %s", event.name, event.player_id, exc.code)
+        logger.warning("[Server] Player %s cannot join: %s", event.player_id, exc.code)
         await send_ws_message(
             session.websocket,
             JoinErrorEvent(error=exc.code, message=exc.message),

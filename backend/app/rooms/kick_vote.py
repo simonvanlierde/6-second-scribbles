@@ -85,8 +85,8 @@ async def initiate_kick_vote(room: GameRoom, initiator_id: str, target_player_id
     logger.info(
         "[GameRoom %s] Kick vote started for %s by %s",
         room.room_id,
-        target_player.name,
-        room.players[initiator_id].name,
+        target_player_id,
+        initiator_id,
     )
 
     return None
@@ -136,7 +136,7 @@ async def cast_kick_vote(room: GameRoom, voter_id: str, target_player_id: str) -
         room.room_id,
         current_votes,
         required_votes,
-        vote.target_player_name,
+        target_player_id,
     )
 
     if current_votes >= required_votes:
@@ -182,7 +182,7 @@ async def kick_player(room: GameRoom, player_id: str, reason: str = "Kicked") ->
         return
 
     player = room.players[player_id]
-    logger.info("[GameRoom %s] Kicking player %s (%s): %s", room.room_id, player.name, player_id, reason)
+    logger.info("[GameRoom %s] Kicking player %s: %s", room.room_id, player_id, reason)
 
     await room.broadcast(
         PlayerKickedEvent(

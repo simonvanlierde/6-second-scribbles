@@ -119,7 +119,7 @@ async def add_player(
         rejoin_key_hash=key_hash,
     )
 
-    _settle_host_on_join(room, player_id, player.name, is_reconnecting_host=is_reconnecting_host)
+    _settle_host_on_join(room, player_id, is_reconnecting_host=is_reconnecting_host)
     # Emptying the room cancelled the return to the lobby; whoever comes back restarts it.
     if room.metadata.game_phase == GamePhase.FINAL_RESULTS and not room.scheduler.is_restart_pending():
         room.scheduler.schedule_restart()
@@ -204,7 +204,6 @@ def trim_absent_bindings(room: GameRoom, present: set[str], *, keep: int = MAX_A
 def _settle_host_on_join(
     room: GameRoom,
     player_id: str,
-    name: str,
     *,
     is_reconnecting_host: bool,
 ) -> None:
@@ -222,9 +221,8 @@ def _settle_host_on_join(
         room.host_id = player_id
         if is_reconnecting_host:
             logger.info(
-                "[GameRoom %s] Host %s (%s) reconnected, host transfer cancelled",
+                "[GameRoom %s] Host %s reconnected, host transfer cancelled",
                 room.room_id,
-                name,
                 player_id,
             )
         return
@@ -385,7 +383,7 @@ async def delayed_host_transfer(room: GameRoom, old_host_id: str) -> None:
             room.last_host_id = new_host.id
             await room.broadcast(HostChangedEvent(newHostId=new_host.id))
             await room.persist()
-            logger.info("[GameRoom %s] Host transferred to %s (%s)", room.room_id, new_host.name, new_host.id)
+            logger.info("[GameRoom %s] Host transferred to %s", room.room_id, new_host.id)
             return
 
         # Nobody is connected. A host who only dropped keeps the role so they can
