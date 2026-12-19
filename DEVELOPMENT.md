@@ -169,7 +169,7 @@ names, ids, addresses or room codes. To count the games in the logs Docker still
 container):
 
 ```sh
-docker compose logs backend | grep -c '"event": "game_finished"'
+docker compose -f compose.yml -f compose.prod.yml logs backend | grep -c '"event": "game_finished"'
 ```
 
 To roll back, check out the previous release tag and run `just up-prod`. First read the upgrade notes of each
