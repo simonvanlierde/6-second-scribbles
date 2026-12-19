@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comp: timer frame and ink cue</title>
+<link rel="stylesheet" href="comps.css">
+<style>
+  body { padding: 20px 24px; }
+  h1 { font-size: var(--text-heading-md); margin-bottom: 4px; }
+  .row { display: grid; grid-template-columns: 220px repeat(4, 1fr); align-items: center; gap: 12px; margin-bottom: 14px; }
+  .row > p { margin: 0; font-size: var(--text-body-lg); }
+  .row > p small { display: block; color: var(--color-text-muted); font-size: var(--text-label-md); }
+  .cell { background: var(--color-ink); height: 104px; display: grid; place-items: center; border-radius: 4px; }
+  .cap { text-align: center; color: var(--color-text-muted); font-size: var(--text-label-md); }
+  .ghost { outline: 1px dashed var(--color-marker-red); outline-offset: 0; }
+</style>
+</head>
+<body>
+<h1>Last-10-seconds timer frame and ink-drying cue</h1>
+<p style="margin:0 0 16px;color:var(--color-text-muted)">Digit box is identical in every cell (size, place, colours); only what is around it changes. No pulse.</p>
+<div class="row"><p></p><p class="cap">42 s (calm)</p><p class="cap">9 s</p><p class="cap">5 s</p><p class="cap">2 s</p></div>
+<div class="row" data-timer="none" data-ink="0"><p>Today, minus the pulse<small>red box, no frame</small></p>
+  <div class="cell"><div class="timer" data-t="42"></div></div><div class="cell"><div class="timer" data-t="9"></div></div><div class="cell"><div class="timer" data-t="5"></div></div><div class="cell"><div class="timer" data-t="2"></div></div></div>
+<div class="row" data-timer="a" data-ink="0"><p>A: scribble ring<small>one more loop at 6 s and at 3 s</small></p>
+  <div class="cell"><div class="timer" data-t="42"></div></div><div class="cell"><div class="timer" data-t="9"></div></div><div class="cell"><div class="timer" data-t="5"></div></div><div class="cell"><div class="timer" data-t="2"></div></div></div>
+<div class="row" data-timer="b" data-ink="0"><p>B: shake lines<small>more ticks at 6 s and at 3 s</small></p>
+  <div class="cell"><div class="timer" data-t="42"></div></div><div class="cell"><div class="timer" data-t="9"></div></div><div class="cell"><div class="timer" data-t="5"></div></div><div class="cell"><div class="timer" data-t="2"></div></div></div>
+<div class="row" data-timer="none" data-ink="1"><p>Ink cue (optional)<small>wet drop, then a rim, then a dry ring (60 s round)</small></p>
+  <div class="cell"><div class="timer" data-t="42"></div></div><div class="cell"><div class="timer" data-t="20"></div></div><div class="cell"><div class="timer" data-t="9"></div></div><div class="cell"><div class="timer" data-t="2"></div></div></div>
+<script src="comps.js"></script>
+</body>
+</html>

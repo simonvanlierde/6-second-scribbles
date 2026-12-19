@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Comp: side by side</title>
+<style>
+  body { margin: 0; padding: 16px; background: #d9d4cb; font: 20px/1.2 "Patrick Hand", system-ui, sans-serif; color: #3a332c; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  figure { margin: 0; }
+  figcaption { font-weight: 700; margin-bottom: 8px; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script>
+  // ?w=390&h=844&a=<query>&la=<label>&b=<query>&lb=<label>&page=wall.html
+  const q = new URLSearchParams(location.search);
+  const page = q.get("page") ?? "wall.html";
+  for (const k of ["a", "b"]) {
+    if (!q.has(k)) continue;
+    const f = document.createElement("figure");
+    f.innerHTML = `<figcaption></figcaption><iframe width="${q.get("w") ?? 390}" height="${q.get("h") ?? 844}"></iframe>`;
+    f.querySelector("figcaption").textContent = q.get(`l${k}`);
+    f.querySelector("iframe").src = `${page}?${q.get(k)}`;
+    document.getElementById("row").append(f);
+  }
+</script>
+</body>
+</html>
