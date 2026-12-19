@@ -58,7 +58,9 @@ async def _join_refused(room: GameRoom) -> None:
 
 async def _malformed_join(room: GameRoom) -> None:
     session = RoomWebSocketSession(room, as_websocket(TestWebSocket()))
-    await session.handle(json.dumps({"type": "join", "playerId": "p9", "name": NAMES["p3"], "rejoinKey": 7}))
+    # A name past the 80-character cap fails validation, and the error text would quote it.
+    too_long = " ".join([NAMES["p3"]] * 7)
+    await session.handle(json.dumps({"type": "join", "playerId": "p9", "name": too_long, "rejoinKey": "p9"}))
 
 
 async def _host_transfer(room: GameRoom) -> None:
