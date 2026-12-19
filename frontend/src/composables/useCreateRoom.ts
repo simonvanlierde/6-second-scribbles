@@ -6,6 +6,7 @@ import { t } from "@/i18n";
 import { ApiError, apiRequest } from "@/lib/api";
 import { useRouter } from "@/router";
 import { getOrCreatePlayerId } from "@/shared/playerIdentity";
+import { hasVisibleName } from "@/shared/playerName";
 import { useGameStore } from "@/stores/game.svelte";
 
 // 429 means the network's room cap or the creation rate limit; an immediate retry fails too.
@@ -21,7 +22,7 @@ export function useCreateRoom() {
   const settingsPanel = useSettingsPanel();
 
   function ensurePlayerName(resume: () => void): boolean {
-    if (store.localPlayerName.trim()) return true;
+    if (hasVisibleName(store.localPlayerName)) return true;
     // Open the name prompt and resume this action once a name is set, so the
     // player's click isn't lost to the detour through Settings.
     settingsPanel.openForName(resume);

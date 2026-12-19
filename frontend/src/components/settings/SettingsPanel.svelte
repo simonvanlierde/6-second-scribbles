@@ -12,6 +12,7 @@ import { type Theme, useTheme } from "@/composables/useTheme.svelte";
 import { PLAYER_NAME_MAX_LENGTH } from "@/config/gameConfig";
 import { t } from "@/i18n";
 import { formatLocaleLabel, SUPPORTED_LOCALES } from "@/shared/locales";
+import { hasVisibleName } from "@/shared/playerName";
 import { useGameStore } from "@/stores/game.svelte";
 
 let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -46,7 +47,7 @@ $effect(() => {
 function resumePendingAction() {
   const action = settingsPanel.pendingNameAction;
   settingsPanel.pendingNameAction = null;
-  if (action && store.localPlayerName.trim()) action();
+  if (action && hasVisibleName(store.localPlayerName)) action();
 }
 
 function close() {
@@ -105,7 +106,9 @@ function selectTheme(value: Theme) {
     <section class="settings-section">
       <h3 class="settings-section__title">{t("settings.identity")}</h3>
       {#if settingsPanel.pendingNameAction}
-        <p class="settings-hint">{t("settings.namePrompt")}</p>
+        <p class="settings-hint">
+          {t(store.localPlayerName.trim() ? "roomEntry.nameNotVisible" : "settings.namePrompt")}
+        </p>
       {/if}
       <div class="settings-identity">
         <button

@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "Kamercodes zijn 6 tekens met A-Z en 0-9. Controleer de code en probeer opnieuw.",
   "roomEntry.tryGoBack": "Probeer terug te gaan naar de lobby en de code opnieuw in te voeren.",
   "roomEntry.nameRequired": "Voer je naam in om mee te doen",
+  "roomEntry.nameNotVisible": "Je naam heeft minstens één letter, cijfer of symbool nodig",
   "roomEntry.yourName": "Jouw naam",
   "roomEntry.back": "Terug",
   "roomEntry.backToHome": "Terug naar start",

@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "Les codes de salon comportent 6 caractères utilisant A–Z et 0–9. Vérifie le code et réessaie.",
   "roomEntry.tryGoBack": "Essaie de retourner dans la salle d'attente et de ressaisir le code.",
   "roomEntry.nameRequired": "Entre ton nom pour rejoindre",
+  "roomEntry.nameNotVisible": "Ton nom doit contenir au moins une lettre, un chiffre ou un symbole",
   "roomEntry.yourName": "Ton nom",
   "roomEntry.back": "Retour",
   "roomEntry.backToHome": "Retour à l'accueil",

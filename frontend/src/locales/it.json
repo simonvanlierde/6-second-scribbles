@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "I codici stanza sono lunghi 6 caratteri e usano A–Z e 0–9. Controlla il codice e riprova.",
   "roomEntry.tryGoBack": "Prova a tornare alla lobby e reinserire il codice.",
   "roomEntry.nameRequired": "Inserisci il tuo nome per entrare",
+  "roomEntry.nameNotVisible": "Il tuo nome deve contenere almeno una lettera, un numero o un simbolo",
   "roomEntry.yourName": "Il tuo nome",
   "roomEntry.back": "Indietro",
   "roomEntry.backToHome": "Torna alla home",

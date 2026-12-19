@@ -15,6 +15,7 @@ import { t } from "@/i18n";
 import { apiRequest } from "@/lib/api";
 import { useRoute, useRouter } from "@/router";
 import { getOrCreatePlayerId } from "@/shared/playerIdentity";
+import { hasVisibleName } from "@/shared/playerName";
 import { isValidRoomCode, normalizeRoomCode } from "@/shared/roomCode";
 import type { GamePhase } from "@/shared/types";
 import { useGameStore } from "@/stores/game.svelte";
@@ -37,11 +38,11 @@ let isLoadingRoom = $state(false);
 let statusError = $state<string | null>(null);
 let playerNameDraft = $state(store.localPlayerName);
 let isSubmitting = $state(false);
-// Set by a Join attempt with an empty name; the hint stays hidden until then.
+// Set by a Join attempt with a blank name; the hint stays hidden until then.
 let nameMissing = $state(false);
 let requestVersion = 0;
 
-const hasName = $derived(playerNameDraft.trim().length > 0);
+const hasName = $derived(hasVisibleName(playerNameDraft));
 const joinable = $derived(roomExists && !isInvalidCode && !statusError && !isLoadingRoom);
 let nameInput = $state<HdInput>();
 const isInProgress = $derived(roomPhase === "drawing" || roomPhase === "guessing");
@@ -137,7 +138,7 @@ function leaveRoom() {
 
 function connectToRoom(observeOnly = false) {
   const name = playerNameDraft.trim();
-  if (!name || isSubmitting || !roomExists || !roomCode) return;
+  if (!hasName || isSubmitting || !roomExists || !roomCode) return;
 
   isSubmitting = true;
   store.localPlayerName = name;
@@ -202,7 +203,7 @@ onDestroy(() => {
           />
         </label>
 
-        {#if nameMissing && !hasName}<p id="join-hint" class="access-hint">{t("roomEntry.nameRequired")}</p>{/if}
+        {#if nameMissing && !hasName}<p id="join-hint" class="access-hint">{t(playerNameDraft.trim() ? "roomEntry.nameNotVisible" : "roomEntry.nameRequired")}</p>{/if}
 
         <div class="access-actions">
           <HdButton variant="secondary" onclick={leaveRoom}>{t("roomEntry.back")}</HdButton>

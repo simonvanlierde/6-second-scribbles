@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "Los códigos de sala tienen 6 caracteres usando A–Z y 0–9. Revisa el código e inténtalo de nuevo.",
   "roomEntry.tryGoBack": "Intenta volver al vestíbulo y volver a introducir el código.",
   "roomEntry.nameRequired": "Ingresa tu nombre para unirte",
+  "roomEntry.nameNotVisible": "Tu nombre necesita al menos una letra, un número o un símbolo",
   "roomEntry.yourName": "Tu nombre",
   "roomEntry.back": "Atrás",
   "roomEntry.backToHome": "Volver al inicio",

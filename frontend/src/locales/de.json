@@ -96,6 +96,7 @@
   "roomEntry.invalidCodeText": "Raumcodes bestehen aus 6 Zeichen mit A–Z und 0–9. Prüfe den Code und versuche es erneut.",
   "roomEntry.tryGoBack": "Geh zurück zur Lobby und gib den Code erneut ein.",
   "roomEntry.nameRequired": "Gib deinen Namen ein, um beizutreten",
+  "roomEntry.nameNotVisible": "Dein Name braucht mindestens einen Buchstaben, eine Zahl oder ein Symbol",
   "roomEntry.yourName": "Dein Name",
   "roomEntry.back": "Zurück",
   "roomEntry.backToHome": "Zurück zur Startseite",
