@@ -100,6 +100,7 @@ function createStoreMock(finalScores: FinalScore[], overrides: Partial<StoreMock
     totalPlayers: 0,
     maxRounds: 5,
     currentRound: 5,
+    lastCapturedRound: 5,
     playersList,
     players: new Map(playersList.map((p) => [p.id, p])),
     difficulty: "medium",
@@ -297,6 +298,31 @@ describe("ResultsView", () => {
     await vi.waitFor(() =>
       expect((getByRole("button", { name: "Save game sheet" }) as HTMLButtonElement).disabled).toBe(false),
     );
+  });
+
+  it("leaves the round a game ended in out of the sheet", async () => {
+    // not_enough_players during round 3's drawing: round 3 was never scored or captured.
+    const drawingHistory = [1, 2].map((round) => ({
+      round,
+      playerId: "p1",
+      name: "Alice",
+      color: "#fff",
+      drawing: "data:,",
+    }));
+    storeMock = createStoreMock(
+      [
+        { playerId: "p1", playerName: "Alice", score: 42 },
+        { playerId: "p2", playerName: "Bob", score: 21 },
+      ],
+      { currentRound: 3, lastCapturedRound: 2, drawingHistory, gameEndReason: "not_enough_players" },
+    );
+    renderSheetMock.mockResolvedValueOnce([]);
+    const { getByRole } = render(ResultsView);
+
+    await fireEvent.click(getByRole("button", { name: "Save game sheet" }));
+
+    await vi.waitFor(() => expect(renderSheetMock).toHaveBeenCalled());
+    expect(renderSheetMock.mock.calls[0]?.[0].rounds.map((r: { round: number }) => r.round)).toEqual([1, 2]);
   });
 
   it("says so when the game sheet cannot be made", async () => {

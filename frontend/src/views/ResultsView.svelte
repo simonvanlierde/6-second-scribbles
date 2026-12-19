@@ -85,7 +85,8 @@ async function saveSheet() {
     const sheet = buildGameSheet({
       scores: finalScores,
       drawings: store.drawingHistory,
-      rounds: store.currentRound,
+      // The last scored round: a game that ended early stops mid-round, and that round has no drawings.
+      rounds: store.lastCapturedRound,
       date,
       locale: i18n.locale,
     });
