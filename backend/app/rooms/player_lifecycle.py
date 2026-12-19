@@ -14,7 +14,13 @@ from app.core.avatar import AVATAR_COLOR_TOKENS, pick_avatar_color
 from app.core.config import settings
 from app.core.types import GamePhase
 from app.rooms import rounds
-from app.rooms.protocol import PLAYER_NAME_MAX_LENGTH, HostChangedEvent, PlayerLeftEvent, PlayerPresenceEvent
+from app.rooms.protocol import (
+    NAME_JOINERS,
+    PLAYER_NAME_MAX_LENGTH,
+    HostChangedEvent,
+    PlayerLeftEvent,
+    PlayerPresenceEvent,
+)
 from app.rooms.scheduler import create_logged_task
 
 if TYPE_CHECKING:
@@ -120,23 +126,30 @@ async def add_player(
 def unique_name(room: GameRoom, player_id: str, name: str) -> str:
     """Return `name`, suffixed ("Sam 2", "Sam 3") when another seat in the room has it.
 
-    Names compare case-insensitively. A rejoining seat keeps the name it has when that is
+    Names compare case-insensitively and without joiners, and also against players who left this
+    round, whose names stay in its results. A rejoining seat keeps the name it has when that is
     still free and fits `name`, so a reconnect does not rename "Sam 2" to "Sam".
     """
-    taken = {p.name.casefold() for p in room.players.values() if p.id != player_id}
+    others = [*room.players.values(), *room.departed_players.values()]
+    taken = {_name_key(p.name) for p in others if p.id != player_id}
 
     def with_suffix(n: int) -> str:
         suffix = f" {n}"
         return name[: PLAYER_NAME_MAX_LENGTH - len(suffix)].rstrip() + suffix
 
     existing = room.players.get(player_id)
-    if existing is not None and existing.name.casefold() not in taken:
+    if existing is not None and _name_key(existing.name) not in taken:
         number = existing.name.rpartition(" ")[2]
         if existing.name == name or (number.isdecimal() and existing.name == with_suffix(int(number))):
             return existing.name
     # One more candidate than taken names, plus one in case `name` itself looks like "X 2".
     candidates = [name, *(with_suffix(n) for n in range(2, len(taken) + 3))]
-    return next(c for c in candidates if c.casefold() not in taken)
+    return next(c for c in candidates if _name_key(c) not in taken)
+
+
+def _name_key(name: str) -> str:
+    """What two names must differ in to tell their players apart."""
+    return name.casefold().translate(dict.fromkeys(map(ord, NAME_JOINERS)))
 
 
 def _check_identity(room: GameRoom, player_id: str, rejoin_key: str | None) -> str | None:

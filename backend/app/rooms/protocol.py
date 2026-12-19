@@ -46,27 +46,48 @@ MAX_COMBINING_RUN = 4
 _BLANK_LETTERS = frozenset("\u115f\u1160\u2800\u3164\uffa0")
 # A name needs one letter, number, punctuation mark or symbol (Unicode major categories).
 _VISIBLE_CATEGORIES = frozenset("LNPS")  # cspell: disable-line
+# ZWNJ and ZWJ shape Persian and Indic text and join emoji (U+1F9D1 U+200D U+1F3A8 is one
+# artist), so they stay between two visible non-ASCII characters; in Latin text they only hide.
+NAME_JOINERS = "\u200c\u200d"
+# Tag digits, tag letters and the cancel tag spell a subdivision flag after U+1F3F4 (Scotland).
+_FLAG_TAGS = frozenset(map(chr, [*range(0xE0030, 0xE003A), *range(0xE0061, 0xE007B), 0xE007F]))
+_BLACK_FLAG = "\U0001f3f4"
+_JOINABLE_CATEGORIES = frozenset("LMNPS")  # cspell: disable-line
+
+
+def _joinable(char: str) -> bool:
+    return ord(char) > 0x7F and unicodedata.category(char)[0] in _JOINABLE_CATEGORIES and char not in _BLANK_LETTERS
 
 
 def clean_player_name(raw: str) -> str:
     """Return the name to show for `raw`, or raise ValueError when nothing visible is left.
 
-    Drops control and format characters (bidi overrides and isolates, zero-width characters),
-    combining marks past MAX_COMBINING_RUN in a row and blank letters; folds whitespace runs to
-    one space, then trims to PLAYER_NAME_MAX_LENGTH.
+    Drops control and format characters (bidi overrides and isolates, zero-width characters)
+    except a joiner between two joinable characters and the tags of a flag, combining marks past
+    MAX_COMBINING_RUN in a row and blank letters; folds whitespace runs to one space, then trims
+    to PLAYER_NAME_MAX_LENGTH.
     """
+    text = unicodedata.normalize("NFC", raw)
     kept: list[str] = []
     marks = 0
-    for char in unicodedata.normalize("NFC", raw):
+    for i, char in enumerate(text):
         if char.isspace():
             char = " "  # noqa: PLW2901 - tabs and newlines count as spaces
         category = unicodedata.category(char)
-        if category in {"Cc", "Cf"} or char in _BLANK_LETTERS:
+        if char in NAME_JOINERS:
+            # The previous character must be the kept one, so a run of joiners keeps none.
+            keep = bool(kept) and kept[-1] == text[i - 1] and _joinable(kept[-1])
+            keep = keep and i + 1 < len(text) and _joinable(text[i + 1])
+        elif char in _FLAG_TAGS:
+            keep = bool(kept) and (kept[-1] == _BLACK_FLAG or kept[-1] in _FLAG_TAGS)
+        else:
+            keep = category not in {"Cc", "Cf"} and char not in _BLANK_LETTERS
+        if not keep:
             continue
         marks = marks + 1 if category in {"Mn", "Me"} else 0
         if marks <= MAX_COMBINING_RUN:
             kept.append(char)
-    name = " ".join("".join(kept).split())[:PLAYER_NAME_MAX_LENGTH].rstrip()
+    name = " ".join("".join(kept).split())[:PLAYER_NAME_MAX_LENGTH].rstrip(" " + NAME_JOINERS)
     if not any(unicodedata.category(char)[0] in _VISIBLE_CATEGORIES for char in name):
         msg = "name has no visible characters"
         raise ValueError(msg)
