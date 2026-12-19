@@ -163,6 +163,15 @@ curl -fsS https://6ss.duinlab.nl/healthz
 curl -sS --fail-with-body https://6ss.duinlab.nl/api/health   # a 503 body says whether the database or Redis is down
 ```
 
+The backend logs one line when a game starts (`game_started`: players, spectators, rounds, room language)
+and one when it ends (`game_finished`: also `outcome`, `rounds_played` and `duration_s`). They hold no
+names, ids, addresses or room codes. To count the games in the logs Docker still keeps (3 x 10 MB per
+container):
+
+```sh
+docker compose logs backend | grep -c '"event": "game_finished"'
+```
+
 To roll back, check out the previous release tag and run `just up-prod`. First read the upgrade notes of each
 release you go back over: some migrations cannot be undone, and some releases drop the open rooms on a
 rollback.

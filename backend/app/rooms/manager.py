@@ -24,6 +24,8 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+import structlog
+
 from app.categories import service as category_service
 from app.core.avatar import AVATAR_COLOR_TOKENS, pick_avatar_color
 from app.core.config import settings
@@ -148,6 +150,8 @@ class GameRoom:
         self.scheduler = RoomTaskScheduler(self)
         self.pending_host_transfer: asyncio.Task[object] | None = None
         self._scoring_lock = asyncio.Lock()
+        # Monotonic time round 1 started, for the game_finished duration. In-memory only.
+        self.game_started_at: float | None = None
         self.last_host_id: str | None = None  # Track last host for reconnection
         self.created_at = time.time()
         # When the room last had no connected players. A new room starts empty,
@@ -291,6 +295,9 @@ class GameRoom:
         )
         await self.persist()
         self.scheduler.schedule_guessing_start(self.metadata.drawing_time_limit or rounds.DEFAULT_DRAWING_SECONDS)
+        if next_round == 1:
+            self.game_started_at = time.monotonic()
+            self._log_game("game_started", players=len(assignments))
 
     async def _abandon_round_start(self, *, reason: GameEndReason | None) -> None:
         """Show final results for the rounds played, or stay in the lobby before round 1."""
@@ -307,10 +314,30 @@ class GameRoom:
         event = rounds.game_complete_event(self, reason=reason)
         await self.broadcast(event)
         logger.info("[GameRoom %s] Game complete (%s). Winner: %s", self.room_id, reason or "all rounds", event.winner)
+        started_at, self.game_started_at = self.game_started_at, None
+        self._log_game(
+            "game_finished",
+            outcome=reason or "completed",
+            players=len(self.metadata.player_scores),
+            rounds_played=self.metadata.current_round,
+            # None when the game started before a backend restart.
+            duration_s=round(time.monotonic() - started_at) if started_at is not None else None,
+        )
         await self.persist()
         # A room that emptied meanwhile has nobody to restart for; a returning player re-arms it.
         if not self.is_empty():
             self.scheduler.schedule_restart()
+
+    def _log_game(self, event: str, **fields: object) -> None:
+        """Log an anonymous game count line: no names, ids, IPs or room codes."""
+        # A fresh logger per call: a cached module-level one would bypass structlog's test capture.
+        structlog.get_logger(__name__).info(
+            event,
+            **fields,
+            spectators=len(self.observers),
+            rounds=self.metadata.max_rounds,
+            locale=self.metadata.default_locale,
+        )
 
     async def end_if_short_handed(self) -> None:
         """End the game once a leave or kick leaves fewer than two players connected.
