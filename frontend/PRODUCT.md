@@ -23,9 +23,11 @@ friends on a voice call, using a mix of phones and laptops.
 
 ## Capabilities and Constraints
 
-The game already has room links, timed drawing, guessing, scores and round results.
-The current layout is built for desktop. Comfortable portrait play, a shared
-reveal wall and a downloadable game-night sheet are future work, specified in the
+The game has room links, timed drawing, guessing, scores, a shared reveal wall of
+each round's drawings, and saving a single drawing. It plays on laptops and on
+phones held upright. The phone layouts are tested in a desktop browser at phone
+sizes, not yet on real phones or in Safari. A sketchbook look for the drawing rush
+and a downloadable game-night sheet are future work, specified in the
 [roadmap](docs/roadmap.md).
 
 ## Product Principles
@@ -37,7 +39,7 @@ reveal wall and a downloadable game-night sheet are future work, specified in th
 
 ## Accessibility & Inclusion
 
-The portrait-play target includes the guessing keyboard open, without requiring
-rotation. Prompts and controls must remain readable and usable under time pressure.
+Portrait play includes guessing with the software keyboard open, without
+requiring rotation. Prompts and controls must remain readable and usable under time pressure.
 Motion must respect reduced-motion preferences. The [accessibility statement](docs/accessibility.md)
 records current coverage and limitations; these targets do not imply they are met.

@@ -10,7 +10,10 @@ You can:
 - switch to a dark theme, which follows your device's setting;
 - find the controls by their role and name, which the end-to-end tests rely on.
 
-The drawing canvas needs a mouse, finger or stylus. The game is built for desktop screens for now.
+You can play on a laptop or on a phone held upright. On a phone the drawing canvas and the
+Finish button stay on screen, and while guessing, the field you type in and Submit stay in view.
+
+The drawing canvas needs a mouse, finger or stylus.
 
 ## How accessible Before the Ink Dries is
 
@@ -23,9 +26,10 @@ Simon van Lierde runs the checks below. No outside expert has tested it.
 
 - Drawing is possible only with a pointing device, and there is no keyboard alternative. No fix planned.
   [2.1.1 Keyboard]
-- The layout is built for desktop and is not tuned for small screens. The next milestone's
-  [phone-layout plan](roadmap.md#phone-layout-assessment-and-implementation-plan) covers portrait drawing and guessing with the keyboard open.
-  [1.4.10 Reflow]
+- The phone layouts are tested only in Chromium with a phone-sized screen. Nobody has played a full
+  game on a real iPhone, in Safari, or with a real software keyboard open, so the keyboard may still
+  cover the field you type in. The
+  [roadmap](roadmap.md#1-comfortable-play-across-devices) lists this check. [1.4.10 Reflow]
 
 ## Tell us about a problem
 
@@ -57,7 +61,7 @@ It needs HTML, CSS and JavaScript to work.
 
 Prepared: 9 November 2026
 
-Last reviewed: 10 November 2026
+Last reviewed: 19 December 2026
 
 Next review: within 12 months of the last review.
 
