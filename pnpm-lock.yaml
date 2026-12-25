@@ -45,23 +45,23 @@ importers:
   frontend:
     dependencies:
       '@fontsource/kalam':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/patrick-hand':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@lingui/core':
-        specifier: ^6.12.0
-        version: 6.12.0(@babel/core@7.29.13)
+        specifier: ^6.13.0
+        version: 6.13.0(@babel/core@7.29.13)
       lingui-for-svelte:
         specifier: ^0.7.3
-        version: 0.7.3(@babel/core@7.29.13)(@lingui/cli@6.12.0(rolldown@1.3.4))(@lingui/conf@6.12.0)(@lingui/core@6.12.0(@babel/core@7.29.13))(rolldown@1.3.4)(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.7.3(@babel/core@7.29.13)(@lingui/cli@6.12.0(rolldown@1.3.4))(@lingui/conf@6.12.0)(@lingui/core@6.13.0(@babel/core@7.29.13))(rolldown@1.3.4)(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       perfect-freehand:
         specifier: 1.2.3
         version: 1.2.3
       svelte:
-        specifier: ^5.60.2
-        version: 5.60.2
+        specifier: ^5.61.1
+        version: 5.61.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -83,19 +83,19 @@ importers:
         version: 6.12.0
       '@lingui/vite-plugin':
         specifier: ^6.12.0
-        version: 6.12.0(@babel/core@7.29.13)(@lingui/babel-plugin-lingui-macro@6.12.0(@babel/core@7.29.13))(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+        version: 6.12.0(@babel/core@7.29.13)(@lingui/babel-plugin-lingui-macro@6.13.0(@babel/core@7.29.13))(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+        version: 7.3.3(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       '@testing-library/svelte':
         specifier: ^5.4.2
-        version: 5.4.2(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.4.2(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       '@tsconfig/node26':
         specifier: ^26.0.2
         version: 26.0.2
@@ -110,13 +110,13 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       jsdom:
         specifier: ^30.1.3
-        version: 30.1.3(@noble/hashes@2.4.0)
+        version: 30.1.3(@noble/hashes@2.5.1)
       json-schema-to-zod:
         specifier: ^2.8.1
         version: 2.8.1
       svelte-check:
         specifier: ^4.7.9
-        version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3)
+        version: 4.7.9(picomatch@4.0.7)(svelte@5.61.1)(typescript@6.0.3)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -128,7 +128,7 @@ importers:
         version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.5.1))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:
 
@@ -722,11 +722,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/kalam@5.3.0':
-    resolution: {integrity: sha512-FDkVoDfPDCSN/eO81FOYtUI67eMgpVBJmjBtAqSL0PmEhJyeFY2biC+CR+yEttksgXR9+swpFdYmQTyjwBq80Q==}
+  '@fontsource/kalam@5.3.1':
+    resolution: {integrity: sha512-QpaS1JPtB6h3nSMars+m4XQzTmPFzIjLbpufaRO1V3CuLLbYFkCnw2T75BoHvGsvAveIM/0FMV9K9NnayEDtZw==}
 
-  '@fontsource/patrick-hand@5.3.0':
-    resolution: {integrity: sha512-V8C38IlIFfdWg0Xtri3F7sLCVpm069rUwn6w4n+oyn38gt7H4arOJmuReg3tAw1Q6jHqZp89wTnAAJagq4Atxw==}
+  '@fontsource/patrick-hand@5.3.1':
+    resolution: {integrity: sha512-09gcMbAZtSC6L2zNQbG8gzk/F/899zlTAHTaKZk0J3YepQf0q1XLgWlWztijKfXyg/wTOG2psBgsMd+aPMAkAw==}
 
   '@jest/schemas@29.6.3':
     resolution: {integrity: sha512-mo5j5X+jIZmJQveBKeS/clAueipV7KgiX1vMgCxam1RNYiqE1w62n0/tJJnHtjW8ZHcQco5gY85jA3mi0L+nSA==}
@@ -777,6 +777,15 @@ packages:
       '@babel/core':
         optional: true
 
+  '@lingui/babel-plugin-lingui-macro@6.13.0':
+    resolution: {integrity: sha512-5SzW1Sm9m26kzA/PxvQT3L5TRyWCi3zj+vRUKOXnDoXpQsT/K5GbkU5bvhPRd+1pOC9e0kb0Pz3tzTtetVtZGw==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@babel/core': ^7.29.6
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+
   '@lingui/cli@6.12.0':
     resolution: {integrity: sha512-XXUC7ii3EP9GtG3KxZds4W59Wl2LUxuNxy6bSjCr5o27RTf7UUz66f0wtk+ohuMwtin7lTQNYVZ8tSrXTMACOw==}
     engines: {node: '>=22.19.0'}
@@ -794,8 +803,21 @@ packages:
     resolution: {integrity: sha512-A4Xcip2Mcgd0iN/rs3RpxDc8MPlYiET9elP44knC7IVpJwH5zb7feK8NFsdtFQ3YlJebdLz6Qk6zjrCbq5TZKg==}
     engines: {node: '>=22.19.0'}
 
+  '@lingui/conf@6.13.0':
+    resolution: {integrity: sha512-k7rcL0Wc6h++y1otg0Y3yrfVgOSd1Ay5PS04YS5D1Gz1IOVUdmn8P85+2oNptTKbqqnZZUo4wfN+Kf2YdAmbHQ==}
+    engines: {node: '>=22.19.0'}
+
   '@lingui/core@6.12.0':
     resolution: {integrity: sha512-ya/N3Jb64MiaovtEy58NleSsKFL0iTRqRxEZDXtzNllbd47yOFe3hENFD4OaI2wJByjZMZfJprfw4p9jQeYPTQ==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      babel-plugin-macros: 2 || 3
+    peerDependenciesMeta:
+      babel-plugin-macros:
+        optional: true
+
+  '@lingui/core@6.13.0':
+    resolution: {integrity: sha512-D0d6lI2CHqEjWpN5ae4h68GpDfIDymOrig5F1H7dY4ZqqrLylLg6sCmqcswevCYfKT6pZf1xVbYRBUmGXNXt2A==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       babel-plugin-macros: 2 || 3
@@ -813,6 +835,10 @@ packages:
 
   '@lingui/message-utils@6.12.0':
     resolution: {integrity: sha512-WIRy9tnthJVudnEcNdnNNh2ZMyeSoM1eTrB8BDK5A/+BefWoHSH/Pue7wEAhRlepPgVNp+lv+/ax5O16EEqlBg==}
+    engines: {node: '>=22.19.0'}
+
+  '@lingui/message-utils@6.13.0':
+    resolution: {integrity: sha512-/Ht+nqqwkFZ52Tce/yf/LGpmDNLw9T4pDDvYX6Qck50A+AoAggD0Pxh5vm09G6sUJGObyUz5e+erBTYMWr7QPQ==}
     engines: {node: '>=22.19.0'}
 
   '@lingui/native-tools-android-arm64@0.2.0':
@@ -906,6 +932,10 @@ packages:
 
   '@noble/hashes@2.4.0':
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
@@ -1278,8 +1308,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  acorn@8.19.0:
-    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -2329,8 +2359,8 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0
 
-  svelte@5.60.2:
-    resolution: {integrity: sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==}
+  svelte@5.61.1:
+    resolution: {integrity: sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ==}
     engines: {node: '>=18'}
 
   tailwindcss@4.3.5:
@@ -3221,13 +3251,13 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.2': {}
 
-  '@exodus/bytes@1.16.0(@noble/hashes@2.4.0)':
+  '@exodus/bytes@1.16.0(@noble/hashes@2.5.1)':
     optionalDependencies:
-      '@noble/hashes': 2.4.0
+      '@noble/hashes': 2.5.1
 
-  '@fontsource/kalam@5.3.0': {}
+  '@fontsource/kalam@5.3.1': {}
 
-  '@fontsource/patrick-hand@5.3.0': {}
+  '@fontsource/patrick-hand@5.3.1': {}
 
   '@jest/schemas@29.6.3':
     dependencies:
@@ -3291,6 +3321,13 @@ snapshots:
     optionalDependencies:
       '@babel/core': 7.29.13
 
+  '@lingui/babel-plugin-lingui-macro@6.13.0(@babel/core@7.29.13)':
+    dependencies:
+      '@lingui/conf': 6.13.0
+      '@lingui/message-utils': 6.13.0
+    optionalDependencies:
+      '@babel/core': 7.29.13
+
   '@lingui/cli@6.12.0(rolldown@1.3.4)':
     dependencies:
       '@babel/core': 7.29.13
@@ -3328,10 +3365,24 @@ snapshots:
       lilconfig: 3.1.4
       normalize-path: 3.0.0
 
+  '@lingui/conf@6.13.0':
+    dependencies:
+      jest-validate: 29.7.0
+      jiti: 2.7.0
+      lilconfig: 3.1.4
+      normalize-path: 3.0.0
+
   '@lingui/core@6.12.0(@babel/core@7.29.13)':
     dependencies:
       '@lingui/babel-plugin-lingui-macro': 6.12.0(@babel/core@7.29.13)
       '@lingui/message-utils': 6.12.0
+    transitivePeerDependencies:
+      - '@babel/core'
+
+  '@lingui/core@6.13.0(@babel/core@7.29.13)':
+    dependencies:
+      '@lingui/babel-plugin-lingui-macro': 6.13.0(@babel/core@7.29.13)
+      '@lingui/message-utils': 6.13.0
     transitivePeerDependencies:
       - '@babel/core'
 
@@ -3350,6 +3401,12 @@ snapshots:
       '@messageformat/date-skeleton': 1.1.0
       '@messageformat/parser': 5.2.0
       '@noble/hashes': 2.4.0
+
+  '@lingui/message-utils@6.13.0':
+    dependencies:
+      '@messageformat/date-skeleton': 1.1.0
+      '@messageformat/parser': 5.2.0
+      '@noble/hashes': 2.5.1
 
   '@lingui/native-tools-android-arm64@0.2.0':
     optional: true
@@ -3393,7 +3450,7 @@ snapshots:
       '@lingui/native-tools-win32-arm64-msvc': 0.2.0
       '@lingui/native-tools-win32-x64-msvc': 0.2.0
 
-  '@lingui/vite-plugin@6.12.0(@babel/core@7.29.13)(@lingui/babel-plugin-lingui-macro@6.12.0(@babel/core@7.29.13))(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
+  '@lingui/vite-plugin@6.12.0(@babel/core@7.29.13)(@lingui/babel-plugin-lingui-macro@6.13.0(@babel/core@7.29.13))(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@lingui/cli': 6.12.0(rolldown@1.3.4)
       '@lingui/conf': 6.12.0
@@ -3401,7 +3458,7 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
     optionalDependencies:
       '@babel/core': 7.29.13
-      '@lingui/babel-plugin-lingui-macro': 6.12.0(@babel/core@7.29.13)
+      '@lingui/babel-plugin-lingui-macro': 6.13.0(@babel/core@7.29.13)
       rolldown: 1.3.4
     transitivePeerDependencies:
       - babel-plugin-macros
@@ -3415,6 +3472,8 @@ snapshots:
       moo: 0.5.3
 
   '@noble/hashes@2.4.0': {}
+
+  '@noble/hashes@2.5.1': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -3500,16 +3559,16 @@ snapshots:
 
   '@streetsidesoftware/unindent@1.0.1': {}
 
-  '@sveltejs/acorn-typescript@1.0.13(acorn@8.19.0)':
+  '@sveltejs/acorn-typescript@1.0.13(acorn@8.19.2)':
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
 
   '@sveltejs/load-config@0.2.3': {}
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       obug: 3.0.0
-      svelte: 5.60.2
+      svelte: 5.61.1
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.3(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
@@ -3598,18 +3657,18 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/svelte-core@1.1.3(svelte@5.60.2)':
+  '@testing-library/svelte-core@1.1.3(svelte@5.61.1)':
     dependencies:
-      svelte: 5.60.2
+      svelte: 5.61.1
 
-  '@testing-library/svelte@5.4.2(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@testing-library/svelte@5.4.2(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
-      '@testing-library/svelte-core': 1.1.3(svelte@5.60.2)
-      svelte: 5.60.2
+      '@testing-library/svelte-core': 1.1.3(svelte@5.61.1)
+      svelte: 5.61.1
     optionalDependencies:
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.5.1))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
   '@tsconfig/node26@26.0.2': {}
 
@@ -3675,7 +3734,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.5.1))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -3694,7 +3753,7 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  acorn@8.19.0: {}
+  acorn@8.19.2: {}
 
   ajv@8.20.0:
     dependencies:
@@ -3954,10 +4013,10 @@ snapshots:
       mdn-data: 2.27.1
       source-map-js: 1.2.2
 
-  data-urls@8.0.0(@noble/hashes@2.4.0):
+  data-urls@8.0.0(@noble/hashes@2.5.1):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0(@noble/hashes@2.4.0)
+      whatwg-url: 17.3.0(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -4089,9 +4148,9 @@ snapshots:
 
   has-flag@4.0.0: {}
 
-  html-encoding-sniffer@7.0.0(@noble/hashes@2.4.0):
+  html-encoding-sniffer@7.0.0(@noble/hashes@2.5.1):
     dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -4168,17 +4227,17 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  jsdom@30.1.3(@noble/hashes@2.4.0):
+  jsdom@30.1.3(@noble/hashes@2.5.1):
     dependencies:
       '@asamuzakjp/css-color': 7.1.7
       '@asamuzakjp/dom-selector': 10.0.4
       '@bramus/specificity': 2.4.3
       '@csstools/css-syntax-patches-for-csstree': 1.1.15(css-tree@3.2.1)
-      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
       css-tree: 3.2.1
-      data-urls: 8.0.0(@noble/hashes@2.4.0)
+      data-urls: 8.0.0(@noble/hashes@2.5.1)
       decimal.js: 10.6.0
-      html-encoding-sniffer: 7.0.0(@noble/hashes@2.4.0)
+      html-encoding-sniffer: 7.0.0(@noble/hashes@2.5.1)
       is-potential-custom-element-name: 1.0.1
       lru-cache: 11.5.3
       parse5: 8.0.1
@@ -4188,7 +4247,7 @@ snapshots:
       w3c-xmlserializer: 6.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0(@noble/hashes@2.4.0)
+      whatwg-url: 17.3.0(@noble/hashes@2.5.1)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -4266,13 +4325,13 @@ snapshots:
 
   lines-and-columns@1.2.4: {}
 
-  lingui-for-svelte@0.7.3(@babel/core@7.29.13)(@lingui/cli@6.12.0(rolldown@1.3.4))(@lingui/conf@6.12.0)(@lingui/core@6.12.0(@babel/core@7.29.13))(rolldown@1.3.4)(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)):
+  lingui-for-svelte@0.7.3(@babel/core@7.29.13)(@lingui/cli@6.12.0(rolldown@1.3.4))(@lingui/conf@6.12.0)(@lingui/core@6.13.0(@babel/core@7.29.13))(rolldown@1.3.4)(svelte@5.61.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@lingui-for/framework-core': 0.7.3(@lingui/cli@6.12.0(rolldown@1.3.4))(@lingui/conf@6.12.0)
       '@lingui/babel-plugin-lingui-macro': 6.12.0(@babel/core@7.29.13)
       '@lingui/cli': 6.12.0(rolldown@1.3.4)
-      '@lingui/core': 6.12.0(@babel/core@7.29.13)
-      svelte: 5.60.2
+      '@lingui/core': 6.13.0(@babel/core@7.29.13)
+      svelte: 5.61.1
       unplugin: 3.7.0(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
     optionalDependencies:
       '@lingui/conf': 6.12.0
@@ -4760,7 +4819,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  svelte-check@4.7.9(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3):
+  svelte-check@4.7.9(picomatch@4.0.7)(svelte@5.61.1)(typescript@6.0.3):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@sveltejs/load-config': 0.2.3
@@ -4768,18 +4827,18 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.7)
       picocolors: 1.1.1
       sade: 1.8.1
-      svelte: 5.60.2
+      svelte: 5.61.1
       typescript: 6.0.3
     transitivePeerDependencies:
       - picomatch
 
-  svelte@5.60.2:
+  svelte@5.61.1:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.6.0
-      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.0)
+      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.2)
       '@types/estree': 1.0.11
-      acorn: 8.19.0
+      acorn: 8.19.2
       aria-query: 5.3.1
       axobject-query: 4.1.0
       clsx: 2.1.1
@@ -4876,7 +4935,7 @@ snapshots:
     optionalDependencies:
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
-  vitest@5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@30.1.3(@noble/hashes@2.5.1))(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
@@ -4895,7 +4954,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
       '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
-      jsdom: 30.1.3(@noble/hashes@2.4.0)
+      jsdom: 30.1.3(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - msw
 
@@ -4913,9 +4972,9 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@17.3.0(@noble/hashes@2.4.0):
+  whatwg-url@17.3.0(@noble/hashes@2.5.1):
     dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
       tr46: 7.0.0
       webidl-conversions: 8.0.1
     transitivePeerDependencies:
