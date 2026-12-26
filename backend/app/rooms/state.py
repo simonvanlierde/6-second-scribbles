@@ -89,7 +89,8 @@ class RoomMetadataState(BaseModel):
     current_round: int = 0
     pad_visibility: bool = True
     ready_players: set[str] = Field(default_factory=set)
-    is_private: bool = False
+    # Private unless quick play made the room: only quick play matches strangers into it.
+    is_private: bool = True
     default_locale: LanguageCode = "en"
     player_locales: dict[str, LanguageCode] = Field(default_factory=dict)
     # sha256 of each player's rejoin key, set on first join and checked on every later one.

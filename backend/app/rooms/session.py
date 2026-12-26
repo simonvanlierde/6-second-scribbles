@@ -102,7 +102,9 @@ class RoomWebSocketSession:
         try:
             event = parse_client_event(payload)
         except (ValidationError, TypeError, ValueError) as exc:
-            logger.info("[Server] Rejected malformed websocket payload: %s", exc)
+            # A ValidationError's text echoes the input, which can hold a name or a guess.
+            detail = exc.errors(include_input=False, include_url=False) if isinstance(exc, ValidationError) else exc
+            logger.info("[Server] Rejected malformed websocket payload: %s", detail)
             await self.send_error("protocol_error", "invalid_payload", "Invalid websocket payload.")
             return
         # A fault past parsing is a server bug, not a bad payload: log it with its traceback.

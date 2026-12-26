@@ -651,6 +651,7 @@ class TestGameRoom:
         make_ws: Callable[..., TestWebSocket],
     ) -> None:
         """Test kick vote start broadcast preserves the expected protocol shape."""
+        game_room.metadata.is_private = False  # vote kicks only run in public rooms
         ws1, ws2, ws3 = make_ws(), make_ws(), make_ws()
 
         await player_lifecycle.add_player(game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws1))
@@ -675,6 +676,7 @@ class TestGameRoom:
         make_ws: Callable[..., TestWebSocket],
     ) -> None:
         """Test a non-final kick vote broadcasts the updated tally."""
+        game_room.metadata.is_private = False  # vote kicks only run in public rooms
         ws1, ws2, ws3, ws4 = make_ws(), make_ws(), make_ws(), make_ws()
 
         await player_lifecycle.add_player(game_room, PLAYER_ONE_ID, PLAYER_ONE_NAME, as_websocket(ws1))

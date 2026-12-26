@@ -432,6 +432,7 @@ export const ServerEventSchema = z.discriminatedUnion("type", [
     .describe("A player's finished round drawing; the server relays it with the sender's id."),
   z.object({ type: z.literal("drawpad_clear") }),
   z.object({ type: z.literal("pad_visibility"), visible: z.boolean().default(true) }),
+  z.object({ type: z.literal("privacy_changed"), isPrivate: z.boolean() }),
 ]);
 
 export type ServerEvent = z.infer<typeof ServerEventSchema>;

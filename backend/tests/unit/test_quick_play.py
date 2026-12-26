@@ -53,6 +53,9 @@ class TestQuickPlay:
         """A public room in lobby with space is reused rather than creating a new one."""
         room_id = "CODE23"
         with joined_players(test_client, room_id, [JoinedPlayer("player1", "Test Player")]):
+            room = room_router.room_manager.get_room(room_id)
+            assert room is not None
+            room.metadata.is_private = False
             response = test_client.post("/api/rooms/quick-play")
             assert response.status_code == OK
             body = response.json()
@@ -116,3 +119,25 @@ class TestRoomCreationRateLimit:
 
         assert first.status_code == OK
         assert second.status_code == TOO_MANY_REQUESTS
+
+
+@pytest.mark.parametrize(
+    ("path", "is_private"),
+    [("/api/rooms/", True), ("/api/rooms/quick-play", False)],
+    ids=["create-room", "quick-play"],
+)
+def test_new_room_privacy_per_entry_point(test_client: TestClient, path: str, *, is_private: bool) -> None:
+    """Create room makes a private room; only quick play makes a public one strangers can be matched into."""
+    response = test_client.post(path)
+    assert response.status_code == OK
+    room = room_router.room_manager.get_room(response.json()["room_code"])
+    assert room is not None
+    assert room.metadata.is_private is is_private
+
+
+def test_room_opened_by_socket_is_private(test_client: TestClient) -> None:
+    """A room made by connecting to an unused code stays out of quick play."""
+    with joined_players(test_client, "SOCK23", [JoinedPlayer("player1", "Test Player")]):
+        room = room_router.room_manager.get_room("SOCK23")
+        assert room is not None
+        assert room.metadata.is_private

@@ -278,6 +278,7 @@
   "about.madeBy": "Créé par Simon van Lierde",
   "about.source": "Code source",
   "about.license": "Licence MIT",
+  "about.privacy": "Comment le jeu traite tes données",
   "settings.title": "Paramètres",
   "common.loading": "Chargement…",
   "roomAccess.title": "Rejoindre le salon {code}",

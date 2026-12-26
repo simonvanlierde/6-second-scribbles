@@ -278,6 +278,7 @@
   "about.madeBy": "Criado por Simon van Lierde",
   "about.source": "Código-fonte",
   "about.license": "Licença MIT",
+  "about.privacy": "Como o jogo trata os seus dados",
   "settings.title": "Configurações",
   "common.loading": "Carregando…",
   "roomAccess.title": "Entrar na sala {code}",

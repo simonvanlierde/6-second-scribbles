@@ -40,7 +40,8 @@ def _sent_types(ws: TestWebSocket) -> list[str]:
 
 
 async def _fill_room(game_room: GameRoom, make_ws: Callable[..., TestWebSocket]) -> list[TestWebSocket]:
-    """Join four players; the first one is the host."""
+    """Join four players to a public room, where vote kicks run; the first one is the host."""
+    game_room.metadata.is_private = False
     sockets = [make_ws() for _ in range(4)]
     players = [
         (PLAYER_ONE_ID, PLAYER_ONE_NAME),

@@ -80,6 +80,7 @@ async def _seat(room: GameRoom, player_id: str) -> TestWebSocket:
 async def room() -> AsyncGenerator[GameRoom]:
     """Four players (h hosts), a kick vote under way against q, a round's cards dealt, h's drawing in."""
     room = GameRoom("REFUSE")
+    room.metadata.is_private = False  # vote kicks only run in public rooms
     for player_id in (HOST, PLAYER, OTHER, NEWCOMER):
         await _seat(room, player_id)
     room.active_kick_votes[OTHER] = KickVote(

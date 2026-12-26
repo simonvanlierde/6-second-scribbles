@@ -151,7 +151,7 @@ def test_request_game_state_returns_current_room_state(test_client: TestClient) 
         assert room_state["difficulty"] == MEDIUM
         assert room_state["maxRounds"] == 5
         assert room_state["padVisibility"]
-        assert not room_state["isPrivate"]
+        assert room_state["isPrivate"]
 
 
 def test_ready_and_restart_messages_are_broadcast(test_client: TestClient) -> None:

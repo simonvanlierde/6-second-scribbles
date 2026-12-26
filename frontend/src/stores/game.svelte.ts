@@ -96,7 +96,8 @@ class GameStore {
 
   // --- Room settings ---
   defaultLocale = $state("en");
-  isPrivateRoom = $state(false);
+  // Matches the server: a new room is private until the host opens it to Quick play.
+  isPrivateRoom = $state(true);
 
   // --- Computed ---
   localPlayer = $derived(this.players.get(this.localPlayerId));
@@ -534,7 +535,7 @@ class GameStore {
     this.roomPadVisible = true;
     this.defaultLocale = "en";
     // localPlayerLocale is the player's own choice, like their name: leaving a room keeps it.
-    this.isPrivateRoom = false;
+    this.isPrivateRoom = true;
   }
 }
 

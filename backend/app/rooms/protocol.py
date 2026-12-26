@@ -685,7 +685,8 @@ RelayedClientEvent = Annotated[
     | SettingsUpdateEvent
     | DrawStrokeEvent
     | DrawpadClearEvent
-    | PadVisibilityEvent,
+    | PadVisibilityEvent
+    | PrivacyChangedEvent,
     Field(discriminator="type"),
 ]
 

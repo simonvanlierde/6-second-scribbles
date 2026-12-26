@@ -278,6 +278,7 @@
   "about.madeBy": "제작: Simon van Lierde",
   "about.source": "소스 코드",
   "about.license": "MIT 라이선스",
+  "about.privacy": "게임이 데이터를 다루는 방법",
   "settings.title": "설정",
   "common.loading": "불러오는 중…",
   "roomAccess.title": "방 {code} 입장",

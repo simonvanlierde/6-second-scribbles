@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
@@ -146,3 +147,19 @@ async def test_failed_cache_write_is_logged_not_raised(
     await redis_module.cache_localized_scoring_targets(1, "en", [1], {"cat": ["cat"]})
 
     assert CACHE_WRITE_FAILED_LOG in caplog.text
+
+
+async def test_unreadable_room_log_leaves_out_the_stored_text(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A skipped room's log line names the key and the error, not the guesses or ids it holds."""
+    fake_redis = _FakeRedis()
+    key, guess = "room:OLD02", "Penelope Inkwell"
+    submission = {"player_id": "p1", "target_player_id": "p2", "guesses": guess}
+    fake_redis.store[key] = '{"room_id": "OLD02", "metadata": {"guess_submissions": [' + json.dumps(submission) + "]}}"
+    monkeypatch.setattr(redis_module, "get_redis", AsyncMock(return_value=fake_redis))
+
+    assert await redis_module.load_all_room_states() == []
+    assert key in caplog.text
+    assert guess not in caplog.text
