@@ -1,6 +1,6 @@
 ---
 name: Before the Ink Dries
-description: A paper-notebook party game with hard-offset stickers today, heading for a chaotic sketchbook.
+description: A paper-notebook party game with hard-offset stickers, where the drawings are roughly inked like a sketchbook.
 colors:
   paper: "#fdfbf7"
   card: "#ffffff"
@@ -160,23 +160,22 @@ Source of truth for tokens is `frontend/src/styles/tokens.css`; components are t
 `frontend/src/components/ui/`, shown at `/__ds`. The YAML header holds the light value of every
 colour and the `-dark` value where the app swaps it with `light-dark()`. Product context is in
 [PRODUCT.md](PRODUCT.md); the approved sequence (portrait play, reveal wall, keepsakes) is in
-[docs/roadmap.md](docs/roadmap.md). This file describes the system as it is shipped, then the
-direction step 2 of the roadmap moves it toward.
+[docs/roadmap.md](docs/roadmap.md).
 
 ## Overview
 
 <!-- rumdl-disable-next-line MD036 -->
 **Creative North Star: "The Chaotic Sketchbook"**
 
-Today the app is a tidy paper notebook: warm off-white pages, ink-brown outlines, wobbly corners,
+The app is a paper notebook: warm off-white pages, ink-brown outlines, wobbly corners,
 hard-offset shadows like cut-out stickers and a yellow post-it for tips. Display type is handwritten
 (Kalam), body is a friendly hand (Patrick Hand), the tone is "Is that a horse?"
 
-The approved direction keeps that material world and turns the volume up where friends laugh:
-rough marks, oversized handwriting and unruly motion on the drawing rush and the reveal, while
-every control stays predictable and every word stays legible. Chaos belongs to the artwork and to
-entrances. Buttons, inputs, timers and prompts hold still, keep a 44 px target and keep their
-contrast.
+The volume goes up where friends laugh, on the drawing rush and the reveal: rough marks, one
+oversized word, drawings stuck down slightly crooked. See [Sketchbook marks](#sketchbook-marks).
+Every control stays predictable and every word stays legible. Chaos belongs to the artwork and to
+entrances. Buttons, inputs, timer digits and prompts hold still, keep a 44 px target where they are
+touched and keep their contrast.
 
 Mode: the in-room screens are Operate (finish a task under time pressure). The reveal wall and the
 game-night sheet are Experience (the drawings lead and the chrome recedes).
@@ -220,8 +219,7 @@ for links and the focus ring.
 - **Paper** (#fdfbf7, #1a1614 dark): page ground, plus a 4 % multiply paper-grain texture.
 - **Card** (#ffffff, #231e1b dark): raised surfaces.
 - **Ink** (#3a332c, #e6ddcb dark): text, outlines, hard shadows.
-- **Ink Muted** (#6b6459, #9f958a dark): secondary text, 5.7:1 and 6.1:1. Placeholders use it at
-  70 % opacity, which drops to 3.1:1.
+- **Ink Muted** (#6b6459, #9f958a dark): secondary text and placeholders, 5.7:1 and 6.1:1.
 - **Ink Fixed** (#3a332c): text on surfaces that stay light in both themes (post-its, green
   badges, avatars).
 - **Drawing Paper** (#fdfbf7): the canvas and every thumbnail of a drawing. Mirrors
@@ -260,8 +258,8 @@ setting.
 
 **The Legible Handwriting Rule.** Handwriting fonts carry large or short text. Anything a player
 must read under time pressure (prompts, guesses, scores) is body size or larger.
-**The Oversize Moment Rule (target).** Step 2 may set one word per reveal, such as a guess or a
-name, at display size. Controls never grow with it.
+**The Oversize Moment Rule.** One word per drawing on the reveal, the guess worth laughing at, may
+be set at display size. Controls never grow with it.
 
 ## Layout
 
@@ -271,11 +269,11 @@ collapses to one column at 768 px (900 px in the lobby). Spacing follows a 4 px 
 (4, 8, 12, 16, 20, 24, 32). In-game screens (drawing, guessing) lock to `100dvh` with an internal
 scroll, under a dark game header that holds back, mute, timer, round, score and settings.
 
-Phones (target of roadmap step 1): the prompt list, toolbar, canvas and Finish stack in one column.
+Phones: the prompt list, toolbar, canvas and Finish stack in one column.
 The canvas keeps at least 260 px of height, Finish stays in view, and the guess list scrolls inside
 its panel while Submit stays outside it.
 
-Reveal wall (step 2): all drawings of the round on one wall, first in the page order of round
+Reveal wall: all drawings of the round on one wall, first in the page order of round
 results, above highlights, performance and standings. One drawing per row on phones (at least
 15.5 rem wide, so the reaction buttons keep one row), up to three or four per row on a laptop.
 Tap to enlarge. Tiles enter with a short stagger (360 ms each, all in place by 600 ms), none
@@ -292,14 +290,16 @@ cream offsets.
 
 ### Shadow Vocabulary
 
-- **Card** (`box-shadow: 4px 4px 0 var(--color-ink)`): cards, drawing frames, thumbnails.
+- **Card** (`box-shadow: 4px 4px 0 var(--color-ink)`): cards and the timer. A drawing in a rough
+  frame has none: it is drawn on the page, not stuck on it.
 - **Button** (`3px 3px 0 var(--color-ink)`): buttons and icon buttons.
 - **Pill** (`2px 2px 0 var(--color-ink)`): pills, badges.
 - **Avatar** (`2.5px 2.5px 0 var(--color-ink)`): avatars.
 
 ### Named Rules
 
-**The No Blur Rule.** Shadows are hard offsets. There are no soft or glow shadows anywhere.
+**The No Blur Rule.** Shadows are hard offsets, never soft or glowing. The post-it is the one
+exception: a loose note that lifts off the page.
 **The Pressed Paper Rule.** The press state removes the shadow; it is the only state feedback that
 moves a control.
 
@@ -311,6 +311,30 @@ buttons) in ink. Fixed rotations: cards -0.4 deg, buttons -0.5 deg, post-its -1.
 field and the room-code chip use dashed outlines, like a tear-off ticket. The focus ring is a 3 px
 ballpoint-blue outline with a 2 px offset.
 
+## Sketchbook marks
+
+The marks that make a drawing feel like a page from someone's sketchbook. Each has one job. None of
+them carries a state by itself, and screen readers skip the ones that are only ink.
+
+- **Rough frame:** marker strokes that overshoot at the corners, in place of a border and shadow.
+  It says "this was drawn here", so it goes around drawings only, never around a control or a card.
+  It is always dark ink, because the paper under it stays light in both themes. It covers the edge
+  where ink stops, and it never takes a tap or changes the drawing that is sent.
+- **Oversize word:** the guess that gets the laugh, big, on a highlighter label tied to its drawing.
+  It is the loudest thing on the wall, so there is one per drawing.
+- **Small tilt:** drawings on a wall sit at a slight angle, as if stuck down by hand, too little to
+  look like a mistake. The words, the controls and the canvas being drawn on stay straight.
+- **Timer ring:** a scribble around the digits when time runs short, with more loops as it gets
+  shorter. It adds panic around the number and leaves the number alone. The number and the
+  spoken warning carry the meaning; the ring and the red box only repeat it.
+- **Ink cue:** a small ink drop on the drawing timer that dries as the round runs, for the game's
+  name. It changes at a few moments, never on every tick, so it does not pull the eye off the drawing.
+
+**The Hold Still Rule.** What a player reads or aims at under time pressure does not move, grow or
+turn: timer digits, prompts, guesses, buttons and the canvas. The marks sit around them, appear in
+steps instead of looping, and read the same with reduced motion on.
+**The Quiet Pen Rule.** Marks near the canvas are static. A pen stroke must never make them redraw.
+
 ## Components
 
 ### Buttons
@@ -320,7 +344,8 @@ ballpoint-blue outline with a 2 px offset.
 - **Success:** Meadow Green with ink-fixed text (Join, Finish, Ready).
 - **Secondary:** card ground with ink text (Back, Leave).
 - **Ghost:** no border, ballpoint blue text.
-- **Disabled:** 45 % opacity, `not-allowed`. Reads as washed out; pair with a visible reason.
+- **Disabled:** flat, dashed outline and muted text at full opacity, `not-allowed`. Pair with a
+  visible reason.
 
 ### Cards / Containers
 
@@ -339,12 +364,12 @@ ballpoint-blue outline with a 2 px offset.
 
 - **Game header:** an ink-coloured bar (inverts in dark mode) with a back button, mute, the yellow
   timer, round, score and the settings gear. At 360 px and below the mute button hides; Settings
-  holds the same switch. The timer pulses on the last 10 s, in red.
+  holds the same switch. On the last 10 s the timer turns red and gets its ring.
 - **Settings:** a gear button fixed top right on every screen without a game header.
 
 ### Drawing canvas (signature)
 
-- Light drawing paper with a faint dot grid, 2.5 px ink border and card shadow. Toolbar above it:
+- Light drawing paper with a faint dot grid, in a rough frame. Toolbar above it:
   six colour-blind-safe pen colours (white included), four sizes up to a fat marker, undo and
   clear. Prompt list beside it (stacked above it on phones) with tap-to-cross-off in wavy marker
   red.

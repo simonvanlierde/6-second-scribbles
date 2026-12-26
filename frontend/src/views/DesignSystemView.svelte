@@ -7,6 +7,7 @@ import HdInput from "@/components/ui/HdInput.svelte";
 import HdLogo from "@/components/ui/HdLogo.svelte";
 import HdPill from "@/components/ui/HdPill.svelte";
 import HdReactionPad from "@/components/ui/HdReactionPad.svelte";
+import HdRoughFrame from "@/components/ui/HdRoughFrame.svelte";
 import HdTimer from "@/components/ui/HdTimer.svelte";
 import HdToast from "@/components/ui/HdToast.svelte";
 import { showNotification } from "@/composables/notifications.svelte";
@@ -126,6 +127,14 @@ function setTheme(t: "light" | "dark" | null): void {
     </section>
 
     <section class="ds-section">
+      <h2>Rough frame</h2>
+      <div class="ds-row">
+        <div class="ds-paper"><HdRoughFrame /></div>
+        <div class="ds-paper ds-paper--wide"><HdRoughFrame /></div>
+      </div>
+    </section>
+
+    <section class="ds-section">
       <h2>Pills</h2>
       <div class="ds-row">
         <HdPill>default</HdPill>
@@ -205,5 +214,14 @@ function setTheme(t: "light" | "dark" | null): void {
   gap: 16px;
   flex-wrap: wrap;
   align-items: center;
+}
+.ds-paper {
+  position: relative;
+  width: 160px;
+  height: 120px;
+  background: var(--color-drawing-paper);
+}
+.ds-paper--wide {
+  width: min(100%, 640px);
 }
 </style>
