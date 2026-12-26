@@ -6,6 +6,7 @@ in the answer list. These checks catch the leftovers of the machine translation.
 
 from __future__ import annotations
 
+import re
 import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
@@ -17,7 +18,10 @@ if TYPE_CHECKING:
     from typing import Any
 
 ENGLISH = "en"
+JAPANESE = "ja"
 CJK_LOCALES = frozenset({"ja", "ko", "zh-CN", "zh-TW"})
+KANJI = re.compile(r"[\u3005\u4e00-\u9fff]")
+KANA_ONLY = re.compile(r"[\u3041-\u30ff]+")
 
 # Text the translator produced from markup or web-page chrome (menus, footers), not from the
 # source word. A lone "·" is caught as punctuation; inside a Chinese name it is the usual separator.
@@ -1266,6 +1270,19 @@ def test_no_ascii_only_text_in_cjk_locales() -> None:
     """Japanese, Korean and Chinese entries are written in their own script."""
     bad = [row for row in _entries() if row[1] in CJK_LOCALES and row[3].isascii() and not row[3].isdigit()]
     assert not bad, f"{len(bad)} ASCII-only entries: {bad}"
+
+
+def test_every_japanese_kanji_label_has_a_kana_alias() -> None:
+    """A player who types the reading without converting it to kanji still scores."""
+    bad = [
+        (prompt["id"], tr["label"])
+        for prompt in PROMPTS
+        for tr in prompt["translations"]
+        if tr["locale"] == JAPANESE
+        and KANJI.search(tr["label"])
+        and not any(KANA_ONLY.fullmatch(alias) for alias in tr.get("aliases") or [])
+    ]
+    assert not bad, f"{len(bad)} kanji labels without a kana alias: {bad}"
 
 
 def test_no_untranslated_english_aliases() -> None:
