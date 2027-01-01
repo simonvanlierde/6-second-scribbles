@@ -20,23 +20,23 @@
     { include-group = "db-migrations" },
     { include-group = "db-seed" },
     { include-group = "testing" },
-    "ruff>=0.17.6",
+    "ruff>=0.17.8",
     "ty>=0.0.115",
   ]
 
   db-migrations = ["alembic>=1.20.1"]
-  db-seed = ["pyyaml>=6.0.4"]
+  db-seed = ["pyyaml>=6.0.5"]
   testing = [
-    "fakeredis>=2.41.0",
+    "fakeredis>=2.42.0",
     "greenlet>=3.5.6",
     "httpx>=0.29.0",
-    "hypothesis>=6.170.28",
+    "hypothesis>=6.179.0",
     "pytest-asyncio>=1.5.0",
-    "pytest-codspeed>=5.0.4",
+    "pytest-codspeed>=5.1.0",
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
     "pytest>=9.2.0",
-    "testcontainers>=4.15.0",
+    "testcontainers>=4.16.0",
   ]
 
 [tool.pytest.ini_options]
